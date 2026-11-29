@@ -1,6 +1,7 @@
 package fr.madu59.obe.client.mixin.renderer;
 
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,9 +18,8 @@ public class ItemBlockRenderTypesMixin {
         if(blockState.hasBlockEntity()){
             if(cir.getReturnValue() == ChunkSectionLayer.SOLID){
                 Block block = blockState.getBlock();
-                if(block instanceof ShulkerBoxBlock || block instanceof AbstractSkullBlock || block instanceof CeilingHangingSignBlock || block instanceof WallHangingSignBlock || block instanceof ChestBlock){
+                if(block instanceof ShulkerBoxBlock || (block instanceof AbstractSkullBlock skullBlock && skullBlock.getType() != SkullBlock.Types.SKELETON && skullBlock.getType() != SkullBlock.Types.WITHER_SKELETON) || block instanceof CeilingHangingSignBlock || block instanceof WallHangingSignBlock || block instanceof ChestBlock){
                     cir.setReturnValue(ChunkSectionLayer.CUTOUT);
-                    return;
                 }
             }
         }
