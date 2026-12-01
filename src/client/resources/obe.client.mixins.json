@@ -12,6 +12,7 @@
 		"blockentity.chest.EnderChestBlockEntityMixin",
 		"blockentity.compat.lootr.LootrChestBlockEntityMixin",
 		"blockentity.compat.lootr.LootrShulkerBoxBlockEntityMixin",
+		"blockentity.compat.netherchested.NetherChestBlockEntityMixin",
 		"blockentity.coppergolemstatues.CopperGolemStatueBlockEntityMixin",
 		"blockentity.decoratedpot.DecoratedPotBlockEntityMixin",
 		"blockentity.ext.BlockEntityMixin",
