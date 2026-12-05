@@ -86,6 +86,8 @@ OBE also optimizes block entities from the following mods:
 - [Oh The Biomes We've Gone](https://modrinth.com/mod/oh-the-biomes-weve-gone)
 - [Biomes O' Plenty](https://modrinth.com/mod/biomes-o-plenty)
 - [Ecologics](https://modrinth.com/mod/ecologics)
+- [Nether Chested](https://modrinth.com/mod/nether-chested)
+- [Echo Chest](https://modrinth.com/mod/echo-chest)
 
 ## Trouble shooting
 
