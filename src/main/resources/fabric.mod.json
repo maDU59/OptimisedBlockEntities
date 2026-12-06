@@ -41,7 +41,7 @@
 	"accessWidener": "obe.classtweaker",
 	"depends": {
 		"fabricloader": ">=0.18.4",
-		"minecraft": "~26.3-alpha.1",
+		"minecraft": "~26.4-rc.1",
 		"java": ">=25",
 		"fabric-api": "*"
 	},

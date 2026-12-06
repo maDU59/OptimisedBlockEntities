@@ -3,6 +3,7 @@ package fr.madu59.obe.client.mixin.renderer;
 import java.util.Collection;
 import java.util.Map;
 
+import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -48,7 +49,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class SectionCompilerMixin {
 
     @Shadow
-    protected abstract BufferBuilder getOrBeginLayer(Map<ChunkSectionLayer,BufferBuilder> map, SectionBufferBuilderPack buffer, ChunkSectionLayer layer);
+    protected abstract SectionBufferBuilder getOrBeginLayer(Map<ChunkSectionLayer,BufferBuilder> map, SectionBufferBuilderPack buffer, ChunkSectionLayer layer);
 
     @ModifyExpressionValue(method = "compile", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;getBlockEntity(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;"))
     private BlockEntity obe$getBlockEntity(BlockEntity be, @Share("be") LocalRef<BlockEntity> beRef){
@@ -96,10 +97,10 @@ public abstract class SectionCompilerMixin {
         Collection<MeshableEntityData> entitiesData = MeshableEntityTracker.getMeshableEntities(sectionPos);
         if(entitiesData == null) return;
 
-        BufferBuilder cutoutBuilder = getOrBeginLayer(startedLayers, builders, ChunkSectionLayer.CUTOUT);
+        SectionBufferBuilder cutoutBuilder = getOrBeginLayer(startedLayers, builders, ChunkSectionLayer.CUTOUT);
 
         BlockQuadOutput quadOutput = (x, y, z, quad, instance) -> {
-            cutoutBuilder.putBlockBakedQuad(x, y, z, quad, instance);
+            cutoutBuilder.addQuad(x, y, z, quad, instance);
         };
 
         MutableBlockPos pos = new MutableBlockPos();
