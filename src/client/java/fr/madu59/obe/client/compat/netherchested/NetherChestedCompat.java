@@ -10,9 +10,5 @@ public class NetherChestedCompat {
         RegistryApi.registerBlockEntityType("chest", ModRegistry.NETHER_CHEST_BLOCK_ENTITY_TYPE.value());
         RegistryApi.registerMaterialProvider(ModRegistry.NETHER_CHEST_BLOCK_ENTITY_TYPE.value(), (state) -> NetherChestRenderer.NETHER_CHEST_TEXTURE.withPrefix("entity/chest/"));
         RegistryApi.registerModelLayerLocationProvider(ModRegistry.NETHER_CHEST_BLOCK_ENTITY_TYPE.value(), (state) -> NetherChestRenderer.NETHER_CHEST_MODEL_LAYER_LOCATION);
-
-        System.out.println("--- Nether Chested Compat ---");
-        System.out.println(Registry.getGroup(ModRegistry.NETHER_CHEST_BLOCK_ENTITY_TYPE.value()));
-        System.out.println(Registry.getGroup(ModRegistry.NETHER_CHEST_BLOCK.value().defaultBlockState()));
     }
 }
