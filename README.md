@@ -12,22 +12,23 @@ This mod renders supported block entities just like any other block, this means 
 
 ## Features
 
-- Improved FPS : Huge performance boost that scales with the number of block entities visible.
-- Better lighting on block entities : they now support smooth lighting and ambient occlusion.
-- Better render distance : block entities can be seen from a lot further away
-- Config : Every block entity optimization can be toggled, same for the ambient occlusion.
-- Improved LODs: LODs from Distant Horizons and Voxy will render block entities more accurately.
+- Improved FPS: Huge performance boost that scales with the number of block entities visible.
+- Better lighting on block entities: they now support smooth lighting and ambient occlusion.
+- Extended render distance: block entities can be seen from a lot further away.
+- Config: Every block entity optimization can be toggled, same for the ambient occlusion.
+- Improved LODs: Distant Horizons and Voxy will render block entities more accurately.
+- Customizable non-meshed render distance: Set your own render distance for non-meshed block entities, overriding Vanilla's 64 blocks default.
 
 ## Performances
 
 <table>
-  <caption>FPS: 760 OBE / 520 BBE / 30 Sodium only</caption>
-  <tr><td><img alt = "OBE: 760FPS" src = "https://cdn.modrinth.com/data/cached_images/6a8cc4f821534d1fa6acae0d24c4626db12fbc3e.png"></td>
-  <td><img alt = "BBE: 520FPS" src = "https://cdn.modrinth.com/data/cached_images/16b9fa3f8a2de7cc2f588c624f04c20816f0ce90.png"></td>
-  <td><img alt = "Sodium only: 30FPS" src = "https://cdn.modrinth.com/data/cached_images/1ccae3753f9912e1fecbdf26d9990bd986c19000.png"></td></tr>
+  <caption>FPS: 470 OBE / 370 BBE / 50 Sodium only</caption>
+  <tr><td><img alt = "OBE: 470FPS" src = "https://cdn.modrinth.com/data/cached_images/30b811bc5db78c13923a98e63a3b16e9b39b12c4.jpeg"></td>
+  <td><img alt = "BBE: 370FPS" src = "https://cdn.modrinth.com/data/cached_images/a0a001c555688ce69373d2fdf365f0f1d87e0f11.jpeg"></td>
+  <td><img alt = "Sodium only: 50FPS" src = "https://cdn.modrinth.com/data/cached_images/cabeb3af7c6baeaa3f9073d675c6881ab75dd7d5.jpeg"></td></tr>
 </table>
 
-<sub>*Performance tests ran on Minecraft 26.1.2 with OBE 1.1.27 and BBE 1.3.5 with Sodium 0.9.0 in FHD on a RTX 5060 laptop, an AMD Ryzen 7 260 w and 16Go of DDR5 RAM*</sub>
+<sub>*Performance tests ran on Minecraft 26.1.2 with OBE 1.2.6, BBE 1.3.6 and Sodium 0.9.2 in FHD on a RTX 5060 laptop, an AMD Ryzen 7 260 w and 16Go of DDR5 RAM. 18000 chests.*</sub>
 
 ## Why
 
@@ -37,7 +38,7 @@ Mods like this already exists like:
 
 Both are awesome, the developers did great work but I wanted to make one that:
 - Is updated and available on most modern Minecraft versions
-- Is less intrusive, which means better compatibility with other mods
+- Is less intrusive, which means better compatibility with other mods and not being tied to a single Sodium version
 - Is available on Neoforge as well as Fabric
 - Includes a way to support modded block entities
 
@@ -93,7 +94,7 @@ OBE also optimizes block entities from the following mods:
 
 Invisible or duplicate block entities:
 
-> Only vanilla, Indigo, Sodium (embeddium on forge 1.20.1), Nvidium and VulkanMod rendering pipelines are fully supported, issues may happen with other ones like Optifine, Embeddium, Optifabric etc... in that case it is recommended to disable the OBE optimizations causing the issues using OBE's config screen.
+> Only vanilla, Indigo, Sodium (Embeddium on forge 1.20.1), Nvidium and VulkanMod rendering pipelines are fully supported, issues may happen with other ones like Optifine, Embeddium, Optifabric etc... in that case it is recommended to disable the OBE optimizations causing the issues using OBE's config screen.
 
 ## Modpacks
 
