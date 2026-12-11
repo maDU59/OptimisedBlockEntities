@@ -94,7 +94,7 @@ OBE also optimizes block entities from the following mods:
 
 Invisible or duplicate block entities:
 
-> Only vanilla, Indigo, Sodium (and Embeddium on Forge and Neoforge), Nvidium and VulkanMod rendering pipelines are fully supported, issues may happen with other ones like Optifine, Embeddium, Optifabric etc... in that case it is recommended to disable the OBE optimizations causing the issues using OBE's config screen.
+> Only some rendering pipelines are fully supported, including: Vanilla, Indigo, Sodium (and Embeddium on Forge and Neoforge), Nvidium and VulkanMod. Issues may happen with other ones like Optifine, Optifabric etc... in that case it is recommended to disable the OBE optimizations causing the issues using OBE's config screen.
 
 ## Modpacks
 
