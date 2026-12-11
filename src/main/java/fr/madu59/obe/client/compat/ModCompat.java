@@ -37,7 +37,7 @@ public class ModCompat {
     private final static boolean isAmendmentsLoaded = PlatformHelper.isModLoaded("amendments");
     private final static boolean isVanillinLoaded = PlatformHelper.isModLoaded("vanillin");
 
-    private static final List<String> incompatibleMods = Arrays.asList("optifine","embeddium","optifabric");
+    private static final List<String> incompatibleMods = Arrays.asList("optifine","optifabric");
 
     public static void init(){
         runSafe("lootr", () -> LootrCompat.init());

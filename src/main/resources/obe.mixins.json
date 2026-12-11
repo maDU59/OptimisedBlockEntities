@@ -41,6 +41,9 @@
 		"renderer.compat.sodium.ChunkBuilderMeshingTaskMixin",
 		"renderer.compat.sodium.RenderSectionManagerMixin",
 		"renderer.compat.sodium.SodiumWorldRendererMixin",
+		"renderer.compat.embeddium.ChunkBuilderMeshingTaskMixin",
+		"renderer.compat.embeddium.RenderSectionManagerMixin",
+		"renderer.compat.embeddium.EmbeddiumWorldRendererMixin",
 		"resources.ModelManagerMixin",
 		"BlockStateModelSetMixin"
 	],
