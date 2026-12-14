@@ -88,6 +88,10 @@ public class MeshableEntityTracker {
         return meshableEntities.computeIfAbsent(pos, k -> new ConcurrentHashMap<>());
     }
 
+    public static void clearData(){
+        meshableEntities.clear();
+    }
+
     public interface MeshableEntityData {
         int id();
         BlockPos blockPos();
