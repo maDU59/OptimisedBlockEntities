@@ -36,6 +36,7 @@ public class PlatformHelper {
         });
         ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((minecraft, level) -> {
             ModCompat.onWorldLoad();
+            MeshableEntityTracker.clearData();
             ChunkTaskHolder.clearTasks();
         });
     }
