@@ -1,3 +1,2 @@
 # What's new:
-- Fixed a memory leak with cushions
-- Improved error messages when mod compatibility issues happen
+- Added optimization for nearly every modded sign that is a wooden variant of the vanilla ones
