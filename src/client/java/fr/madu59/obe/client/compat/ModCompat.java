@@ -7,6 +7,7 @@ import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.compat.amendments.AmendmentsCompat;
 import fr.madu59.obe.client.compat.bclib.BclibCompat;
 import fr.madu59.obe.client.compat.carvedwood.CarvedWoodCompat;
+import fr.madu59.obe.client.compat.echochest.EchoChestCompat;
 import fr.madu59.obe.client.compat.emf.EMFCompat;
 import fr.madu59.obe.client.compat.entityculling.EntityCullingCompat;
 import fr.madu59.obe.client.compat.fancyworldanimations.FancyWorldAnimationsCompat;
@@ -14,6 +15,7 @@ import fr.madu59.obe.client.compat.immediatelyfast.ImmediatelyFastCompat;
 import fr.madu59.obe.client.compat.iris.IrisCompat;
 import fr.madu59.obe.client.compat.lootr.LootrCompat;
 import fr.madu59.obe.client.compat.morechestvariants.MoreChestVariantsCompat;
+import fr.madu59.obe.client.compat.netherchested.NetherChestedCompat;
 import fr.madu59.obe.client.compat.twilightforest.TwilightForestCompat;
 import fr.madu59.obe.client.compat.vanillin.VanillinCompat;
 import fr.madu59.obe.client.config.SettingsManager;
@@ -38,6 +40,8 @@ public class ModCompat {
         runSafe("twilightforest", () -> TwilightForestCompat.init());
         runSafe("fwa", () -> FancyWorldAnimationsCompat.init());
         runSafe("amendments", () -> AmendmentsCompat.init());
+        runSafe("netherchested", () -> NetherChestedCompat.init());
+        runSafe("echochest", () -> EchoChestCompat.init());
     }
 
     public static void onWorldLoad(){

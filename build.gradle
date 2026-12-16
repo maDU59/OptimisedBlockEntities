@@ -75,6 +75,10 @@ dependencies {
 	compileOnly "curse.maven:the-twilight-forest-227639:9556107"
 
 	compileOnly "maven.modrinth:fwa:ehVKFtpJ"
+
+	compileOnly "maven.modrinth:nether-chested:M6rwmJpG"
+	compileOnly "maven.modrinth:echo-chest:2C7gx1bT"
+	compileOnly "maven.modrinth:puzzles-lib:cPeqCZKe"
 }
 
 processResources {
