@@ -41,10 +41,10 @@ public class FramedChestBlockEntityMixin {
         BlockState state = be.getBlockState();
         if(state == null) return;
         if(state.getValue(PropertyHolder.CHEST_STATE) == ChestState.CLOSED){
-            RenderModeManager.setRenderModeDelayed(be, RenderMode.TERRAIN, be.getBlockPos());
+            RenderModeManager.setRenderModeDelayed(be, RenderMode.TERRAIN, null);
         }
         else{
-            RenderModeManager.setRenderModeDelayed(be, RenderMode.ENTITY, be.getBlockPos());
+            RenderModeManager.setRenderModeDelayed(be, RenderMode.ENTITY, null);
         }
     }
 }

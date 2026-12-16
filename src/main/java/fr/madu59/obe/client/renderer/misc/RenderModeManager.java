@@ -48,7 +48,7 @@ public class RenderModeManager {
     public static void setRenderModeDelayed(BlockEntityExt ext, RenderMode mode, BlockPos pos){
         if(ext.obe$renderModeDelayed() != mode && (mode != RenderMode.TERRAIN || canBeTerrain(ext))){
             ext.obe$renderModeDelayed(mode);
-            setDirty(pos);
+            if(pos != null) setDirty(pos);
         }
     }
 
