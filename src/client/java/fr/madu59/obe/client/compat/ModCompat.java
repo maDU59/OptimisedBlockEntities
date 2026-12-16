@@ -47,8 +47,8 @@ public class ModCompat {
             try{
                 runnable.run();
             }
-            catch(Error e){
-                OBE.LOGGER.warn("Incompatible version of {} used, if you are using the latest one, please report that to OBE's author.", PlatformHelper.getModName(modId));
+            catch(Throwable e){
+                OBE.LOGGER.warn("Incompatible version of {} used, if you are using the latest one, please report that to OBE's author. \nError: {}", PlatformHelper.getModName(modId), e);
             }
         }
     }
