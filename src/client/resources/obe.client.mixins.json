@@ -32,6 +32,7 @@
 		"blockentity.renderers.decoratedpot.DecoratedPotRendererMixin",
 		"blockentity.renderers.sign.AbstractSignRendererMixin",
 		"blockentity.renderers.bed.BedRendererMixin",
+		"blockentity.renderers.BlockEntityRenderDispatcherMixin",
 		"renderer.SectionCompilerMixin",
 		"compat.vanillin.VanillinVisualsMixin",
 		"renderer.LevelRendererMixin",
