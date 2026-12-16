@@ -15,7 +15,7 @@ This mod renders supported block entities just like any other block, this means 
 - Improved FPS: Huge performance boost that scales with the number of block entities visible.
 - Better lighting on block entities: they now support smooth lighting and ambient occlusion.
 - Extended render distance: block entities can be seen from a lot further away.
-- Config: Every block entity optimization can be toggled, same for the ambient occlusion.
+- Config: Every feature, block entity optimization or visual improvement can be toggled.
 - Improved LODs: Distant Horizons and Voxy will render block entities more accurately.
 - Customizable non-meshed render distance: Set your own render distance for non-meshed block entities, overriding Vanilla's 64 blocks default.
 
