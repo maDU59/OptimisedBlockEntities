@@ -90,6 +90,8 @@ OBE also optimizes block entities from the following mods:
 - [Nether Chested](https://modrinth.com/mod/nether-chested)
 - [Echo Chest](https://modrinth.com/mod/echo-chest)
 
+- As well as nearly every modded (hanging) sign that is a texture variant of the vanilla signs.
+
 ## Trouble shooting
 
 Invisible or duplicate block entities:
