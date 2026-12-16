@@ -76,6 +76,10 @@ dependencies {
 	modImplementation "maven.modrinth:create-fly:1.21.11-6.0.9-5"
 
 	modCompileOnly "maven.modrinth:fwa:h7I6qfpm"
+
+	modCompileOnly "maven.modrinth:nether-chested:TNoxD5CV"
+	modCompileOnly "maven.modrinth:echo-chest:pdobdnLK"
+	modCompileOnly "maven.modrinth:puzzles-lib:xTX7sOwU"
 }
 
 processResources {
