@@ -234,7 +234,7 @@ public class BlockEntityStateModel implements BlockStateModel{
 
 
     private QuadCollection createQuadCollection(Iterable<BakedQuad> quads) {
-        float PLANE_EPSILON = 0.0003f;
+        float PLANE_EPSILON = 0.0008f;
         QuadCollection.Builder builder = new QuadCollection.Builder();
         for (BakedQuad quad : quads) {
             if(quad != null) {
