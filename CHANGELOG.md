@@ -1,3 +1,4 @@
 # What's new:
-- Fixed a memory leak with cushions
-- Improved error messages when mod compatibility issues happen
+- Performance improvements
+- Added cullfaces generation for optimized block entities (toggleable in the config)
+- Added block state face culling for shulker boxes (toggleable in the config)
