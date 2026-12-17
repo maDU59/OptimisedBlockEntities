@@ -136,7 +136,7 @@ publishMods {
         
 		minecraftVersionRange {
             start = "26.4"
-            end = "26.4"
+            end = "26.4.1"
         }
 
         client = true
@@ -150,7 +150,7 @@ publishMods {
 
 		minecraftVersionRange {
             start = "26.4"
-            end = "26.4"
+            end = "26.4.1"
         }
 
 		requires("fabric-api")
