@@ -63,6 +63,7 @@ public class SodiumIntegration implements ConfigEntryPoint {
                     .setName(Component.translatable("obe.config.category.shulker_boxes"))
                     .addOption(createBooleanOption(builder, SettingsManager.OPTIMISED_SHULKER_BOXES))
                     .addOption(createBooleanOption(builder, SettingsManager.SHULKER_BOX_AMBIENT_OCCLUSION, SettingsManager.OPTIMISED_SHULKER_BOXES))
+                    .addOption(createBooleanOption(builder, SettingsManager.SHULKER_BOX_BLOCK_STATE_CULLING, SettingsManager.OPTIMISED_SHULKER_BOXES))
                 )
 
                 .addOptionGroup(builder.createOptionGroup()
@@ -141,6 +142,7 @@ public class SodiumIntegration implements ConfigEntryPoint {
                     builder.createOptionGroup()
                     .setName(Component.translatable("obe.config.category.compatibility"))
                     .addOption(createBooleanOption(builder, SettingsManager.MODEL_OPTIMIZATION))
+                    .addOption(createBooleanOption(builder, SettingsManager.GENERATE_CULLFACES))
                 )
             )
         );
