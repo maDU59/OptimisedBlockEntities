@@ -30,13 +30,13 @@
 * **Banners** *(pole only, so the flag keeps its animation)*
 * **Decorated Pots**
 * **Bells**
+* **Lecterns**
 * **Skull Blocks** *(only skulls using textures from game files; custom player skin textures remain unmeshed)*
 
 ## Meshable Static Entities
 * **Cushions**
 
 ## Block Entities Skipping the Block Entity Renderer When Empty
-* **Lecterns**
 * **Signs**
 * **Hanging Signs**
 * **Brushable Blocks**
