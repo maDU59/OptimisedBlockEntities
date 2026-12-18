@@ -28,8 +28,7 @@ public class SkullBlockUtil {
 
     public static Identifier getMaterial(BlockState state) {
         SkullBlock.Type type = ((AbstractSkullBlock)state.getBlock()).getType();
-        Identifier id = SkullBlockRenderer.SKIN_BY_TYPE.get(type);
-        return ResourceUtil.entityTextureFormatter(id);
+        return SkullBlockRenderer.SKIN_BY_TYPE.get(type);
     }
 
     public static ModelLayerLocation getModelLayerLocation(BlockState state){

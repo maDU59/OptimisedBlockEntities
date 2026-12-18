@@ -191,14 +191,20 @@ public class SettingsManager {
         RELOAD_RESOURCES_ACTION
     );
 
-    public static Option<Boolean> OPTIMISED_SHELVES = loadOptionWithDefaults("optimized_shelf",
-        "obe.config.option.optimised_shelves",
-        true,
-        RELOAD_CHUNKS_ACTION
+    public static Option<Boolean> OPTIMISED_LECTERNS = loadOptionWithDefaults("optimized_lectern",
+            "obe.config.option.optimised_lecterns",
+            true,
+            RELOAD_CHUNKS_ACTION
     );
 
-    public static Option<Boolean> OPTIMISED_LECTERNS = loadOptionWithDefaults("optimized_lectern",
-        "obe.config.option.optimised_lecterns",
+    public static Option<Boolean> LECTERN_AMBIENT_OCCLUSION = loadOptionWithDefaults("lectern_ambient_occlusion",
+            "obe.config.option.lectern_ao",
+            true,
+            RELOAD_RESOURCES_ACTION
+    );
+
+    public static Option<Boolean> OPTIMISED_SHELVES = loadOptionWithDefaults("optimized_shelf",
+        "obe.config.option.optimised_shelves",
         true,
         RELOAD_CHUNKS_ACTION
     );
@@ -270,6 +276,7 @@ public class SettingsManager {
             Map.entry("sign", SettingsManager.OPTIMISED_SIGNS),
             Map.entry("hanging_sign", SettingsManager.OPTIMISED_SIGNS),
             Map.entry("bed", SettingsManager.OPTIMISED_BEDS),
+            Map.entry("lectern", SettingsManager.OPTIMISED_LECTERNS),
             Map.entry("pipez_pipes", SettingsManager.OPTIMISED_PIPEZ_PIPES)
     );
 
