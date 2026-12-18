@@ -1,6 +1,9 @@
 package fr.madu59.obe.client.util.blockentity;
 
+import org.joml.Matrix4f;
+
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Transformation;
 
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -11,6 +14,8 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+
+import fr.madu59.obe.client.config.SettingsManager;
 
 public class ShulkerBoxUtil {
     public static Identifier getMaterial(BlockState state){
@@ -32,8 +37,8 @@ public class ShulkerBoxUtil {
     public static void transform(BlockState state, PoseStack poseStack){
         Direction facing = state.getValue(ShulkerBoxBlock.FACING);
         poseStack.translate(0.5F, 0.5F, 0.5F);
-        float g = 0.9995F;
-        poseStack.scale(0.9995F, 0.9995F, 0.9995F);
+        float scale = 1.001f;
+        poseStack.scale(scale, scale, scale);
         poseStack.mulPose(facing.getRotation());
         poseStack.scale(1.0F, -1.0F, -1.0F);
         poseStack.translate(0.0F, -1.0F, 0.0F);

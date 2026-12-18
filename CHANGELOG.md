@@ -1,2 +1,4 @@
 # What's new:
-- Added optimization for nearly every modded sign that is a wooden variant of the vanilla ones
+- Performance improvements
+- Added cullfaces generation for optimized block entities (toggleable in the config)
+- Added block state face culling for shulker boxes (toggleable in the config)

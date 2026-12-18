@@ -225,9 +225,29 @@ public class BlockEntityStateModel implements BlockStateModel{
 
 
     private QuadCollection createQuadCollection(Iterable<BakedQuad> quads) {
+        float PLANE_EPSILON = 0.0008f;
         QuadCollection.Builder builder = new QuadCollection.Builder();
         for (BakedQuad quad : quads) {
-            if(quad != null) builder.addUnculledFace(quad);
+            if(quad != null) {
+                if (SettingsManager.GENERATE_CULLFACES.getValue()) {
+                    Direction face = null;
+
+                    Direction dir = quad.direction();
+                    int axis = dir.getAxis().ordinal();
+                    float plane = dir.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1f : 0f;
+                    if (Math.abs(quad.position0().get(axis) - plane) < PLANE_EPSILON && Math.abs(quad.position1().get(axis) - plane) < PLANE_EPSILON && Math.abs(quad.position2().get(axis) - plane) < PLANE_EPSILON && Math.abs(quad.position3().get(axis) - plane) < PLANE_EPSILON) {
+                        face = dir;
+                    }
+
+                    if(face == null) {
+                        builder.addUnculledFace(quad);
+                    } else {
+                        builder.addCulledFace(face, quad);
+                    }
+                } else {
+                    builder.addUnculledFace(quad);
+                }
+            }
         }
         return builder.build();
     }
