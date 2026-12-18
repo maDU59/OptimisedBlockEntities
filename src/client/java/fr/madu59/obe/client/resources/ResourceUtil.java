@@ -31,6 +31,7 @@ public class ResourceUtil{
     private static Map<BakedLayerKey, ModelPart> bakedLayersCache = new ConcurrentHashMap<>();
 
     public static TextureAtlasSprite getSprite(Identifier id) {
+        if(id.getPath().endsWith(".png")) id = entityTextureFormatter(id);
         return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(id);
     }
 

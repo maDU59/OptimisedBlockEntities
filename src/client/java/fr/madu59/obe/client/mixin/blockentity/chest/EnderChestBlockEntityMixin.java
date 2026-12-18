@@ -1,5 +1,7 @@
 package fr.madu59.obe.client.mixin.blockentity.chest;
 
+import fr.madu59.obe.client.model.bakery.ModelBaker;
+import fr.madu59.obe.client.resources.ResourceUtil;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

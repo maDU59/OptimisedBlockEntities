@@ -5,8 +5,11 @@ import java.util.List;
 
 import org.joml.Quaternionf;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.model.object.banner.BannerFlagModel;
+import net.minecraft.client.model.object.chest.ChestModel;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
@@ -18,23 +21,37 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.client.renderer.texture.UvMapping;
 import net.minecraft.client.resources.model.geometry.ItemQuads;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import fr.madu59.obe.client.resources.ResourceUtil;
 import org.jspecify.annotations.Nullable;
 
 public class MyOwnCollector implements SubmitNodeCollector {
     public List<Submit> submits = new ArrayList<>();
+    private Material.Baked particleMaterial = null;
+    private BlockState blockState = Blocks.AIR.defaultBlockState();;
+    private int order = 0;
 
     @Override
     public OrderedSubmitNodeCollector order(int order) {
-        return null;
+        this.order = order;
+        return this;
     }
 
     @Override
@@ -68,9 +85,18 @@ public class MyOwnCollector implements SubmitNodeCollector {
     }
 
     @Override
+    public <S> void submitModel(final Model<? super S> model, final S state, final PoseStack poseStack, final Identifier texture, final int lightCoords, final int overlayCoords, final int outlineColor) {
+        this.submitModel(model, state, poseStack, model.renderType(texture), texture);
+    }
+
+    @Override
+    public <S> void submitModel(final Model<S> model, final S state, final PoseStack poseStack, final int lightCoords, final int overlayCoords, final int tintedColor, final SpriteId sprite, final SpriteGetter sprites, final int outlineColor) {
+        this.submitModel(model, state, poseStack, sprite.renderType(model.renderType()), sprite.texture());
+    }
+
+    @Override
     public <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, int lightCoords, int overlayCoords, int tintedColor, @Nullable UvMapping uvMapping, int outlineColor) {
-        model.setupAnim(state);
-        submits.add(new Submit(model, renderType, uvMapping, poseStack.last().copy()));
+        this.submitModel(model, state, poseStack, renderType, resolveSprite(renderType, uvMapping));
     }
 
     @Override
@@ -122,5 +148,61 @@ public class MyOwnCollector implements SubmitNodeCollector {
         Submit[] array = this.submits.toArray(new Submit[0]);
         this.submits.clear();
         return array;
+    }
+
+    public void init(){
+        this.order = 0;
+        this.blockState = Blocks.AIR.defaultBlockState();
+        this.particleMaterial = null;
+    }
+
+    public void setParticleMaterial(Material.Baked particleMaterial){
+        this.particleMaterial = particleMaterial;
+    }
+
+    public void setBlockState(BlockState blockState){
+        this.blockState = blockState;
+    }
+
+    private <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, Identifier texture) {
+        if(model instanceof BannerFlagModel) return;
+        if(model instanceof ChestModel){
+            if(state instanceof Float) {
+                state = (S) Float.valueOf(0f);
+            }
+        }
+        model.setupAnim(state);
+        submits.add(new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack.last().copy(), this.particleMaterial, this.blockState));
+    }
+
+    @Nullable
+    private static Identifier resolveSprite(RenderType renderType, @Nullable UvMapping uvMapping) {
+        if (uvMapping == null) {
+            return renderType.state.textures.get("Sampler0").location;
+        }
+
+        if (uvMapping instanceof TextureAtlasSprite sprite) {
+            return sprite.contents().name();
+        }
+
+        var binding = renderType.state.textures.get("Sampler0");
+        if (binding == null) {
+            return null;
+        }
+
+        TextureHandle texture = Minecraft.getInstance().getTextureManager().getTexture(binding.location);
+        if (!(texture instanceof TextureAtlas atlas)) {
+            return null;
+        }
+
+        float u = uvMapping.getU(0.5f);
+        float v = uvMapping.getV(0.5f);
+
+        for (TextureAtlasSprite sprite : atlas.texturesByName.values()) {
+            if (u >= sprite.getU0() && u <= sprite.getU1() && v >= sprite.getV0() && v <= sprite.getV1()) {
+                return sprite.contents().name();
+            }
+        }
+        return null;
     }
 }
