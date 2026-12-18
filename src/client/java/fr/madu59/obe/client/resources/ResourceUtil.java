@@ -31,15 +31,10 @@ public class ResourceUtil{
     private static Map<BakedLayerKey, ModelPart> bakedLayersCache = new ConcurrentHashMap<>();
 
     public static TextureAtlasSprite getSprite(Identifier id) {
+        if(id.getPath().endsWith(".png")) {
+            id = Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath().replace(".png", "").replace("textures/", ""));
+        }
         return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(id);
-    }
-
-    public static BlockStateModel getOrCreateModel(ModelLayerLocation modelLayerLocation, Identifier texture, BlockState blockState, PoseStack poseStack, boolean useAo, Material.Baked particleMaterial){
-        return transformedModelCache.computeIfAbsent(blockState, layer -> new BlockEntityStateModel(modelLayerLocation, texture, poseStack, useAo, blockState, particleMaterial));
-    }
-
-    public static BlockStateModel getOrCreateModel(ModelLayerLocation modelLayerLocation, Identifier texture, BlockState blockState, Object cacheKey, PoseStack poseStack, boolean useAo, Material.Baked particleMaterial){
-        return transformedSpecialModelCache.computeIfAbsent(new SpecialModelCacheKey(blockState, cacheKey), layer -> new BlockEntityStateModel(modelLayerLocation, texture, poseStack, useAo, blockState, particleMaterial));
     }
 
     public static BlockStateModel getModel(BlockState state){
@@ -48,14 +43,6 @@ public class ResourceUtil{
 
     public static BlockStateModel getModel(BlockState state, Object cacheKey){
         return transformedSpecialModelCache.get(new SpecialModelCacheKey(state, cacheKey));
-    }
-
-    public static boolean cacheContains(BlockState state){
-        return transformedModelCache.containsKey(state);
-    }
-
-    public static boolean cacheContains(BlockState state, Object cacheKey){
-        return transformedSpecialModelCache.containsKey(new SpecialModelCacheKey(state, cacheKey));
     }
 
     public static void cache(BlockState blockState, BlockStateModel model){
@@ -83,10 +70,6 @@ public class ResourceUtil{
         transformedModelCache.clear();
         bakedLayersCache.clear();
         CushionUtil.clearCache();
-    }
-
-    public static Identifier entityTextureFormatter(Identifier identifier){
-        return Identifier.tryBuild(identifier.getNamespace(), identifier.getPath().replace(".png", "").replace("textures/", ""));
     }
 
     public static BlockStateModel getDefaultModel(BlockState blockState){
