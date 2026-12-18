@@ -5,13 +5,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 import fr.madu59.obe.OBE;
-import fr.madu59.obe.client.util.blockentity.BannerUtil;
-import fr.madu59.obe.client.util.blockentity.BellUtil;
-import fr.madu59.obe.client.util.blockentity.ChestUtil;
-import fr.madu59.obe.client.util.blockentity.CopperGolemStatueUtil;
-import fr.madu59.obe.client.util.blockentity.DecoratedPotUtil;
-import fr.madu59.obe.client.util.blockentity.ShulkerBoxUtil;
-import fr.madu59.obe.client.util.blockentity.SkullBlockUtil;
+import fr.madu59.obe.client.util.blockentity.*;
+
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -30,6 +25,7 @@ public class MaterialGetter {
         registerDefault("shulker_box", ShulkerBoxUtil::getMaterial);
         registerDefault("decorated_pot", DecoratedPotUtil::getMaterial);
         registerDefault("copper_golem_statue", CopperGolemStatueUtil::getMaterial);
+        registerDefault("lectern", LecternUtil::getMaterial);
     }
 
     public static void registerDefault(String group, Function<BlockState, Identifier> getter){

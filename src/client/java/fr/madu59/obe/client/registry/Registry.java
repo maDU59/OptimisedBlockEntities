@@ -43,6 +43,7 @@ public class Registry {
         register("shulker_box", BlockEntityTypes.SHULKER_BOX);
         register("decorated_pot", BlockEntityTypes.DECORATED_POT);
         register("copper_golem_statue", BlockEntityTypes.COPPER_GOLEM_STATUE);
+        register("lectern", BlockEntityTypes.LECTERN);
         MaterialGetter.init();
         TransformationGetter.init();
         ModelLayerLocationGetter.init();

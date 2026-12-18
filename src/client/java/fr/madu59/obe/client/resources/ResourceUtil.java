@@ -3,21 +3,19 @@ package fr.madu59.obe.client.resources;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-
 import fr.madu59.obe.client.compat.ModCompat;
 import fr.madu59.obe.client.compat.emf.EMFCompat;
 import fr.madu59.obe.client.config.SettingsManager;
-import fr.madu59.obe.client.model.BlockEntityStateModel;
 import fr.madu59.obe.client.registry.Registry;
+import fr.madu59.obe.client.util.blockentity.LecternUtil;
 import fr.madu59.obe.client.util.entity.CushionUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -60,6 +58,9 @@ public class ResourceUtil{
         return bakedLayersCache.computeIfAbsent(key, k -> {
             if(k.type != null) EMFCompat.setCurrentSpecifiedModelLoading(k.type);
             ModelPart modelPart = Minecraft.getInstance().getEntityModels().bakeLayer(k.layer);
+            if(k.layer == ModelLayers.BOOK){
+                LecternUtil.setupAnim(modelPart);
+            }
             if(k.type != null) EMFCompat.resetCurrentSpecifiedModelLoading();
             return modelPart;
         });
