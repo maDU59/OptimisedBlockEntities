@@ -62,6 +62,7 @@ public class OptimisedBlockEntitiesConfigScreen extends Screen {
         list.category("obe.config.category.shulker_boxes").build();
         list.button(SettingsManager.OPTIMISED_SHULKER_BOXES).build();
         list.button(SettingsManager.SHULKER_BOX_AMBIENT_OCCLUSION).isEnabled(() -> SettingsManager.OPTIMISED_SHULKER_BOXES.getValue()).build();
+        list.button(SettingsManager.SHULKER_BOX_BLOCK_STATE_CULLING).isEnabled(() -> SettingsManager.OPTIMISED_SHULKER_BOXES.getValue()).build();
 
         list.category("obe.config.category.skulls").build();
         list.button(SettingsManager.OPTIMISED_SKULLS).build();
@@ -108,6 +109,7 @@ public class OptimisedBlockEntitiesConfigScreen extends Screen {
 
         list.category("obe.config.category.advanced").build();
         list.button(SettingsManager.MODEL_OPTIMIZATION).build();
+        list.button(SettingsManager.GENERATE_CULLFACES).build();
         if(ModCompat.isEMFLoaded()) list.button(SettingsManager.EMF_COMPAT).build();
         if(ModCompat.isVanillinLoaded()) list.button(SettingsManager.VANILLIN_COMPAT).build();
 
