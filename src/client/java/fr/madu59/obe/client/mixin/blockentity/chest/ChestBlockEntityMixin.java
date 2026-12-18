@@ -1,5 +1,7 @@
 package fr.madu59.obe.client.mixin.blockentity.chest;
 
+import fr.madu59.obe.client.model.bakery.ModelBaker;
+import fr.madu59.obe.client.resources.ResourceUtil;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,6 +16,7 @@ import fr.madu59.obe.client.renderer.misc.RenderModeManager;
 import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
 import fr.madu59.obe.client.util.blockentity.ChestUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -28,6 +31,7 @@ public abstract class ChestBlockEntityMixin{
         BlockEntityExt ext = (BlockEntityExt)be;
         
         ext.obe$isSupported(Registry.isSupported("chest", be));
+        ResourceUtil.cache(be.getBlockState(), ModelBaker.INSTANCE.bakeModel(ext));
     }
 
     @WrapMethod(method = "lidAnimateTick", order = 2000)

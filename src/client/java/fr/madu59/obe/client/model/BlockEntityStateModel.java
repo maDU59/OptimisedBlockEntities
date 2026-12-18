@@ -5,6 +5,12 @@ import java.util.List;
 import java.util.Map;
 
 import fr.madu59.obe.client.OBEClient;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.UvMapping;
 import net.minecraft.world.level.block.*;
 import org.joml.Matrix3fc;
 import org.joml.Matrix4f;
@@ -16,7 +22,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import fr.madu59.obe.client.compat.ModCompat;
 import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.model.bakery.Submit;
 import fr.madu59.obe.client.resources.ResourceUtil;
+import net.irisshaders.iris.mixin.rendertype.RenderTypeAccessor;
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelPart.Polygon;
@@ -64,12 +74,17 @@ public class BlockEntityStateModel implements BlockStateModel{
     }
 
     public BlockEntityStateModel(){
-        this(null);
+        this((TextureAtlasSprite) null);
     }
 
     public BlockEntityStateModel(TextureAtlasSprite particleMaterial){
         this.particleMaterial = new Material.Baked(particleMaterial, false);
         this.modelPart = null;
+    }
+
+    public BlockEntityStateModel(Submit submit){
+        this.modelPart = generateModel(submit);
+        this.particleMaterial = new Material.Baked(null, false);
     }
 
 
@@ -98,6 +113,16 @@ public class BlockEntityStateModel implements BlockStateModel{
 
         QuadCollection collection = createQuadCollection(bakedQuadsList);
         return new SimpleModelWrapper(collection, useAo, particleMaterial);
+    }
+
+    private SimpleModelWrapper generateModel(Submit submit){
+        ModelPart root = submit.model().root();
+
+        List<BakedQuad> bakedQuadsList = new ArrayList<>();
+        getBakedQuads(bakedQuadsList, root, submit);
+
+        QuadCollection collection = createQuadCollection(bakedQuadsList);
+        return new SimpleModelWrapper(collection, true, particleMaterial);
     }
 
     private boolean shouldAddModelPart(String key, BlockState state) {
@@ -186,6 +211,118 @@ public class BlockEntityStateModel implements BlockStateModel{
                 }
             }
         });
+    }
+
+    @Nullable
+    private static TextureAtlasSprite resolveSprite(RenderType renderType, @Nullable UvMapping uvMapping) {
+        if (uvMapping == null) {
+            return ResourceUtil.getSprite(renderType.state.textures.get("Sampler0").location);
+        }
+
+        if (uvMapping instanceof TextureAtlasSprite sprite) {
+            return ResourceUtil.getSprite(sprite.contents().name());
+        }
+
+        var binding = renderType.state.textures.get("Sampler0");
+        if (binding == null) {
+            return null;
+        }
+
+        TextureHandle texture = Minecraft.getInstance().getTextureManager().getTexture(binding.location);
+        if (!(texture instanceof TextureAtlas atlas)) {
+            return null;
+        }
+
+        float u = uvMapping.getU(0.5f);
+        float v = uvMapping.getV(0.5f);
+
+        for (TextureAtlasSprite sprite : atlas.texturesByName.values()) {
+            if (u >= sprite.getU0() && u <= sprite.getU1() && v >= sprite.getV0() && v <= sprite.getV1()) {
+                return ResourceUtil.getSprite(sprite.contents().name());
+            }
+        }
+        return null;
+    }
+
+    private void getBakedQuads(List<BakedQuad> output, ModelPart part, Submit submit){
+
+        boolean fixBfc = false;
+
+        TextureAtlasSprite sprite = resolveSprite(submit.renderType(), submit.uvMapping());
+
+        Material.Baked bakedMat = new Material.Baked(sprite, false);
+
+        Vector3f normal = new Vector3f();
+
+        PoseStack poseStack = new PoseStack();
+        poseStack.pushPose();
+        poseStack.last().set(submit.pose());
+
+        part.visit(poseStack, (pose, partPath, cubeIndex, cube) -> {
+
+            Transparency transparency = Transparency.TRANSPARENT;
+
+            MaterialInfo matInfo = MaterialInfo.of(bakedMat, transparency, -1, null, 0);
+
+            Vector3f[] positions = new Vector3f[4];
+            long[] uvs = new long[4];
+
+            Vector3f[] positionsCopy = new Vector3f[4];
+            long[] uvsCopy = new long[4];
+
+            for(ModelPart.Polygon polygon : cube.polygons){
+                if (polygon.vertices().length != 4) continue;
+
+                polygon.normal().mul(pose.normal(), normal);
+
+                Direction dir = getDirection(normal);
+
+                for (int i = 0; i < 4; i++) {
+                    ModelPart.Vertex vertex = polygon.vertices()[i];
+                    // From ModelPart#getExtentsForGui
+                    positions[i] = pose.pose().transformPosition(vertex.worldX(), vertex.worldY(), vertex.worldZ(), new Vector3f());
+
+                    float u = sprite.getU(vertex.u());
+                    float v = sprite.getV(vertex.v());
+                    uvs[i] = UVPair.pack(u, v);
+                }
+
+                positionsCopy = positions.clone();
+                uvsCopy = uvs.clone();
+                try{
+                    FaceBakery.recalculateWinding(positions, uvs, dir);
+                }
+                catch(Exception e){
+                    positions = positionsCopy;
+                    uvs = uvsCopy;
+                }
+
+                BakedQuad baked = new BakedQuad(
+                        positions[0], positions[1], positions[2], positions[3],
+                        uvs[0], uvs[1], uvs[2], uvs[3],
+                        dir,
+                        matInfo
+                );
+                output.add(baked);
+
+                if(fixBfc){
+                    // Same geometry but with inverted winding order so they are visible from the other side of the model
+                    positionsCopy = positions.clone();
+                    uvsCopy = uvs.clone();
+                    try{
+                        FaceBakery.recalculateWinding(positions, uvs, dir.getOpposite());
+                    }
+                    catch(Exception e){
+                        positions = new Vector3f[] { positionsCopy[0], positionsCopy[3], positionsCopy[2], positionsCopy[1] };
+                        uvs = new long[] { uvsCopy[0], uvsCopy[3], uvsCopy[2], uvsCopy[1] };
+                    }
+
+                    baked = new BakedQuad(positions[0], positions[1], positions[2], positions[3], uvs[0], uvs[1], uvs[2], uvs[3], dir.getOpposite(), matInfo);
+                    output.add(baked);
+                }
+            }
+        });
+        poseStack.popPose();
     }
 
     private Direction getDirection(Vector3fc vec){
