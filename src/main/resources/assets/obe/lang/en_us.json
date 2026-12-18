@@ -8,6 +8,7 @@
     "obe.config.option.sign_text_culling": "Sign Text Culling",
     "obe.config.option.optimised_shulker_boxes": "Optimize Shulker Boxes",
     "obe.config.option.shulker_box_ao": "Shulker Box Ambient Occlusion",
+    "obe.config.option.shulker_box_block_state_culling": "Shulker Box Block State Culling",
     "obe.config.option.optimised_skulls": "Optimize Skulls",
     "obe.config.option.skull_ao": "Skull Ambient Occlusion",
     "obe.config.option.custom_skulls": "Optimize some custom skulls",
@@ -37,6 +38,7 @@
     "obe.config.option.custom_skulls_desc": "Enables optimizations for some custom skulls from servers or player heads, this requires a resource pack containing the textures of the skulls to work.",
     "obe.config.option.mod_toggle_desc": "Used to fully disable this mod.",
     "obe.config.option.block_entity_render_distance_desc": "Maximum distance in blocks at which block entities not meshed into the chunk are rendered. Meshed block entities are part of the chunk and ignore this setting.",
+    "obe.config.option.generate_cullfaces": "Generate Cullfaces",
 
     "obe.config.warning.incompatibility": "%s has been detected, changing the settings may cause issues!",
 

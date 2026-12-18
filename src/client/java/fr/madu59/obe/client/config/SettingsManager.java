@@ -53,6 +53,12 @@ public class SettingsManager {
         RELOAD_RESOURCES_ACTION
     );
 
+    public static Option<Boolean> GENERATE_CULLFACES = loadOptionWithDefaults("generate_cullfaces",
+            "obe.config.option.generate_cullfaces",
+            true,
+            RELOAD_RESOURCES_ACTION
+    );
+
     public static Option<Integer> BLOCK_ENTITY_RENDER_DISTANCE = loadOptionWithDefaults("block_entity_render_distance",
         "obe.config.option.block_entity_render_distance",
         64,
@@ -110,6 +116,12 @@ public class SettingsManager {
     public static Option<Boolean> SHULKER_BOX_AMBIENT_OCCLUSION = loadOptionWithDefaults("shulker_box_ambient_occlusion",
         "obe.config.option.shulker_box_ao",
         false,
+        RELOAD_RESOURCES_ACTION
+    );
+
+    public static Option<Boolean> SHULKER_BOX_BLOCK_STATE_CULLING = loadOptionWithDefaults("shulker_box_block_state_culling",
+        "obe.config.option.shulker_box_block_state_culling",
+        true,
         RELOAD_RESOURCES_ACTION
     );
 
