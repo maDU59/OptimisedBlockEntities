@@ -1,4 +1,4 @@
-package fr.madu59.obe.client.mixin.blockentity.renderers.lectern.bell;
+package fr.madu59.obe.client.mixin.blockentity.renderers.lectern;
 
 import net.minecraft.client.renderer.blockentity.LecternRenderer;
 import net.minecraft.client.renderer.blockentity.state.LecternRenderState;
@@ -16,12 +16,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LecternRendererMixin {
     @Inject(method = "submit", at = @At("HEAD"), cancellable = true)
     public void obe$cancelSubmit(CallbackInfo ci, @Local LecternRenderState state){
-        if(RenderModeManager.isBaked(state)) ci.cancel();
+        if(((BlockEntityRenderStateExt)state).isBaked()) ci.cancel();
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     public void obe$cancelExtract(CallbackInfo ci, @Local LecternRenderState state, @Local LecternBlockEntity be){
-        ((BlockEntityRenderStateExt)state).blockEntity(be);
-        if(RenderModeManager.isBaked(be)) ci.cancel();
+        boolean isBaked = RenderModeManager.isBaked(be);
+        ((BlockEntityRenderStateExt)state).isBaked(isBaked);
+        if(isBaked) ci.cancel();
     }
 }

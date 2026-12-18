@@ -22,6 +22,7 @@
 		"blockentity.renderers.chest.ChestRendererMixin",
 		"blockentity.renderers.coppergolemstatue.CopperGolemStatueBlockRendererMixin",
 		"blockentity.renderers.decoratedpot.DecoratedPotRendererMixin",
+		"blockentity.renderers.lectern.LecternRendererMixin",
 		"blockentity.renderers.shulkerbox.ShulkerBoxRendererMixin",
 		"blockentity.renderers.sign.AbstractSignRendererMixin",
 		"blockentity.renderers.skull.SkullBlockRendererMixin",
