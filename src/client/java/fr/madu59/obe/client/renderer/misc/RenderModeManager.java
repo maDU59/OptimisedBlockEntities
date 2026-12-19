@@ -35,24 +35,8 @@ public class RenderModeManager {
         }
     }
 
-    public static boolean shouldRenderEntity(EntityRenderState state){
-        return shouldRenderEntity(((EntityRenderStateExt)state).entity());
-    }
-
-    public static <T extends Entity> boolean shouldRenderEntity(T entity){
-        return shouldRenderEntity((EntityExt)entity);
-    }
-
-    public static <T extends Entity> boolean shouldRenderEntity(EntityExt ext){
-        return !isBaked(ext);
-    }
-
     public static <T extends BlockEntity> boolean shouldRenderEntity(BlockEntityExt ext){
         return !isBaked(ext) || ext.obe$renderBoth();
-    }
-
-    public static boolean isBaked(BlockEntityRenderState state){
-        return isBaked(((BlockEntityRenderStateExt)state).blockEntity());
     }
 
     public static <T extends BlockEntity> boolean isBaked(T be){
@@ -60,7 +44,7 @@ public class RenderModeManager {
     }
 
     public static <T extends Entity> boolean isBaked(EntityExt ext){
-        return ext.obe$isEnabled() && ext.obe$renderMode() == RenderMode.TERRAIN && !ext.obe$forceEntity() && ext.obe$isSupported();
+        return ext != null && ext.obe$isEnabled() && ext.obe$renderMode() == RenderMode.TERRAIN && !ext.obe$forceEntity() && ext.obe$isSupported();
     }
 
     public static <T extends BlockEntity> void setRenderModeDelayed(T be, RenderMode mode, BlockPos pos){
