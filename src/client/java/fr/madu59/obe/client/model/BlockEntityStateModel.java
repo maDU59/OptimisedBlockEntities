@@ -37,10 +37,6 @@ public class BlockEntityStateModel implements BlockStateModel{
     private final SimpleModelWrapper modelPart;
     private final TextureAtlasSprite particleMaterial;
 
-    public BlockEntityStateModel(ModelLayerLocation modelLayerLocation, Identifier texture, boolean useAo, BlockState state, TextureAtlasSprite particleMaterial){
-        this(modelLayerLocation, texture, new PoseStack(), useAo, state, particleMaterial);
-    }
-
     public BlockEntityStateModel(ModelLayerLocation modelLayerLocation, Identifier texture, PoseStack poseStack, boolean useAo, BlockState state, TextureAtlasSprite particleMaterial){
         if(modelLayerLocation == OBEClient.EMPTY_MODEL_LAYER_LOCATION){
             this.particleMaterial = null;

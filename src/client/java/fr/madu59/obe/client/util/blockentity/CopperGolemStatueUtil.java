@@ -21,7 +21,7 @@ public class CopperGolemStatueUtil {
         } else {
             oxydationLevel = WeatherState.UNAFFECTED;
         }
-        return ResourceUtil.entityTextureFormatter(CopperGolemOxidationLevels.getOxidationLevel(oxydationLevel).texture());
+        return CopperGolemOxidationLevels.getOxidationLevel(oxydationLevel).texture();
     }
 
     public static ModelLayerLocation getModelLayerLocation(BlockState state){

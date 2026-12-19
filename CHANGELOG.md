@@ -1,4 +1,3 @@
 # What's new:
-- Performance improvements
-- Added cullfaces generation for optimized block entities (toggleable in the config)
-- Added block state face culling for shulker boxes (toggleable in the config)
+- Improved lectern optimization to also cover lecterns with a book
+- Bug fixes
