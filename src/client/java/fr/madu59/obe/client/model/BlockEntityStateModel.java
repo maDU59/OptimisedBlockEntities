@@ -84,19 +84,14 @@ public class BlockEntityStateModel implements BlockStateModel{
 
         ModCompat.applyEMFRestPose(root, state);
 
-        Map<String, ModelPart> children = root.children;
         List<BakedQuad> bakedQuadsList = new ArrayList<>();
-        children.forEach((key, part) -> {
-            if(shouldAddModelPart(key, state)) {
-                getBakedQuads(bakedQuadsList, part, poseStack, sprite, key, state);
-            }
-        });
+        getBakedQuads(bakedQuadsList, root, poseStack, sprite, state);
 
         QuadCollection collection = createQuadCollection(bakedQuadsList);
         return new SimpleModelWrapper(collection, useAo, particleMaterial);
     }
 
-    private boolean shouldAddModelPart(String key, BlockState state) {
+    private boolean shouldAddModelPart(BlockState state, String key) {
         if(state == null || key == null) return true;
         if(state.getBlock() instanceof DecoratedPotBlock){
             return !(key.equals("back") || key.equals("left") || key.equals("right"));
@@ -104,15 +99,19 @@ public class BlockEntityStateModel implements BlockStateModel{
         return true;
     }
 
-    private void getBakedQuads(List<BakedQuad> output, ModelPart part, PoseStack poseStack, TextureAtlasSprite sprite, String partName, BlockState state){
-
-        boolean fixBfc = shouldFixBFC(state, partName);
+    private void getBakedQuads(List<BakedQuad> output, ModelPart part, PoseStack poseStack, TextureAtlasSprite sprite, BlockState state){
 
         Material.Baked bakedMat = new Material.Baked(sprite, false);
 
         Vector3f normal = new Vector3f();
 
         part.visit(poseStack, (pose, partPath, cubeIndex, cube) -> {
+
+            String partName = partPath.substring(partPath.lastIndexOf('/') + 1);
+
+            if(!shouldAddModelPart(state, partName)) return;
+
+            boolean fixBfc = shouldFixBFC(state, partName);
 
             Transparency transparency = Transparency.TRANSPARENT;
 

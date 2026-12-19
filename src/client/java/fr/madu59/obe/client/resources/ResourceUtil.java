@@ -7,6 +7,7 @@ import fr.madu59.obe.client.compat.ModCompat;
 import fr.madu59.obe.client.compat.emf.EMFCompat;
 import fr.madu59.obe.client.config.SettingsManager;
 import fr.madu59.obe.client.registry.Registry;
+import fr.madu59.obe.client.util.blockentity.CopperGolemStatueUtil;
 import fr.madu59.obe.client.util.blockentity.LecternUtil;
 import fr.madu59.obe.client.util.entity.CushionUtil;
 import net.minecraft.client.Minecraft;
@@ -60,6 +61,9 @@ public class ResourceUtil{
             ModelPart modelPart = Minecraft.getInstance().getEntityModels().bakeLayer(k.layer);
             if(k.layer == ModelLayers.BOOK){
                 LecternUtil.setupAnim(modelPart);
+            }
+            else if(k.layer == ModelLayers.COPPER_GOLEM || k.layer == ModelLayers.COPPER_GOLEM_RUNNING || k.layer == ModelLayers.COPPER_GOLEM_SITTING || k.layer == ModelLayers.COPPER_GOLEM_STAR){
+                CopperGolemStatueUtil.setupAnim(modelPart);
             }
             if(k.type != null) EMFCompat.resetCurrentSpecifiedModelLoading();
             return modelPart;
