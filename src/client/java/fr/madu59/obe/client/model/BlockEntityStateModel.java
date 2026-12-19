@@ -87,7 +87,7 @@ public class BlockEntityStateModel implements BlockStateModel{
         List<BakedQuad> bakedQuadsList = new ArrayList<>();
         getBakedQuads(bakedQuadsList, root, poseStack, sprite, state);
 
-        QuadCollection collection = createQuadCollection(bakedQuadsList);
+        QuadCollection collection = createQuadCollection(bakedQuadsList, state);
         return new SimpleModelWrapper(collection, useAo, particleMaterial);
     }
 
@@ -228,12 +228,12 @@ public class BlockEntityStateModel implements BlockStateModel{
     }
 
 
-    private QuadCollection createQuadCollection(Iterable<BakedQuad> quads) {
+    private QuadCollection createQuadCollection(Iterable<BakedQuad> quads, BlockState state) {
         float PLANE_EPSILON = 0.0008f;
         QuadCollection.Builder builder = new QuadCollection.Builder();
         for (BakedQuad quad : quads) {
             if(quad != null) {
-                if (SettingsManager.GENERATE_CULLFACES.getValue()) {
+                if (SettingsManager.GENERATE_CULLFACES.getValue() && state != null) {
                     Direction face = null;
 
                     Direction dir = quad.direction();
@@ -300,7 +300,7 @@ public class BlockEntityStateModel implements BlockStateModel{
             out[i] = new BakedQuad(positions[0], positions[1], positions[2], positions[3], uvs[0], uvs[1], uvs[2], uvs[3], dir, q.materialInfo());
         }
 
-        return createQuadCollection(List.of(out));
+        return createQuadCollection(List.of(out), state);
     }
 
     @Override

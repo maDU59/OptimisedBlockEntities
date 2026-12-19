@@ -35,18 +35,6 @@ public class RenderModeManager {
         }
     }
 
-    public static boolean shouldRenderEntity(EntityRenderState state){
-        return shouldRenderEntity(((EntityRenderStateExt)state).entity());
-    }
-
-    public static <T extends Entity> boolean shouldRenderEntity(T entity){
-        return shouldRenderEntity((EntityExt)entity);
-    }
-
-    public static <T extends Entity> boolean shouldRenderEntity(EntityExt ext){
-        return !isBaked(ext);
-    }
-
     public static <T extends BlockEntity> boolean shouldRenderEntity(BlockEntityExt ext){
         return !isBaked(ext) || ext.obe$renderBoth();
     }
