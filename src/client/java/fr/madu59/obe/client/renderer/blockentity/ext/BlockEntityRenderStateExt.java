@@ -1,6 +1,6 @@
 package fr.madu59.obe.client.renderer.blockentity.ext;
 
 public interface BlockEntityRenderStateExt {
-    void isBaked(boolean isBaked);
-    boolean isBaked();
+    void obe$isBaked(boolean isBaked);
+    boolean obe$isBaked();
 }

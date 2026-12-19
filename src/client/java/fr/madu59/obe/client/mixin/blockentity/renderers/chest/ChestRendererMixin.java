@@ -18,13 +18,13 @@ import net.minecraft.world.level.block.entity.LidBlockEntity;
 public abstract class ChestRendererMixin<T extends BlockEntity & LidBlockEntity> {
     @Inject(method = "submit", at = @At("HEAD"), cancellable = true)
     public void obe$cancelSubmit(CallbackInfo ci, @Local ChestRenderState state){
-        if(((BlockEntityRenderStateExt)state).isBaked()) ci.cancel();
+        if(((BlockEntityRenderStateExt)state).obe$isBaked()) ci.cancel();
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     public void obe$cancelExtract(CallbackInfo ci, @Local ChestRenderState state, @Local T be){
         boolean isBaked = RenderModeManager.isBaked(be);
-        ((BlockEntityRenderStateExt)state).isBaked(isBaked);
+        ((BlockEntityRenderStateExt)state).obe$isBaked(isBaked);
         if(isBaked) ci.cancel();
     }
 }
