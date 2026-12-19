@@ -1,11 +1,10 @@
 package fr.madu59.obe.client.util.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 
-import fr.madu59.obe.client.resources.ResourceUtil;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.blockentity.CopperGolemStatueBlockRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -37,7 +36,10 @@ public class CopperGolemStatueUtil {
     public static void transform(BlockState state, PoseStack poseStack){
         Direction facing = state.getValue(CopperGolemStatueBlock.FACING);
         poseStack.mulPose(CopperGolemStatueBlockRenderer.modelTransformation(facing));
+    }
 
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+    public static void setupAnim(ModelPart modelPart){
+        modelPart.y = 0.0F;
+        modelPart.zRot = (float) Math.PI;
     }
 }

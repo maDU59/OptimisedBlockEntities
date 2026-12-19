@@ -1,3 +1,5 @@
 # What's new:
-- Improved lectern optimization to also cover lecterns with a book
-- Bug fixes
+- Added optimization for Carved Wood lecterns
+- Fixed optimized cushions sometime being face culled
+- Minor improvements to the cushion optimization
+- Fixed a crash when using HMI
