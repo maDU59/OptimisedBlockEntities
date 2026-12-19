@@ -92,13 +92,14 @@ public class SodiumIntegration implements ConfigEntryPoint {
                 )
 
                 .addOptionGroup(builder.createOptionGroup()
-                    .setName(Component.translatable("obe.config.category.shelves"))
-                    .addOption(createBooleanOption(builder, SettingsManager.OPTIMISED_SHELVES))
+                    .setName(Component.translatable("obe.config.category.lecterns"))
+                    .addOption(createBooleanOption(builder, SettingsManager.OPTIMISED_LECTERNS))
+                    .addOption(createBooleanOption(builder, SettingsManager.LECTERN_AMBIENT_OCCLUSION, SettingsManager.OPTIMISED_LECTERNS))
                 )
 
                 .addOptionGroup(builder.createOptionGroup()
-                    .setName(Component.translatable("obe.config.category.lecterns"))
-                    .addOption(createBooleanOption(builder, SettingsManager.OPTIMISED_LECTERNS))
+                    .setName(Component.translatable("obe.config.category.shelves"))
+                    .addOption(createBooleanOption(builder, SettingsManager.OPTIMISED_SHELVES))
                 )
 
                 .addOptionGroup(builder.createOptionGroup()

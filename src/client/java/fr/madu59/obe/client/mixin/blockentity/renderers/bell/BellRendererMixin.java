@@ -17,12 +17,13 @@ import net.minecraft.world.level.block.entity.BellBlockEntity;
 public abstract class BellRendererMixin {
     @Inject(method = "submit", at = @At("HEAD"), cancellable = true)
     public void obe$cancelSubmit(CallbackInfo ci, @Local BellRenderState state){
-        if(RenderModeManager.isBaked(state)) ci.cancel();
+        if(((BlockEntityRenderStateExt)state).isBaked()) ci.cancel();
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     public void obe$cancelExtract(CallbackInfo ci, @Local BellRenderState state, @Local BellBlockEntity be){
-        ((BlockEntityRenderStateExt)state).blockEntity(be);
-        if(RenderModeManager.isBaked(be)) ci.cancel();
+        boolean isBaked = RenderModeManager.isBaked(be);
+        ((BlockEntityRenderStateExt)state).isBaked(isBaked);
+        if(isBaked) ci.cancel();
     }
 }
