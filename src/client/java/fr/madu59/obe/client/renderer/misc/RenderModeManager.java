@@ -40,7 +40,7 @@ public class RenderModeManager {
     }
 
     public static <T extends BlockEntity> boolean isBaked(BlockEntityExt ext){
-        return ext.obe$isEnabled() && ext.obe$renderMode() == RenderMode.TERRAIN && !ext.obe$forceEntity() && ext.obe$isSupported();
+        return ext != null && ext.obe$isEnabled() && ext.obe$renderMode() == RenderMode.TERRAIN && !ext.obe$forceEntity() && ext.obe$isSupported();
     }
 
     public static <T extends BlockEntity> void setRenderModeDelayed(T be, RenderMode mode, BlockPos pos){
