@@ -41,12 +41,12 @@ public abstract class AbstractSignRendererMixin<S extends SignRenderState> {
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     public void obe$cancelExtract(CallbackInfo ci, @Local S state, @Local SignBlockEntity be){
-        ((BlockEntityRenderStateExt)state).blockEntity(be);
+        ((BlockEntityRenderStateExt)state).isBaked(RenderModeManager.isBaked(be));
     }
 
     @Inject(method = "submitSignWithText", at = @At("HEAD"), cancellable = true)
     public void obe$cancelSubmit(final S state, final PoseStack poseStack, final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress, final SubmitNodeCollector submitNodeCollector, CallbackInfo ci){
-        if(RenderModeManager.isBaked(state)){
+        if(((BlockEntityRenderStateExt)state).isBaked()){
             ci.cancel();
 
             // poseStack.pushPose();

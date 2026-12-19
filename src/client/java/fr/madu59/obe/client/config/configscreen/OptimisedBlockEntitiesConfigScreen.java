@@ -86,11 +86,12 @@ public class OptimisedBlockEntitiesConfigScreen extends Screen {
         list.button(SettingsManager.OPTIMISED_COPPER_GOLEMS).build();
         list.button(SettingsManager.COPPER_GOLEM_AMBIENT_OCCLUSION).isEnabled(() -> SettingsManager.OPTIMISED_COPPER_GOLEMS.getValue()).build();
 
-        list.category("obe.config.category.shelves").build();
-        list.button(SettingsManager.OPTIMISED_SHELVES).build();
-
         list.category("obe.config.category.lecterns").build();
         list.button(SettingsManager.OPTIMISED_LECTERNS).build();
+        list.button(SettingsManager.LECTERN_AMBIENT_OCCLUSION).isEnabled(() -> SettingsManager.OPTIMISED_LECTERNS.getValue()).build();
+
+        list.category("obe.config.category.shelves").build();
+        list.button(SettingsManager.OPTIMISED_SHELVES).build();
 
         list.category("obe.config.category.campfires").build();
         list.button(SettingsManager.OPTIMISED_CAMPFIRES).build();

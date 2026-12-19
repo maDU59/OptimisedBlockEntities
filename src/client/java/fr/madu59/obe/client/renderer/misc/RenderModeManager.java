@@ -35,10 +35,6 @@ public class RenderModeManager {
         return !isBaked(ext) || ext.obe$renderBoth();
     }
 
-    public static boolean isBaked(BlockEntityRenderState state){
-        return isBaked(((BlockEntityRenderStateExt)state).blockEntity());
-    }
-
     public static <T extends BlockEntity> boolean isBaked(T be){
         return isBaked((BlockEntityExt)be);
     }

@@ -32,8 +32,8 @@ public class VanillinCompat {
             VisualConfigValue value = VanillinConfig.client().blockEntities.get(key).get();
             if (value == VisualConfigValue.DEFAULT) {
                 configured.set(
-                        !option.getValue() && (supportChest || !group.equals("chest")) ? VisualConfigValue.DEFAULT : VisualConfigValue.DISABLE,
-                        VanillinConfig.overrides().blockEntities().get(key)
+                    !option.getValue() && (supportChest || !group.equals("chest")) ? VisualConfigValue.DEFAULT : VisualConfigValue.DISABLE,
+                    VanillinConfig.overrides().blockEntities().get(key)
                 );
             }
         }

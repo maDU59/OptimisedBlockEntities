@@ -56,8 +56,8 @@ Both are awesome, the developers did great work but I wanted to make one that:
 <li>Copper golems</li>
 <li>Bells</li>
 <li>Banners (only the wooden post, not the flag as that would prevent the animation)</li>
-<li>Beacons</li>
 <li>Lecterns</li>
+<li>Beacons</li>
 <li>Campfires</li>
 <li>Shelves</li>
 <li>Brushable blocks</li>

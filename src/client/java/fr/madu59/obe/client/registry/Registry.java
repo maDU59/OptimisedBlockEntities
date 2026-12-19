@@ -45,6 +45,7 @@ public class Registry {
         register("sign", BlockEntityType.SIGN);
         register("hanging_sign", BlockEntityType.HANGING_SIGN);
         register("bed", BlockEntityType.BED);
+        register("lectern", BlockEntityType.LECTERN);
         MaterialGetter.init();
         TransformationGetter.init();
         ModelLayerLocationGetter.init();
