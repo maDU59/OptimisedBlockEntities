@@ -237,31 +237,49 @@ public class BlockEntityStateModel implements BlockStateModel{
 
 
     private QuadCollection createQuadCollection(Iterable<BakedQuad> quads, BlockState state) {
-        float PLANE_EPSILON = 0.0008f;
         QuadCollection.Builder builder = new QuadCollection.Builder();
+
         for (BakedQuad quad : quads) {
-            if(quad != null) {
-                if (SettingsManager.GENERATE_CULLFACES.getValue() && state != null) {
-                    Direction face = null;
+            if (quad == null) {
+                continue;
+            }
 
-                    Direction dir = quad.direction();
-                    int axis = dir.getAxis().ordinal();
-                    float plane = dir.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1f : 0f;
-                    if (Math.abs(Backports.getPos(quad, 1).get(axis) - plane) < PLANE_EPSILON && Math.abs(Backports.getPos(quad, 1, axis) - plane) < PLANE_EPSILON && Math.abs(Backports.getPos(quad, 2, axis) - plane) < PLANE_EPSILON && Math.abs(Backports.getPos(quad, 3, axis) - plane) < PLANE_EPSILON) {
-                        face = dir;
-                    }
-
-                    if(face == null) {
-                        builder.addUnculledFace(quad);
-                    } else {
-                        builder.addCulledFace(face, quad);
-                    }
+            if (SettingsManager.GENERATE_CULLFACES.getValue()) {
+                Direction dir = quad.direction();
+                if (isFullBlockFaceQuad(quad, dir)) {
+                    builder.addCulledFace(dir, quad);
                 } else {
                     builder.addUnculledFace(quad);
                 }
+            } else {
+                builder.addUnculledFace(quad);
             }
         }
+
         return builder.build();
+    }
+
+    private boolean isFullBlockFaceQuad(BakedQuad quad, Direction dir) {
+        final float PLANE_EPSILON = 0.0008f;
+        int faceAxis = dir.getAxis().ordinal();
+        float plane = dir.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1f : 0f;
+
+        Vector3fc[] positions = {Backports.getPos(quad, 0), Backports.getPos(quad, 1), Backports.getPos(quad, 2), Backports.getPos(quad, 3)};
+
+        for (Vector3fc pos : positions) {
+            if (Math.abs(pos.get(faceAxis) - plane) >= PLANE_EPSILON) {
+                return false;
+            }
+
+            for (int axis = 0; axis < 3; axis++) {
+                float coord = pos.get(axis);
+                if (coord < -PLANE_EPSILON || coord > 1f + PLANE_EPSILON) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     private QuadCollection rotateQuadCollection(QuadCollection quadCollection, PoseStack poseStack, BlockState state) {
