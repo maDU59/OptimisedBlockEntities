@@ -3,9 +3,9 @@ package fr.madu59.obe.client.util.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
-import fr.madu59.obe.client.resources.ResourceUtil;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolemOxidationLevels;
@@ -21,7 +21,7 @@ public class CopperGolemStatueUtil {
         } else {
             oxydationLevel = WeatherState.UNAFFECTED;
         }
-        return ResourceUtil.entityTextureFormatter(CopperGolemOxidationLevels.getOxidationLevel(oxydationLevel).texture());
+        return CopperGolemOxidationLevels.getOxidationLevel(oxydationLevel).texture();
     }
 
     public static ModelLayerLocation getModelLayerLocation(BlockState state){
@@ -38,7 +38,10 @@ public class CopperGolemStatueUtil {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.0F, 0.5F);
         poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot() + 180));
+    }
 
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+    public static void setupAnim(ModelPart modelPart){
+        modelPart.y = 0.0F;
+        modelPart.zRot = (float) Math.PI;
     }
 }

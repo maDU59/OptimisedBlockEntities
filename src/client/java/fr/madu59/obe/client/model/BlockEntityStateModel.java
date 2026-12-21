@@ -1,22 +1,14 @@
 package fr.madu59.obe.client.model;
 
 import java.util.ArrayList;
-
 import java.util.List;
-import java.util.Map;
 
-import fr.madu59.obe.client.OBEClient;
-import net.minecraft.world.level.block.*;
 import org.joml.Matrix3fc;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-
-import fr.madu59.obe.client.compat.ModCompat;
-import fr.madu59.obe.client.config.SettingsManager;
-import fr.madu59.obe.client.resources.ResourceUtil;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelPart.Polygon;
@@ -30,15 +22,22 @@ import net.minecraft.client.resources.model.QuadCollection;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.AbstractSkullBlock;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DecoratedPotBlock;
+import net.minecraft.world.level.block.EnderChestBlock;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.state.BlockState;
+
+import fr.madu59.obe.client.OBEClient;
+import fr.madu59.obe.client.compat.ModCompat;
+import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.resources.ResourceUtil;
+import fr.madu59.obe.client.util.Backports;
 
 public class BlockEntityStateModel implements BlockStateModel{
     private final SimpleModelWrapper modelPart;
     private final TextureAtlasSprite particleMaterial;
-
-    public BlockEntityStateModel(ModelLayerLocation modelLayerLocation, ResourceLocation texture, boolean useAo, BlockState state, TextureAtlasSprite particleMaterial){
-        this(modelLayerLocation, texture, new PoseStack(), useAo, state, particleMaterial);
-    }
 
     public BlockEntityStateModel(ModelLayerLocation modelLayerLocation, ResourceLocation texture, PoseStack poseStack, boolean useAo, BlockState state, TextureAtlasSprite particleMaterial){
         if(modelLayerLocation == OBEClient.EMPTY_MODEL_LAYER_LOCATION){
@@ -85,19 +84,14 @@ public class BlockEntityStateModel implements BlockStateModel{
 
         ModCompat.applyEMFRestPose(root, state);
 
-        Map<String, ModelPart> children = root.children;
         List<BakedQuad> bakedQuadsList = new ArrayList<>();
-        children.forEach((key, part) -> {
-            if(shouldAddModelPart(key, state)) {
-                getBakedQuads(bakedQuadsList, part, poseStack, sprite, key, state);
-            }
-        });
+        getBakedQuads(bakedQuadsList, root, poseStack, sprite, state);
 
-        QuadCollection collection = createQuadCollection(bakedQuadsList);
+        QuadCollection collection = createQuadCollection(bakedQuadsList, state);
         return new SimpleModelWrapper(collection, useAo, particleMaterial);
     }
 
-    private boolean shouldAddModelPart(String key, BlockState state) {
+    private boolean shouldAddModelPart(BlockState state, String key) {
         if(state == null || key == null) return true;
         if(state.getBlock() instanceof DecoratedPotBlock){
             return !(key.equals("back") || key.equals("left") || key.equals("right"));
@@ -105,13 +99,17 @@ public class BlockEntityStateModel implements BlockStateModel{
         return true;
     }
 
-    private void getBakedQuads(List<BakedQuad> output, ModelPart part, PoseStack poseStack, TextureAtlasSprite sprite, String partName, BlockState state){
-
-        boolean fixBfc = shouldFixBFC(state, partName);
+    private void getBakedQuads(List<BakedQuad> output, ModelPart part, PoseStack poseStack, TextureAtlasSprite sprite, BlockState state){
 
         Vector3f normal = new Vector3f();
 
         part.visit(poseStack, (pose, partPath, cubeIndex, cube) -> {
+
+            String partName = partPath.substring(partPath.lastIndexOf('/') + 1);
+
+            if(!shouldAddModelPart(state, partName)) return;
+
+            boolean fixBfc = shouldFixBFC(state, partName);
 
             Vector3f[] positions = new Vector3f[4];
 
@@ -238,10 +236,30 @@ public class BlockEntityStateModel implements BlockStateModel{
     }
 
 
-    private QuadCollection createQuadCollection(Iterable<BakedQuad> quads) {
+    private QuadCollection createQuadCollection(Iterable<BakedQuad> quads, BlockState state) {
+        float PLANE_EPSILON = 0.0008f;
         QuadCollection.Builder builder = new QuadCollection.Builder();
         for (BakedQuad quad : quads) {
-            if(quad != null) builder.addUnculledFace(quad);
+            if(quad != null) {
+                if (SettingsManager.GENERATE_CULLFACES.getValue() && state != null) {
+                    Direction face = null;
+
+                    Direction dir = quad.direction();
+                    int axis = dir.getAxis().ordinal();
+                    float plane = dir.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1f : 0f;
+                    if (Math.abs(Backports.getPos(quad, 1).get(axis) - plane) < PLANE_EPSILON && Math.abs(Backports.getPos(quad, 1, axis) - plane) < PLANE_EPSILON && Math.abs(Backports.getPos(quad, 2, axis) - plane) < PLANE_EPSILON && Math.abs(Backports.getPos(quad, 3, axis) - plane) < PLANE_EPSILON) {
+                        face = dir;
+                    }
+
+                    if(face == null) {
+                        builder.addUnculledFace(quad);
+                    } else {
+                        builder.addCulledFace(face, quad);
+                    }
+                } else {
+                    builder.addUnculledFace(quad);
+                }
+            }
         }
         return builder.build();
     }
@@ -287,7 +305,7 @@ public class BlockEntityStateModel implements BlockStateModel{
             out[i] = new BakedQuad(packedVertices, q.tintIndex(), dir, q.sprite(), q.shade(), q.lightEmission());
         }
 
-        return createQuadCollection(List.of(out));
+        return createQuadCollection(List.of(out), state);
     }
 
     @Override

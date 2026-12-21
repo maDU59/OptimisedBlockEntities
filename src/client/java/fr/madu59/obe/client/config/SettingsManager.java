@@ -53,6 +53,12 @@ public class SettingsManager {
         RELOAD_RESOURCES_ACTION
     );
 
+    public static Option<Boolean> GENERATE_CULLFACES = loadOptionWithDefaults("generate_cullfaces",
+            "obe.config.option.generate_cullfaces",
+            true,
+            RELOAD_RESOURCES_ACTION
+    );
+
     public static Option<Integer> BLOCK_ENTITY_RENDER_DISTANCE = loadOptionWithDefaults("block_entity_render_distance",
         "obe.config.option.block_entity_render_distance",
         64,
@@ -110,6 +116,12 @@ public class SettingsManager {
     public static Option<Boolean> SHULKER_BOX_AMBIENT_OCCLUSION = loadOptionWithDefaults("shulker_box_ambient_occlusion",
         "obe.config.option.shulker_box_ao",
         false,
+        RELOAD_RESOURCES_ACTION
+    );
+
+    public static Option<Boolean> SHULKER_BOX_BLOCK_STATE_CULLING = loadOptionWithDefaults("shulker_box_block_state_culling",
+        "obe.config.option.shulker_box_block_state_culling",
+        true,
         RELOAD_RESOURCES_ACTION
     );
 
@@ -179,14 +191,20 @@ public class SettingsManager {
         RELOAD_RESOURCES_ACTION
     );
 
-    public static Option<Boolean> OPTIMISED_SHELVES = loadOptionWithDefaults("optimized_shelf",
-        "obe.config.option.optimised_shelves",
-        true,
-        RELOAD_CHUNKS_ACTION
+    public static Option<Boolean> OPTIMISED_LECTERNS = loadOptionWithDefaults("optimized_lectern",
+            "obe.config.option.optimised_lecterns",
+            true,
+            RELOAD_CHUNKS_ACTION
     );
 
-    public static Option<Boolean> OPTIMISED_LECTERNS = loadOptionWithDefaults("optimized_lectern",
-        "obe.config.option.optimised_lecterns",
+    public static Option<Boolean> LECTERN_AMBIENT_OCCLUSION = loadOptionWithDefaults("lectern_ambient_occlusion",
+            "obe.config.option.lectern_ao",
+            true,
+            RELOAD_RESOURCES_ACTION
+    );
+
+    public static Option<Boolean> OPTIMISED_SHELVES = loadOptionWithDefaults("optimized_shelf",
+        "obe.config.option.optimised_shelves",
         true,
         RELOAD_CHUNKS_ACTION
     );
@@ -258,6 +276,7 @@ public class SettingsManager {
             Map.entry("sign", SettingsManager.OPTIMISED_SIGNS),
             Map.entry("hanging_sign", SettingsManager.OPTIMISED_SIGNS),
             Map.entry("bed", SettingsManager.OPTIMISED_BEDS),
+            Map.entry("lectern", SettingsManager.OPTIMISED_LECTERNS),
             Map.entry("pipez_pipes", SettingsManager.OPTIMISED_PIPEZ_PIPES)
     );
 

@@ -45,6 +45,7 @@ public class Registry {
         register("sign", BlockEntityType.SIGN);
         register("hanging_sign", BlockEntityType.HANGING_SIGN);
         register("bed", BlockEntityType.BED);
+        register("lectern", BlockEntityType.LECTERN);
         MaterialGetter.init();
         TransformationGetter.init();
         ModelLayerLocationGetter.init();
@@ -103,12 +104,16 @@ public class Registry {
         BlockEntityRenderDispatcher beRenderDispatcher = Minecraft.getInstance().getBlockEntityRenderDispatcher();
         if(beRenderDispatcher != null && beRenderDispatcher.getRenderer(be) == null) return false;
 
+        return isSupported(group, be.getType());
+    }
+
+    public static boolean isSupported(String group, BlockEntityType<?> beType){
         if(!supportedBeTypes.containsKey(group)){
             OBE.LOGGER.warn("An external mod tried accessing a non existing group: {}", group);
             return false;
         }
         else{
-            return supportedBeTypes.get(group).contains(be.getType());
+            return supportedBeTypes.get(group).contains(beType);
         }
     }
 
