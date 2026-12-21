@@ -4,15 +4,11 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Map.Entry;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
-import fr.madu59.obe.OBE;
-import fr.madu59.obe.client.api.registry.RegistryApi;
-import fr.madu59.obe.client.compat.blacklist.Blacklist;
-import fr.madu59.obe.client.util.blockentity.type.BlockEntityTypeUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,6 +16,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+
+import fr.madu59.obe.OBE;
+import fr.madu59.obe.client.api.registry.RegistryApi;
+import fr.madu59.obe.client.compat.blacklist.Blacklist;
+import fr.madu59.obe.client.util.blockentity.type.BlockEntityTypeUtil;
+
 import org.jetbrains.annotations.Nullable;
 
 public class Registry {
@@ -44,6 +46,7 @@ public class Registry {
         register("sign", BlockEntityType.SIGN);
         register("hanging_sign", BlockEntityType.HANGING_SIGN);
         register("bed", BlockEntityType.BED);
+        register("lectern", BlockEntityType.LECTERN);
         MaterialGetter.init();
         TransformationGetter.init();
         ModelLayerLocationGetter.init();
@@ -102,12 +105,16 @@ public class Registry {
         BlockEntityRenderDispatcher beRenderDispatcher = Minecraft.getInstance().getBlockEntityRenderDispatcher();
         if(beRenderDispatcher != null && beRenderDispatcher.getRenderer(be) == null) return false;
 
+        return isSupported(group, be.getType());
+    }
+
+    public static boolean isSupported(String group, BlockEntityType<?> beType){
         if(!supportedBeTypes.containsKey(group)){
             OBE.LOGGER.warn("An external mod tried accessing a non existing group: {}", group);
             return false;
         }
         else{
-            return supportedBeTypes.get(group).contains(be.getType());
+            return supportedBeTypes.get(group).contains(beType);
         }
     }
 
