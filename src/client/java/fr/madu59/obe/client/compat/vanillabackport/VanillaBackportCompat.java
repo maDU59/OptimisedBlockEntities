@@ -1,13 +1,15 @@
 package fr.madu59.obe.client.compat.vanillabackport;
 
-import com.blackgear.vanillabackport.common.level.blocks.CopperChestBlock;
-import com.blackgear.vanillabackport.common.registries.blocks.ModBlockEntities;
-import fr.madu59.obe.client.api.registry.RegistryApi;
-import fr.madu59.obe.client.util.BackportUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
+
+import fr.madu59.obe.client.api.registry.RegistryApi;
+import fr.madu59.obe.client.util.Backports;
+
+import com.blackgear.vanillabackport.common.level.blocks.CopperChestBlock;
+import com.blackgear.vanillabackport.common.registries.blocks.ModBlockEntities;
 
 public class VanillaBackportCompat {
     public static void init() {
@@ -18,7 +20,7 @@ public class VanillaBackportCompat {
 
     public static ResourceLocation getMaterial(BlockState state) {
         if(state.getBlock() instanceof CopperChestBlock chest){
-            ChestType type = BackportUtil.getValueOrElse(state, ChestBlock.TYPE, ChestType.SINGLE);
+            ChestType type = Backports.getValueOrElse(state, ChestBlock.TYPE, ChestType.SINGLE);
             return getChestMaterialType(chest, type);
         }
         else return null;

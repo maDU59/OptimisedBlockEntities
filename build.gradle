@@ -54,7 +54,7 @@ dependencies {
     modImplementation("io.github.douira:glsl-transformer:2.0.1")
     modImplementation("org.anarres:jcpp:1.4.14")
 	modCompileOnly "maven.modrinth:iris:1.8.8+1.21.1-fabric"
-	
+
 	modImplementation "maven.modrinth:entitytexturefeatures:7.2.5-fabric-1.21"
 	modImplementation "maven.modrinth:entity-model-features:3.3.11-fabric-1.21"
 
@@ -92,6 +92,10 @@ dependencies {
 	modCompileOnly "maven.modrinth:oh-the-biomes-weve-gone:2.6.3-Fabric"
 
 	modCompileOnly "maven.modrinth:fwa:ALikGbmR"
+
+	modCompileOnly "maven.modrinth:nether-chested:v21.1.0-1.21.1-Fabric"
+	modCompileOnly "maven.modrinth:echo-chest:v21.1.0-1.21.1-Fabric"
+	modCompileOnly "maven.modrinth:puzzles-lib:v21.1.9-1.21.1-Fabric"
 }
 
 processResources {

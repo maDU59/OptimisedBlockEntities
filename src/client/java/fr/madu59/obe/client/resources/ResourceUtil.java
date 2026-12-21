@@ -3,22 +3,23 @@ package fr.madu59.obe.client.resources;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.client.compat.ModCompat;
 import fr.madu59.obe.client.compat.emf.EMFCompat;
 import fr.madu59.obe.client.config.SettingsManager;
-import fr.madu59.obe.client.model.BlockEntityStateModel;
 import fr.madu59.obe.client.registry.Registry;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.resources.model.BakedModel;
+import fr.madu59.obe.client.util.blockentity.LecternUtil;
+
 import org.jetbrains.annotations.Nullable;
 
 public class ResourceUtil{
@@ -30,15 +31,10 @@ public class ResourceUtil{
     private static ResourceLocation blockAtlas = ResourceLocation.tryParse("minecraft:textures/atlas/blocks.png");
 
     public static TextureAtlasSprite getSprite(ResourceLocation id) {
+        if(id.getPath().endsWith(".png")) {
+            id = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath().replace(".png", "").replace("textures/", ""));
+        }
         return Minecraft.getInstance().getTextureAtlas(blockAtlas).apply(id);
-    }
-
-    public static BakedModel getOrCreateModel(ModelLayerLocation modelLayerLocation, ResourceLocation texture, BlockState blockState, PoseStack poseStack, boolean useAo, TextureAtlasSprite particleMaterial){
-        return transformedModelCache.computeIfAbsent(blockState, layer -> new BlockEntityStateModel(modelLayerLocation, texture, poseStack, useAo, blockState, particleMaterial));
-    }
-
-    public static BakedModel getOrCreateModel(ModelLayerLocation modelLayerLocation, ResourceLocation texture, BlockState blockState, Object cacheKey, PoseStack poseStack, boolean useAo, TextureAtlasSprite particleMaterial){
-        return transformedSpecialModelCache.computeIfAbsent(new SpecialModelCacheKey(blockState, cacheKey), layer -> new BlockEntityStateModel(modelLayerLocation, texture, poseStack, useAo, blockState, particleMaterial));
     }
 
     public static BakedModel getModel(BlockState state){
@@ -47,14 +43,6 @@ public class ResourceUtil{
 
     public static BakedModel getModel(BlockState state, Object cacheKey){
         return transformedSpecialModelCache.get(new SpecialModelCacheKey(state, cacheKey));
-    }
-
-    public static boolean cacheContains(BlockState state){
-        return transformedModelCache.containsKey(state);
-    }
-
-    public static boolean cacheContains(BlockState state, Object cacheKey){
-        return transformedSpecialModelCache.containsKey(new SpecialModelCacheKey(state, cacheKey));
     }
 
     public static void cache(BlockState blockState, BakedModel model){
@@ -72,6 +60,9 @@ public class ResourceUtil{
         return bakedLayersCache.computeIfAbsent(key, k -> {
             if(k.type != null) EMFCompat.setCurrentSpecifiedModelLoading(k.type);
             ModelPart modelPart = Minecraft.getInstance().getEntityModels().bakeLayer(k.layer);
+            if(k.layer == ModelLayers.BOOK){
+                LecternUtil.setupAnim(modelPart);
+            }
             if(k.type != null) EMFCompat.resetCurrentSpecifiedModelLoading();
             return modelPart;
         });
@@ -81,10 +72,6 @@ public class ResourceUtil{
         transformedSpecialModelCache.clear();
         transformedModelCache.clear();
         bakedLayersCache.clear();
-    }
-
-    public static ResourceLocation entityTextureFormatter(ResourceLocation resourceLocation){
-        return ResourceLocation.tryBuild(resourceLocation.getNamespace(), resourceLocation.getPath().replace(".png", "").replace("textures/", ""));
     }
 
     public static BakedModel getDefaultModel(BlockState blockState){

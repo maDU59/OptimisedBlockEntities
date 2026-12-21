@@ -1,15 +1,17 @@
 package fr.madu59.obe.client.compat.twilightforest;
 
-import fr.madu59.obe.OBE;
-import fr.madu59.obe.client.api.registry.RegistryApi;
-import fr.madu59.obe.client.registry.Registry;
-import fr.madu59.obe.client.util.BackportUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
+
+import fr.madu59.obe.OBE;
+import fr.madu59.obe.client.api.registry.RegistryApi;
+import fr.madu59.obe.client.registry.Registry;
+import fr.madu59.obe.client.util.Backports;
+
 import twilightforest.block.TFTrappedChestBlock;
 import twilightforest.client.renderer.block.TFChestRenderer;
 import twilightforest.init.TFBlockEntities;
@@ -34,7 +36,7 @@ public class TwilightForestCompat {
     }
 
     public static ResourceLocation getMaterial(BlockState state) {
-        ChestType type = BackportUtil.getValueOrElse(state, ChestBlock.TYPE, ChestType.SINGLE);
+        ChestType type = Backports.getValueOrElse(state, ChestBlock.TYPE, ChestType.SINGLE);
         return TFChestRenderer.MATERIALS.get(state.getBlock()).get(type).texture();
     }
 }
