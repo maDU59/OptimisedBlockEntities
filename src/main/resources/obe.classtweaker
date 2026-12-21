@@ -30,3 +30,6 @@ accessible field net/minecraft/world/level/block/entity/CampfireBlockEntity item
 
 # Spawner rendering
 accessible method net/minecraft/world/level/BaseSpawner getOrCreateNextSpawnData (Lnet/minecraft/world/level/Level;Lnet/minecraft/util/RandomSource;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/SpawnData;
+
+# Sign detection
+accessible field net/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher renderers Ljava/util/Map;
