@@ -47,8 +47,8 @@ dependencies {
 	modCompileOnly("net.caffeinemc:sodium-fabric-api:0.8.12+mc1.21.1")
 
 	modImplementation ("maven.modrinth:modmenu:${project.modmenu_version}")
-	modCompileOnly "net.caffeinemc:sodium-fabric:0.8.12+mc1.21.1"
-	modRuntimeOnly "maven.modrinth:sodium:KIRFiWG4" // Sodium, but it breaks when using their maven for some reason
+	modCompileOnly "net.caffeinemc:sodium-fabric:0.8.15+mc1.21.1"
+	modRuntimeOnly "maven.modrinth:sodium:mc1.21.1-0.8.15-fabric" // Sodium, but it breaks when using their maven for some reason
 
     modImplementation("org.antlr:antlr4-runtime:4.13.1")
     modImplementation("io.github.douira:glsl-transformer:2.0.1")
