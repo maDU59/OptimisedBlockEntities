@@ -21,10 +21,6 @@ public interface EntityExt {
     boolean obe$isEnabled();
     void obe$isEnabled(boolean bl);
 
-    boolean obe$shouldSkipRendering();
-    void obe$shouldSkipRendering(boolean bl);
-    void obe$shouldSkipRenderingAndUpdate(boolean bl);
-
     boolean obe$forceEntity();
     void obe$forceEntity(boolean bl);
 }

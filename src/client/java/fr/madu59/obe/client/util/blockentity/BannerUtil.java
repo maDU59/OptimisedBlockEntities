@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.properties.RotationSegment;
 
 public class BannerUtil {
     public static ResourceLocation getMaterial(BlockState state){
-        return ResourceUtil.entityTextureFormatter(ModelBakery.BANNER_BASE.texture());
+        return ModelBakery.BANNER_BASE.texture();
     }
 
     public static ModelLayerLocation getModelLayerLocation(BlockState state){

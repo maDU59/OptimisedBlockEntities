@@ -5,6 +5,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.util.blockentity.BannerUtil;
@@ -13,12 +16,10 @@ import fr.madu59.obe.client.util.blockentity.BellUtil;
 import fr.madu59.obe.client.util.blockentity.ChestUtil;
 import fr.madu59.obe.client.util.blockentity.DecoratedPotUtil;
 import fr.madu59.obe.client.util.blockentity.HangingSignUtil;
+import fr.madu59.obe.client.util.blockentity.LecternUtil;
 import fr.madu59.obe.client.util.blockentity.ShulkerBoxUtil;
 import fr.madu59.obe.client.util.blockentity.SignUtil;
 import fr.madu59.obe.client.util.blockentity.SkullBlockUtil;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockState;
 
 public class TransformationGetter {
     private final static Map<BlockEntityType<?>, BiConsumer<BlockState, PoseStack>> transformationProviders = new ConcurrentHashMap<>();
@@ -35,6 +36,7 @@ public class TransformationGetter {
         registerDefault("sign", SignUtil::transform);
         registerDefault("hanging_sign", HangingSignUtil::transform);
         registerDefault("bed", BedUtil::transform);
+        registerDefault("lectern", LecternUtil::transform);
     }
 
     public static void registerDefault(String group, BiConsumer<BlockState, PoseStack> getter){
