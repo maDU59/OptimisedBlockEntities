@@ -164,6 +164,10 @@ dependencies {
 
     implementation "curse.maven:iron-chests-228756:5491156"
 
+	compileOnly "maven.modrinth:nether-chested:v21.1.0-1.21.1-NeoForge"
+    compileOnly "maven.modrinth:echo-chest:v21.1.0-1.21.1-NeoForge"
+    compileOnly "maven.modrinth:puzzles-lib:v21.1.9-1.21.1-NeoForge"
+
     implementation "maven.modrinth:vanillabackport:mGS7BxD4"
     runtimeOnly "maven.modrinth:platform:rh4p4ixM"
 
