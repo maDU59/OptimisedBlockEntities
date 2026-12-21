@@ -5,9 +5,7 @@ import java.util.List;
 
 import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.compat.bclib.BclibCompat;
-import fr.madu59.obe.client.compat.biomesoplenty.BiomesOPlentyCompat;
-import fr.madu59.obe.client.compat.biomeswevegone.BiomesWeveGoneCompat;
-import fr.madu59.obe.client.compat.ecologics.EcologicsCompat;
+import fr.madu59.obe.client.compat.echochest.EchoChestCompat;
 import fr.madu59.obe.client.compat.emf.EMFCompat;
 import fr.madu59.obe.client.compat.entityculling.EntityCullingCompat;
 import fr.madu59.obe.client.compat.fancyworldanimations.FancyWorldAnimationsCompat;
@@ -15,6 +13,7 @@ import fr.madu59.obe.client.compat.immediatelyfast.ImmediatelyFastCompat;
 import fr.madu59.obe.client.compat.iris.IrisCompat;
 import fr.madu59.obe.client.compat.lootr.LootrCompat;
 import fr.madu59.obe.client.compat.morechestvariants.MoreChestVariantsCompat;
+import fr.madu59.obe.client.compat.netherchested.NetherChestedCompat;
 import fr.madu59.obe.client.compat.vanillin.VanillinCompat;
 import fr.madu59.obe.client.config.SettingsManager;
 import fr.madu59.obe.client.platform.PlatformHelper;
@@ -34,10 +33,9 @@ public class ModCompat {
         runSafe("lootr", () -> LootrCompat.init());
         runSafe("lolmcv", () -> MoreChestVariantsCompat.init());
         runSafe("entityculling", () -> EntityCullingCompat.init());
-        runSafe("biomeswevegone", () -> BiomesWeveGoneCompat.init());
         runSafe("fwa", () -> FancyWorldAnimationsCompat.init());
-        runSafe("ecologics", () -> EcologicsCompat.init());
-        runSafe("biomesoplenty", () -> BiomesOPlentyCompat.init());
+        runSafe("netherchested", () -> NetherChestedCompat.init());
+        runSafe("echochest", () -> EchoChestCompat.init());
     }
 
     public static void onWorldLoad(){
