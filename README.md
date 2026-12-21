@@ -15,7 +15,7 @@ This mod renders supported block entities just like any other block, this means 
 - Improved FPS: Huge performance boost that scales with the number of block entities visible without increasing chunk meshing times.
 - Better lighting on block entities: they now support smooth lighting and ambient occlusion.
 - Extended render distance: block entities can be seen from a lot further away.
-- Config: Every feature, block entity optimization or visual improvement can be toggled.
+- Config: Every feature, block entity optimization or visual improvement can be toggled inside OBE's config screen (accessible through `/obeConfig` or mod menu) or Sodium's config screen.
 - Improved LODs: Distant Horizons and Voxy will render block entities more accurately.
 - Customizable non-meshed render distance: Set your own render distance for non-meshed block entities, overriding Vanilla's 64 blocks default.
 
