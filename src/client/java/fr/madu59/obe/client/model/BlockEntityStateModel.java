@@ -118,10 +118,6 @@ public class BlockEntityStateModel implements BlockStateModel{
 
             Transparency transparency = Transparency.TRANSPARENT;
 
-            if(state != null && state.getBlock() instanceof AbstractSkullBlock && partPath.isEmpty()){
-                transparency = Transparency.NONE;
-            }
-
             MaterialInfo matInfo = MaterialInfo.of(bakedMat, transparency, -1, null, 0);
 
             Vector3f[] positions = new Vector3f[4];
