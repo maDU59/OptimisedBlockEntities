@@ -1,7 +1,7 @@
 package fr.madu59.obe.client.model;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -71,7 +71,10 @@ public class BlockEntityStateModel implements BakedModel{
 
         if(poseStack != null) quads = rotateQuadCollection(quads, poseStack, state);
 
-        Map<Direction, List<BakedQuad>> dirs = new HashMap<>();
+        Map<Direction, List<BakedQuad>> dirs = new EnumMap<>(Direction.class);
+        for (Direction dir : Direction.values()) {
+            dirs.put(dir, new ArrayList<>());
+        }
         this.modelPart = new SimpleBakedModel(quads, dirs, useAo, true, false, particleMaterial, null, null);
     }
 
@@ -93,7 +96,10 @@ public class BlockEntityStateModel implements BakedModel{
         List<BakedQuad> bakedQuadsList = new ArrayList<>();
         getBakedQuads(bakedQuadsList, root, poseStack, sprite, state);
 
-        Map<Direction, List<BakedQuad>> dirs = new HashMap<>();
+        Map<Direction, List<BakedQuad>> dirs = new EnumMap<>(Direction.class);
+        for (Direction dir : Direction.values()) {
+            dirs.put(dir, new ArrayList<>());
+        }
         generateCullfaces(bakedQuadsList, dirs, state);
         return new SimpleBakedModel(bakedQuadsList, dirs, useAo, true, false, particleMaterial, null, null);
     }
@@ -263,6 +269,11 @@ public class BlockEntityStateModel implements BakedModel{
     }
 
     private void generateCullfaces(List<BakedQuad> quads, Map<Direction, List<BakedQuad>> dirs, BlockState state) {
+
+        for(Map.Entry<Direction, List<BakedQuad>> entry : dirs.entrySet()){
+            if(entry.getValue() == null) dirs.put(entry.getKey(), new ArrayList<>());
+        }
+
         List<BakedQuad> unculledQuads = new ArrayList<>();
         for (BakedQuad quad : quads) {
             if (quad == null) {
@@ -272,8 +283,7 @@ public class BlockEntityStateModel implements BakedModel{
             if (SettingsManager.GENERATE_CULLFACES.getValue()) {
                 Direction dir = quad.getDirection();
                 if (isFullBlockFaceQuad(quad, dir)) {
-                    List<BakedQuad> culledList = dirs.computeIfAbsent(dir, k -> new ArrayList<>());
-                    culledList.add(quad);
+                    dirs.get(dir).add(quad);
                 } else {
                     unculledQuads.add(quad);
                 }
