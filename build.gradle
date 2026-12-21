@@ -119,8 +119,8 @@ dependencies {
     implementation 'io.github.douira:glsl-transformer:3.0.0-pre3'
 	compileOnly "maven.modrinth:iris:1.8.8+1.21.1-neoforge"
 
-    compileOnly("net.caffeinemc:sodium-neoforge-mod:0.8.12+mc1.21.1")
-    runtimeOnly("net.caffeinemc:sodium-neoforge:0.8.12+mc1.21.1")
+    compileOnly("net.caffeinemc:sodium-neoforge-mod:0.8.15+mc1.21.1")
+    runtimeOnly("maven.modrinth:sodium:mc1.21.1-0.8.15-neoforge")
 
     compileOnly("maven.modrinth:embeddium:1.0.15+mc1.21.1")
 
