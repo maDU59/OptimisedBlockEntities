@@ -20,12 +20,13 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 
-@Mixin(BlockOcclusionCache.class)
+@Mixin(value = BlockOcclusionCache.class, remap = false)
 public class BlockOcclusionCacheMixin {
 
     @WrapOperation(method = "shouldDrawSide",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/block/state/BlockState;skipRendering(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;)Z"))
+                    target = "Lnet/minecraft/world/level/block/state/BlockState;skipRendering(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;)Z",
+                    remap = true))
     private boolean obe$bakedShulkerOccludes(BlockState instance, BlockState neighborState, Direction facing, Operation<Boolean> original, @Local(ordinal = 0) BlockPos.MutableBlockPos neighborPos, @Local(argsOnly = true) BlockGetter level) {
         if (original.call(instance, neighborState, facing)) return true;
 
