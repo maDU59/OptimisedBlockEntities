@@ -31,6 +31,8 @@ public class CarvedWoodCompat {
         RegistryApi.registerMaterialProvider(CWBlockEntities.TRAPPED_CHEST.get(), CarvedWoodCompat::getChestMaterial);
         ModelLayerLocationGetter.register(CWBlockEntities.CHEST.get(), CarvedWoodCompat::getChestModelLayerLocation);
         ModelLayerLocationGetter.register(CWBlockEntities.TRAPPED_CHEST.get(), CarvedWoodCompat::getChestModelLayerLocation);
+
+        RegistryApi.registerBlockEntityType("lectern", CWBlockEntities.LECTERN.get());
     }
 
     public static ModelLayerLocation getChestModelLayerLocation(BlockState state){
