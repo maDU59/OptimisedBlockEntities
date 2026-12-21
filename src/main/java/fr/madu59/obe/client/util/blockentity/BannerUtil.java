@@ -3,7 +3,6 @@ package fr.madu59.obe.client.util.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
-import fr.madu59.obe.client.resources.ResourceUtil;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -15,7 +14,7 @@ import net.minecraft.world.level.block.state.properties.RotationSegment;
 
 public class BannerUtil {
     public static ResourceLocation getMaterial(BlockState state){
-        return ResourceUtil.entityTextureFormatter(ModelBakery.BANNER_BASE.texture());
+        return ModelBakery.BANNER_BASE.texture();
     }
 
     public static ModelLayerLocation getModelLayerLocation(BlockState state){

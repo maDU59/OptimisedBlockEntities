@@ -1,17 +1,5 @@
 package fr.madu59.obe.client.compat.carvedwood;
 
-import fr.madu59.obe.client.api.registry.RegistryApi;
-import fr.madu59.obe.client.registry.MaterialGetter;
-import fr.madu59.obe.client.registry.ModelLayerLocationGetter;
-import fr.madu59.obe.client.registry.Registry;
-import fr.madu59.obe.client.util.BackportUtil;
-import fr.madu59.obe.client.util.blockentity.ChestUtil;
-import net.im_maker.carved_wood.CarvedWood;
-import net.im_maker.carved_wood.client.renderer.CWModelLayers;
-import net.im_maker.carved_wood.common.block.CWChestBlock;
-import net.im_maker.carved_wood.common.block.CWTrappedChestBlock;
-import net.im_maker.carved_wood.common.item.CWChestBlockItem;
-import net.im_maker.carved_wood.common.registers.CWBlockEntities;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.Material;
@@ -23,6 +11,18 @@ import net.minecraft.world.level.block.TrappedChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 
+import fr.madu59.obe.client.api.registry.RegistryApi;
+import fr.madu59.obe.client.registry.ModelLayerLocationGetter;
+import fr.madu59.obe.client.util.Backports;
+import fr.madu59.obe.client.util.blockentity.ChestUtil;
+
+import net.im_maker.carved_wood.CarvedWood;
+import net.im_maker.carved_wood.client.renderer.CWModelLayers;
+import net.im_maker.carved_wood.common.block.CWChestBlock;
+import net.im_maker.carved_wood.common.block.CWTrappedChestBlock;
+import net.im_maker.carved_wood.common.item.CWChestBlockItem;
+import net.im_maker.carved_wood.common.registers.CWBlockEntities;
+
 public class CarvedWoodCompat {
 
     public static void init(){
@@ -31,10 +31,12 @@ public class CarvedWoodCompat {
         RegistryApi.registerMaterialProvider(CWBlockEntities.TRAPPED_CHEST.get(), CarvedWoodCompat::getChestMaterial);
         ModelLayerLocationGetter.register(CWBlockEntities.CHEST.get(), CarvedWoodCompat::getChestModelLayerLocation);
         ModelLayerLocationGetter.register(CWBlockEntities.TRAPPED_CHEST.get(), CarvedWoodCompat::getChestModelLayerLocation);
+
+        RegistryApi.registerBlockEntityType("lectern", CWBlockEntities.LECTERN.get());
     }
 
     public static ModelLayerLocation getChestModelLayerLocation(BlockState state){
-        ChestType chestType = BackportUtil.getValueOrElse(state, ChestBlock.TYPE, ChestType.SINGLE);
+        ChestType chestType = Backports.getValueOrElse(state, ChestBlock.TYPE, ChestType.SINGLE);
         return switch (chestType) {
             case RIGHT -> CWModelLayers.DOUBLE_CHEST_RIGHT;
             case LEFT -> CWModelLayers.DOUBLE_CHEST_LEFT;
@@ -51,7 +53,7 @@ public class CarvedWoodCompat {
                 ((CWTrappedChestBlock) block).getChestName()
                 : ((CWChestBlock) block).getChestName();
 
-        ChestType chestType = BackportUtil.getValueOrElse(state, ChestBlock.TYPE, ChestType.SINGLE);
+        ChestType chestType = Backports.getValueOrElse(state, ChestBlock.TYPE, ChestType.SINGLE);
 
         Material CHEST_TRAP_LOCATION = chestMaterial(chestName + "/trapped");
         Material CHEST_TRAP_LOCATION_LEFT = chestMaterial(chestName + "/trapped_left");

@@ -1,5 +1,10 @@
 package fr.madu59.obe.client.model;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.RenderType;
@@ -11,10 +16,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.model.data.ModelData;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 public class CompositeBlockStateModel implements BakedModel {
     private final BakedModel[] models;
@@ -35,10 +36,12 @@ public class CompositeBlockStateModel implements BakedModel {
     }
 
     @Override
-    public List<BakedQuad> getQuads(BlockState arg0, Direction arg1, RandomSource arg2) {
+    public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource random) {
         List<BakedQuad> output = new ArrayList<>();
+
         for(BakedModel model : models){
-            output.addAll(model.getQuads(arg0, arg1, arg2));
+            List<BakedQuad> quads = model.getQuads(state, side, random);
+            if (quads != null) output.addAll(quads);
         }
         return output;
     }

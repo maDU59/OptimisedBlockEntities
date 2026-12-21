@@ -157,6 +157,10 @@ dependencies {
 
     compileOnly renamer.dependency("maven.modrinth:clayworks:3.0.4")
 
+    compileOnly renamer.dependency("maven.modrinth:nether-chested:v8.0.4-1.20.1-Forge")
+    compileOnly renamer.dependency("maven.modrinth:echo-chest:v8.0.0-1.20.1-Forge")
+    compileOnly renamer.dependency("maven.modrinth:puzzles-lib:8.1.36")
+
     annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
 }
 
