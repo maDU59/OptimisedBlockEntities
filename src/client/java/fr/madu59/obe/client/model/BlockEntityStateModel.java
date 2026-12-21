@@ -2,10 +2,7 @@ package fr.madu59.obe.client.model;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
-import fr.madu59.obe.client.OBEClient;
-import net.minecraft.world.level.block.*;
 import org.joml.Matrix3fc;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -13,19 +10,15 @@ import org.joml.Vector3fc;
 
 import com.mojang.blaze3d.platform.Transparency;
 import com.mojang.blaze3d.vertex.PoseStack;
-
-import fr.madu59.obe.client.compat.ModCompat;
-import fr.madu59.obe.client.config.SettingsManager;
-import fr.madu59.obe.client.resources.ResourceUtil;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelPart.Polygon;
 import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.resources.model.cuboid.FaceBakery;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.SimpleModelWrapper;
+import net.minecraft.client.resources.model.cuboid.FaceBakery;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
@@ -33,7 +26,17 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.AbstractSkullBlock;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DecoratedPotBlock;
+import net.minecraft.world.level.block.EnderChestBlock;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.state.BlockState;
+
+import fr.madu59.obe.client.OBEClient;
+import fr.madu59.obe.client.compat.ModCompat;
+import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.resources.ResourceUtil;
 
 public class BlockEntityStateModel implements BlockStateModel{
     private final SimpleModelWrapper modelPart;
@@ -229,31 +232,49 @@ public class BlockEntityStateModel implements BlockStateModel{
 
 
     private QuadCollection createQuadCollection(Iterable<BakedQuad> quads, BlockState state) {
-        float PLANE_EPSILON = 0.0008f;
         QuadCollection.Builder builder = new QuadCollection.Builder();
+
         for (BakedQuad quad : quads) {
-            if(quad != null) {
-                if (SettingsManager.GENERATE_CULLFACES.getValue() && state != null) {
-                    Direction face = null;
+            if (quad == null) {
+                continue;
+            }
 
-                    Direction dir = quad.direction();
-                    int axis = dir.getAxis().ordinal();
-                    float plane = dir.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1f : 0f;
-                    if (Math.abs(quad.position0().get(axis) - plane) < PLANE_EPSILON && Math.abs(quad.position1().get(axis) - plane) < PLANE_EPSILON && Math.abs(quad.position2().get(axis) - plane) < PLANE_EPSILON && Math.abs(quad.position3().get(axis) - plane) < PLANE_EPSILON) {
-                        face = dir;
-                    }
-
-                    if(face == null) {
-                        builder.addUnculledFace(quad);
-                    } else {
-                        builder.addCulledFace(face, quad);
-                    }
+            if (SettingsManager.GENERATE_CULLFACES.getValue()) {
+                Direction dir = quad.direction();
+                if (isFullBlockFaceQuad(quad, dir)) {
+                    builder.addCulledFace(dir, quad);
                 } else {
                     builder.addUnculledFace(quad);
                 }
+            } else {
+                builder.addUnculledFace(quad);
             }
         }
+
         return builder.build();
+    }
+
+    private boolean isFullBlockFaceQuad(BakedQuad quad, Direction dir) {
+        final float PLANE_EPSILON = 0.0008f;
+        int faceAxis = dir.getAxis().ordinal();
+        float plane = dir.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1f : 0f;
+
+        Vector3fc[] positions = {quad.position0(), quad.position1(), quad.position2(), quad.position3()};
+
+        for (Vector3fc pos : positions) {
+            if (Math.abs(pos.get(faceAxis) - plane) >= PLANE_EPSILON) {
+                return false;
+            }
+
+            for (int axis = 0; axis < 3; axis++) {
+                float coord = pos.get(axis);
+                if (coord < -PLANE_EPSILON || coord > 1f + PLANE_EPSILON) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     private QuadCollection rotateQuadCollection(QuadCollection quadCollection, PoseStack poseStack, BlockState state) {
