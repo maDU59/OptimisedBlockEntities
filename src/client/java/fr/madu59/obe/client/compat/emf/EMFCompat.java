@@ -20,7 +20,7 @@ public class EMFCompat {
     // Thanks to Traben, EMF/ETF dev for helping fixing issues with the compatibility  :D
     
     public static void applyRestPose(ModelPart root, BlockState blockState) {
-        if (root instanceof EMFModelPartRoot && blockState.getBlock() instanceof EntityBlock entityBlock) {
+        if (root instanceof EMFModelPartRoot && blockState != null && blockState.getBlock() instanceof EntityBlock entityBlock) {
             applyRestPose(root, entityBlock.newBlockEntity(BlockPos.ZERO, blockState));
         }
     }

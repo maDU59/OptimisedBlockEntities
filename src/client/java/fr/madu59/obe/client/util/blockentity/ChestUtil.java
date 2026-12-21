@@ -1,12 +1,7 @@
 package fr.madu59.obe.client.util.blockentity;
 
-import com.ibm.icu.util.Calendar;
-import org.jetbrains.annotations.Nullable;
-
-import fr.madu59.obe.client.util.BackportUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.Sheets;
@@ -25,12 +20,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
 
+import fr.madu59.obe.client.util.Backports;
+
+import com.ibm.icu.util.Calendar;
+import org.jetbrains.annotations.Nullable;
+
 public class ChestUtil {
     private static final Calendar calendar = Calendar.getInstance();
 
     public static ResourceLocation getMaterial(BlockState state) {
         Block block = state.getBlock();
-        ChestType chestType = BackportUtil.getValueOrElse(state, ChestBlock.TYPE, ChestType.SINGLE);
+        ChestType chestType = Backports.getValueOrElse(state, ChestBlock.TYPE, ChestType.SINGLE);
         if (block instanceof EnderChestBlock) {
             return Sheets.ENDER_CHEST_LOCATION.texture();
         } else if (isXmas()) {
@@ -50,7 +50,7 @@ public class ChestUtil {
     }
 
     public static ModelLayerLocation getModelLayerLocation(BlockState state){
-        return switch(BackportUtil.getValueOrElse(state, ChestBlock.TYPE, ChestType.SINGLE)){
+        return switch(Backports.getValueOrElse(state, ChestBlock.TYPE, ChestType.SINGLE)){
             case SINGLE -> ModelLayers.CHEST;
             case LEFT -> ModelLayers.DOUBLE_CHEST_LEFT;
             case RIGHT -> ModelLayers.DOUBLE_CHEST_RIGHT;
@@ -106,7 +106,7 @@ public class ChestUtil {
     }
 
     public static @Nullable ChestBlockEntity getOtherHalf(final Level level, final BlockPos pos, final BlockState state){
-        ChestType type = BackportUtil.getValueOrElse(state, BlockStateProperties.CHEST_TYPE, ChestType.SINGLE);
+        ChestType type = Backports.getValueOrElse(state, BlockStateProperties.CHEST_TYPE, ChestType.SINGLE);
         if (type == ChestType.SINGLE) {
             return null;
         }

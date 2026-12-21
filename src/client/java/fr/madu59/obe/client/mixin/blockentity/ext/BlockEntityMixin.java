@@ -10,7 +10,6 @@ import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
 import fr.madu59.obe.client.renderer.misc.RenderModeManager;
 import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BrushableBlockEntity;
@@ -28,7 +27,6 @@ public abstract class BlockEntityMixin implements BlockEntityExt {
     @Unique private int timerDuration = 0;
     @Unique private boolean isEnabled = true;
     @Unique private boolean renderBoth = false;
-    @Unique private boolean shouldSkipRendering = false;
     @Unique private boolean forceEntity = false;
     @Unique private byte specialKind = 0;
 
@@ -97,16 +95,6 @@ public abstract class BlockEntityMixin implements BlockEntityExt {
     @Override public void obe$setTimer(long start, int duration){
         timerStart = start;
         timerDuration = duration;
-    }
-
-    @Override public boolean obe$shouldSkipRendering() { return shouldSkipRendering; }
-    @Override public void obe$shouldSkipRendering(boolean bl) { shouldSkipRendering = bl; }
-    @Override public void obe$shouldSkipRenderingAndUpdate(boolean bl) {
-        if(bl != shouldSkipRendering) {
-            shouldSkipRendering = bl;
-            BlockPos pos = ((BlockEntity)(Object)this).getBlockPos();
-            if(Minecraft.getInstance().level != null && Minecraft.getInstance().level.getChunkSource() != null) RenderModeManager.setDirty(pos);
-        }
     }
 
     @Override public byte obe$specialKind() { return specialKind; }

@@ -2,16 +2,18 @@ package fr.madu59.obe.client.compat.morechestvariants;
 
 import java.util.Calendar;
 
-import fr.madu59.obe.client.util.BackportUtil;
-import io.github.lieonlion.mcv.block.MoreChestBlock;
-import io.github.lieonlion.mcv.block.MoreTrappedChestBlock;
-import io.github.lieonlion.mcv.init.McvBlockInit;
-import fr.madu59.obe.client.api.registry.RegistryApi;
-import fr.madu59.obe.client.util.blockentity.ChestUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
+
+import fr.madu59.obe.client.api.registry.RegistryApi;
+import fr.madu59.obe.client.util.Backports;
+import fr.madu59.obe.client.util.blockentity.ChestUtil;
+
+import io.github.lieonlion.mcv.block.MoreChestBlock;
+import io.github.lieonlion.mcv.block.MoreTrappedChestBlock;
+import io.github.lieonlion.mcv.init.McvBlockInit;
 
 public class MoreChestVariantsCompat {
     public static void init() {
@@ -23,7 +25,7 @@ public class MoreChestVariantsCompat {
 
     public static ResourceLocation getMaterial(BlockState state) {
         if (!ChestUtil.isXmas() && state.getBlock() instanceof MoreChestBlock moreChestBlock) {
-            ChestType type = BackportUtil.getValueOrElse(state, ChestBlock.TYPE, ChestType.SINGLE);
+            ChestType type = Backports.getValueOrElse(state, ChestBlock.TYPE, ChestType.SINGLE);
             if (lolmcv$starwars()) {
                 return lolmcv$chooseMaterial(type, "starwars");
             } else if (state.getBlock() instanceof MoreTrappedChestBlock) {
