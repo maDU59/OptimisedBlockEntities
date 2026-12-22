@@ -175,17 +175,29 @@ public class Registry {
         }
 
         BlockEntityType<?> match = null;
+        Set<BlockEntityType<?>> matches = new HashSet<>();
         for(Set<BlockEntityType<?>> set : supportedBeTypes.values()){
             for(BlockEntityType<?> type : set){
-                if(type.isValid(state)){
-                    if(match != null){
-                        // This tries to fix #69 (and #30 and # 13) where a block is considered as valid in a BlockEntityType where it shouldn't. EnderScape is causing issues
-                        OBE.LOGGER.warn("Inconsistent BlockEntityType match detected for block {} ({}/{}), skipping cache for this query.", block, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(match), BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type));
-                        return null;
-                    }
-                    match = type;
-                }
+                if(type.isValid(state)) matches.add(type);
             }
+        }
+
+        // Some mods register the same block in multiple BlockEntityTypes which causes issues. When that happens, it tries to guess the correct one by comparing the namespaces.
+        if(matches.size() > 1){
+            String namespace = BuiltInRegistries.BLOCK.getKey(block).getNamespace();
+            List<BlockEntityType<?>> sameNamespace = matches.stream().filter(type -> BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type).getNamespace().equals(namespace)).toList();
+
+            if(sameNamespace.size() != 1){
+                OBE.LOGGER.warn("Inconsistent BlockEntityType match detected for block {}: {}", block, matches.stream().map(BuiltInRegistries.BLOCK_ENTITY_TYPE::getKey).toList());
+                return null;
+            }
+            match = sameNamespace.getFirst();
+        }
+        else if(matches.isEmpty()){
+            match = null;
+        }
+        else{
+            match = matches.stream().findFirst().orElse(null);
         }
 
         beTypeCache.put(block, Optional.ofNullable(match));
