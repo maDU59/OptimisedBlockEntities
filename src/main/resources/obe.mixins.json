@@ -14,6 +14,7 @@
 		"blockentity.shulkerbox.ShulkerBoxBlockEntityMixin",
 		"blockentity.lectern.LecternBlockEntityMixin",
 		"blockentity.sign.SignTextMixin",
+		"blockentity.BlockEntityMixin",
 		"blockentity.compat.lootr.LootrChestBlockEntityMixin",
 		"blockentity.compat.lootr.LootrShulkerBoxBlockEntityMixin",
 		"blockentity.compat.pipez.PipeTileEntityMixin",
