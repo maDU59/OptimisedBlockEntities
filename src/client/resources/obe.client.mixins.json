@@ -7,6 +7,7 @@
 		"blockentity.BlockEntityRendererMixin",
 		"blockentity.banner.BannerBlockEntityMixin",
 		"blockentity.bell.BellBlockEntityMixin",
+		"blockentity.BlockEntityMixin",
 		"blockentity.chest.ChestBlockEntityMixin",
 		"blockentity.chest.EnderChestBlockEntityMixin",
 		"blockentity.compat.lootr.LootrChestBlockEntityMixin",
