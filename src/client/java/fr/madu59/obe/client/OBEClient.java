@@ -1,17 +1,20 @@
 package fr.madu59.obe.client;
 
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackType;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+
 import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.compat.ModCompat;
 import fr.madu59.obe.client.config.configscreen.OptimisedBlockEntitiesConfigScreen;
 import fr.madu59.obe.client.model.BlockEntityStateModel;
 import fr.madu59.obe.client.platform.PlatformHelper;
 import fr.madu59.obe.client.registry.Registry;
+import fr.madu59.obe.client.resources.loader.BlockEntityRegistryConfigLoader;
 import fr.madu59.obe.client.resources.loader.SkullPackLoader;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.PackType;
 
 public class OBEClient implements ClientModInitializer {
 
@@ -20,6 +23,7 @@ public class OBEClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Identifier.tryParse("obe:block-entity-groups"), new BlockEntityRegistryConfigLoader());
 		Registry.init();
 		ModCompat.init();
 		OptimisedBlockEntitiesConfigScreen.registerCommand();

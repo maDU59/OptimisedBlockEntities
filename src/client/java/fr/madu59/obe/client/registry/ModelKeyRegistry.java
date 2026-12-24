@@ -10,7 +10,6 @@ import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.entity.PotDecorations;
 
-import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.util.blockentity.SkullBlockUtil;
 
 public class ModelKeyRegistry {
@@ -23,11 +22,8 @@ public class ModelKeyRegistry {
     }
 
     public static void registerDefault(String group, Function<BlockEntity, Object> key) {
-        if (!Registry.hasGroup(group)) {
-            OBE.LOGGER.error("An external mod tried registering a default model key in a non existing group: {}", group);
-        } else {
-            defaultModelKeys.put(group, key);
-        }
+        if (!Registry.hasGroup(group)) Registry.registerGroup(group);
+        defaultModelKeys.put(group, key);
     }
 
     public static void register(BlockEntityType<?> beType, Function<BlockEntity, Object> key) {
