@@ -1,5 +1,7 @@
 package fr.madu59.obe.client.api.blockentity;
 
+import java.util.function.Consumer;
+
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -25,7 +27,18 @@ public class BlockEntityAPI {
         if(ext.obe$isDummy()) return;
 
         if(ModelKeyRegistry.getKey(be.getType()) != null) {
-            ModelBaker.updateModel(ext);
+            ModelBaker.updateModel(ext, null);
+        }
+    }
+
+    public static void updateModel(BlockEntity be, Consumer<BlockEntity> onUpdate){
+        if (!(be.getLevel() instanceof ClientLevel)) return;
+
+        BlockEntityExt ext = (BlockEntityExt) (Object) be;
+        if(ext.obe$isDummy()) return;
+
+        if(ModelKeyRegistry.getKey(be.getType()) != null) {
+            ModelBaker.updateModel(ext, onUpdate);
         }
     }
 }

@@ -2,6 +2,8 @@ package fr.madu59.obe.client.model.bakery;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.WeakHashMap;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -30,17 +32,22 @@ import fr.madu59.obe.client.resources.ResourceUtil;
 
 public class ModelBaker {
     private static final MyOwnCollector collector = new MyOwnCollector();
+    private static final WeakHashMap<BlockEntity, Boolean> specialBlockEntities = new WeakHashMap<>();
 
-    public static void updateModel(BlockEntityExt ext){
+    public static void registerSpecialBlockEntity(BlockEntity be){
+        specialBlockEntities.put(be, false);
+    }
+
+    public static void updateModel(BlockEntityExt ext, Consumer<BlockEntity> onUpdate){
         if(ext.obe$hasSpecialRenderer()){
             BlockEntity be = (BlockEntity)ext;
             BlockState state = be.getBlockState();
-            if(Minecraft.getInstance().level != null) state = Minecraft.getInstance().level.getBlockState(be.getBlockPos());
-            ModelBaker.bakeSpecialModel(be, state);
+            if(Minecraft.getInstance().level != null && !Minecraft.getInstance().level.getBlockState(be.getBlockPos()).isAir()) state = Minecraft.getInstance().level.getBlockState(be.getBlockPos());
+            ModelBaker.bakeSpecialModel(be, state, onUpdate);
         }
     }
 
-    public static <E extends BlockEntity, S extends BlockEntityRenderState> BlockStateModel bakeSpecialModel(E be, BlockState state) {
+    public static <E extends BlockEntity, S extends BlockEntityRenderState> BlockStateModel bakeSpecialModel(E be, BlockState state, Consumer<BlockEntity> onUpdate) {
         Function<BlockEntity, Object> keyFunction = ModelKeyRegistry.getKey(be.getType());
         if(keyFunction == null) return null;
 
@@ -52,6 +59,8 @@ public class ModelBaker {
         model = bakeModel(be, state);
 
         ResourceUtil.cache(state, key, model);
+        System.out.println("Cached model for " + state.getBlock() + " with key: " + key);
+        if(onUpdate != null) onUpdate.accept(be);
         return model;
     }
 
@@ -116,6 +125,11 @@ public class ModelBaker {
     }
 
     public static void bakeSpecialModels(){
-
+        for(BlockEntity be : specialBlockEntities.keySet()){
+            if(be == null) continue;
+            BlockState state = be.getBlockState();
+            if(Minecraft.getInstance().level != null && !Minecraft.getInstance().level.getBlockState(be.getBlockPos()).isAir()) state = Minecraft.getInstance().level.getBlockState(be.getBlockPos());
+            ModelBaker.bakeSpecialModel(be, state, null);
+        }
     }
 }

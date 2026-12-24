@@ -224,6 +224,8 @@ public class BlockEntityStateModel implements BlockStateModel{
 
         part.visit(poseStack, (pose, partPath, cubeIndex, cube) -> {
 
+            String partName = partPath.substring(partPath.lastIndexOf('/') + 1);
+
             Transparency transparency = Transparency.NONE;
             if(submit.renderType().name.contains("_cutout")) transparency = Transparency.TRANSPARENT;
             else if(submit.renderType().name.contains("_solid")) transparency = Transparency.NONE;
@@ -253,6 +255,8 @@ public class BlockEntityStateModel implements BlockStateModel{
                     float v = sprite.getV(vertex.v());
                     uvs[i] = UVPair.pack(u, v);
                 }
+
+                if (shouldSkipQuad(polygon, positions, submit.blockState(), partName)) continue;
 
                 positionsCopy = positions.clone();
                 uvsCopy = uvs.clone();

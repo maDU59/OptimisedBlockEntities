@@ -39,7 +39,9 @@ public class SectionMeshingUtil {
             if(ext.obe$renderModeDelayed() != RenderMode.TERRAIN || ResourceUtil.getModel(state) == null || !ext.obe$isSupported() || !ext.obe$isEnabled() || ext.obe$forceEntity()){
                 model = ResourceUtil.getDefaultModel(state);
             }
-            else if(ext.obe$hasSpecialRenderer()) model = blockEntityModelsManager.getModel(state, originalModel, be);
+            else if(ext.obe$hasSpecialRenderer()) {
+                model = blockEntityModelsManager.getModel(state, originalModel, be);
+            }
 
             if(model == null) model = ResourceUtil.getDefaultModel(state);
 

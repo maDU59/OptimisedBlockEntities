@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import fr.madu59.obe.client.api.blockentity.BlockEntityAPI;
+import fr.madu59.obe.client.model.bakery.ModelBaker;
 import fr.madu59.obe.client.registry.ModelKeyRegistry;
 import fr.madu59.obe.client.registry.Registry;
 import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
@@ -39,12 +40,23 @@ public abstract class BlockEntityMixin {
 
         if(ModelKeyRegistry.getKey(be.getType()) != null) {
             ext.obe$hasSpecialRenderer(true);
-            BlockEntityAPI.updateModel((BlockEntity) (Object) this);
+            ModelBaker.registerSpecialBlockEntity(be);
+            BlockEntityAPI.updateModel((BlockEntity) (Object) this, null);
         }
     }
 
     @Inject(method = "loadAdditional", at = @At("TAIL"))
     private void obe$onLoadAdditional(CallbackInfo ci) {
+        BlockEntityAPI.updateModel((BlockEntity) (Object) this);
+    }
+
+    @Inject(method = "applyImplicitComponents", at = @At("TAIL"))
+    private void obe$onApplyImplicitComponents(CallbackInfo ci) {
+        BlockEntityAPI.updateModel((BlockEntity) (Object) this);
+    }
+
+    @Inject(method = "loadWithComponents", at = @At("TAIL"))
+    private void obe$onLoadWithComponents(CallbackInfo ci) {
         BlockEntityAPI.updateModel((BlockEntity) (Object) this);
     }
 

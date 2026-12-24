@@ -65,6 +65,7 @@ public class ResourceUtil{
     }
 
     public static void clearCache(){
+        System.out.println("Erased models");
         transformedSpecialModelCache.clear();
         transformedModelCache.clear();
         bakedLayersCache.clear();
