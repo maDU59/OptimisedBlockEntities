@@ -45,7 +45,7 @@ dependencies {
 
 	implementation "maven.modrinth:entitytexturefeatures:7.2.9-fabric-26.4"
 	implementation "maven.modrinth:entity-model-features:3.3.16-fabric-26.4"
-	compileOnly "maven.modrinth:lootr:gVwn7m2v"
+	implementation "maven.modrinth:lootr:rl0d9B7P"
 	compileOnly "maven.modrinth:more-chest-variants-lieonlion:1.5.14+26.1.1-Fabric"
 
 	compileOnly "maven.modrinth:vulkanmod:0.6.8+26.1.2"

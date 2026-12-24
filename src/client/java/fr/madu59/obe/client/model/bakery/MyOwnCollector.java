@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.joml.Quaternionf;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
@@ -14,6 +15,7 @@ import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.blockentity.ShulkerBoxRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
@@ -37,15 +39,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import com.mojang.blaze3d.vertex.PoseStack;
 
+import fr.madu59.obe.client.config.SettingsManager;
 import fr.madu59.obe.client.resources.ResourceUtil;
+
 import org.jspecify.annotations.Nullable;
 
 public class MyOwnCollector implements SubmitNodeCollector {
     public List<Submit> submits = new ArrayList<>();
     private Material.Baked particleMaterial = null;
-    private BlockState blockState = Blocks.AIR.defaultBlockState();;
+    private BlockState blockState = Blocks.AIR.defaultBlockState();
+    private boolean ambientOcclusion = true;
     private int order = 0;
 
     @Override
@@ -164,15 +168,30 @@ public class MyOwnCollector implements SubmitNodeCollector {
         this.blockState = blockState;
     }
 
+    public void setAmbientOcclusion(boolean ambientOcclusion){
+        this.ambientOcclusion = ambientOcclusion;
+    }
+
     private <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, Identifier texture) {
         if(model instanceof BannerFlagModel) return;
-        if(model instanceof ChestModel){
+        else if(model instanceof ChestModel){
             if(state instanceof Float) {
                 state = (S) Float.valueOf(0f);
             }
         }
+        else if(model instanceof ShulkerBoxRenderer.ShulkerBoxModel){
+            if(state instanceof Float) {
+                state = (S) Float.valueOf(0f);
+            }
+            if(SettingsManager.SHULKER_BOX_BLOCK_STATE_CULLING.getValue()) {
+                float scale = 1f / 0.9995f;
+                poseStack.translate(0f, 1f, 0f);
+                poseStack.scale(scale, scale, scale);
+                poseStack.translate(0f, -1f, 0f);
+            }
+        }
         model.setupAnim(state);
-        submits.add(new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack.last().copy(), this.particleMaterial, this.blockState));
+        submits.add(new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack.last().copy(), this.particleMaterial, this.blockState, this.ambientOcclusion));
     }
 
     @Nullable

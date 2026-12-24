@@ -1,25 +1,27 @@
 package fr.madu59.obe.client.renderer.misc;
 
-import fr.madu59.obe.OBE;
-import fr.madu59.obe.client.OBEClient;
-import fr.madu59.obe.client.api.rendering.MeshingPredicatesAPI;
-import fr.madu59.obe.client.config.SettingsManager;
-import fr.madu59.obe.client.chunk.ChunkTaskHolder;
-import fr.madu59.obe.client.config.Option;
-import fr.madu59.obe.client.registry.*;
-import fr.madu59.obe.client.registry.SpecialModelGetter.SpecialModelProvider;
-import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
-import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityRenderStateExt;
-import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
-import fr.madu59.obe.client.renderer.entity.ext.EntityRenderStateExt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+
+import fr.madu59.obe.OBE;
+import fr.madu59.obe.client.api.blockentity.BlockEntityAPI;
+import fr.madu59.obe.client.api.rendering.MeshingPredicatesAPI;
+import fr.madu59.obe.client.chunk.ChunkTaskHolder;
+import fr.madu59.obe.client.config.Option;
+import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.registry.Registry;
+import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
+import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityRenderStateExt;
+import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
+import fr.madu59.obe.client.renderer.entity.ext.EntityRenderStateExt;
+import fr.madu59.obe.client.resources.ResourceUtil;
 
 public class RenderModeManager {
 
@@ -70,7 +72,12 @@ public class RenderModeManager {
     public static void setRenderModeDelayed(BlockEntityExt ext, RenderMode mode, BlockPos pos){
         if(ext.obe$renderModeDelayed() != mode && (mode != RenderMode.TERRAIN || canBeTerrain(ext))){
             ext.obe$renderModeDelayed(mode);
-            setDirty(pos);
+            if(!ext.obe$isDummy()){
+                if(mode == RenderMode.TERRAIN){
+                    BlockEntityAPI.updateModel((BlockEntity) (Object) ext);
+                }
+                setDirty(pos);
+            }
         }
     }
 
@@ -108,33 +115,14 @@ public class RenderModeManager {
     }
 
     public static boolean canBeTerrain(BlockEntityExt ext){
+        Level level = Minecraft.getInstance().level;
+        if(level == null) return false;
 
-        if(Minecraft.getInstance().level == null) return false;
-        
         BlockEntity be = (BlockEntity)ext;
-        BlockState state = be.getBlockState();
-        String group = Registry.getGroup(state);
+        BlockState state = level.getBlockState(be.getBlockPos());
 
         try {
-            SpecialModelProvider customModelProvider = SpecialModelGetter.getSpecialModelProvider(state, group);
-            SpecialModelBuilderGetter.SpecialModelBuilder specialModelBuilder = SpecialModelBuilderGetter.getSpecialModelProvider(state, group);
-
-            if (ext.obe$hasSpecialRenderer() && (customModelProvider != null || specialModelBuilder != null)) {
-                if (specialModelBuilder != null) {
-
-                } else if (customModelProvider != null) {
-                    if (customModelProvider.getModelLayerLocationProvider().apply(state, be) == null) return false;
-                    if (customModelProvider.getMaterialProvider().apply(state, be) == null) return false;
-                }
-            } else {
-                if (ModelGetter.getModel(state, OBEClient.EMPTY_BAKED_MODEL) != null) {
-                    return true;
-                } else {
-                    if (ModelLayerLocationGetter.getModelLayerLocation(state, group) == null) return false;
-                    if (MaterialGetter.getMaterial(state, group) == null) return false;
-                }
-            }
-            return true;
+            return ResourceUtil.getModel(state) != null;
         }
         catch(Exception e){
             OBE.LOGGER.warn("Exception while checking if block entity can be rendered as terrain: ", e);

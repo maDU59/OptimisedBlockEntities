@@ -3,8 +3,10 @@ package fr.madu59.obe.client.compat;
 import java.util.Arrays;
 import java.util.List;
 
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.level.block.state.BlockState;
+
 import fr.madu59.obe.OBE;
-import fr.madu59.obe.client.compat.bclib.BclibCompat;
 import fr.madu59.obe.client.compat.echochest.EchoChestCompat;
 import fr.madu59.obe.client.compat.emf.EMFCompat;
 import fr.madu59.obe.client.compat.entityculling.EntityCullingCompat;
@@ -17,8 +19,6 @@ import fr.madu59.obe.client.compat.netherchested.NetherChestedCompat;
 import fr.madu59.obe.client.compat.vanillin.VanillinCompat;
 import fr.madu59.obe.client.config.SettingsManager;
 import fr.madu59.obe.client.platform.PlatformHelper;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.world.level.block.state.BlockState;
 
 public class ModCompat {
     private final static boolean isIrisLoaded = PlatformHelper.isModLoaded("iris") || PlatformHelper.isModLoaded("oculus");
@@ -39,7 +39,7 @@ public class ModCompat {
     }
 
     public static void onWorldLoad(){
-        runSafe("bclib", () -> BclibCompat.init());
+
     }
 
     private static void runSafe(String modId, Runnable runnable){

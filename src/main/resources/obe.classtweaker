@@ -37,3 +37,4 @@ accessible field net/minecraft/client/renderer/rendertype/RenderSetup textures L
 accessible field net/minecraft/client/renderer/rendertype/RenderSetup$TextureBinding location Lnet/minecraft/resources/Identifier;
 accessible field net/minecraft/client/renderer/texture/TextureAtlas texturesByName Ljava/util/Map;
 accessible field net/minecraft/client/renderer/rendertype/RenderType name Ljava/lang/String;
+accessible class net/minecraft/client/renderer/blockentity/ShulkerBoxRenderer$ShulkerBoxModel

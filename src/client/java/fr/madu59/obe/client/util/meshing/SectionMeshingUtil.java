@@ -1,16 +1,17 @@
 package fr.madu59.obe.client.util.meshing;
 
-import fr.madu59.obe.client.renderer.blockentity.BlockEntityModelsManager;
-import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
-import fr.madu59.obe.client.renderer.misc.RenderModeManager;
-import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
-import fr.madu59.obe.client.resources.ResourceUtil;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+
+import fr.madu59.obe.client.renderer.blockentity.BlockEntityModelsManager;
+import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
+import fr.madu59.obe.client.renderer.misc.RenderModeManager;
+import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
+import fr.madu59.obe.client.resources.ResourceUtil;
 
 public class SectionMeshingUtil {
 
@@ -35,7 +36,7 @@ public class SectionMeshingUtil {
             BlockStateModel model = originalModel;
             BlockEntityExt ext = (BlockEntityExt) be;
 
-            if(ext.obe$renderModeDelayed() != RenderMode.TERRAIN || !ext.obe$isSupported() || !ext.obe$isEnabled() || ext.obe$forceEntity()){
+            if(ext.obe$renderModeDelayed() != RenderMode.TERRAIN || ResourceUtil.getModel(state) == null || !ext.obe$isSupported() || !ext.obe$isEnabled() || ext.obe$forceEntity()){
                 model = ResourceUtil.getDefaultModel(state);
             }
             else if(ext.obe$hasSpecialRenderer()) model = blockEntityModelsManager.getModel(state, originalModel, be);

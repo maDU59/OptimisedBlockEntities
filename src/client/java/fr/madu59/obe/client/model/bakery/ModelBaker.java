@@ -2,59 +2,111 @@ package fr.madu59.obe.client.model.bakery;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-
-import fr.madu59.obe.client.OBEClient;
+import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.model.BlockEntityStateModel;
 import fr.madu59.obe.client.model.CompositeBlockStateModel;
+import fr.madu59.obe.client.registry.ModelKeyRegistry;
+import fr.madu59.obe.client.registry.Registry;
+import fr.madu59.obe.client.renderer.blockentity.BlockEntityModelsManager;
 import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
 import fr.madu59.obe.client.resources.ResourceUtil;
 
-public class ModelBaker<E extends BlockEntity, S extends BlockEntityRenderState> {
-    private final MyOwnCollector collector = new MyOwnCollector();
+public class ModelBaker {
+    private static final MyOwnCollector collector = new MyOwnCollector();
 
-    public BlockStateModel bakeModel(BlockEntityExt ext) {
-        E be = (E)(BlockEntity)(Object)ext;
-        BlockState state = be.getBlockState();
-        Level level = Minecraft.getInstance().level;
-        if(level != null){
-            state = level.getBlockState(be.getBlockPos());
+    public static void updateModel(BlockEntityExt ext){
+        if(ext.obe$hasSpecialRenderer()){
+            BlockEntity be = (BlockEntity)ext;
+            BlockState state = be.getBlockState();
+            if(Minecraft.getInstance().level != null) state = Minecraft.getInstance().level.getBlockState(be.getBlockPos());
+            ModelBaker.bakeSpecialModel(be, state);
         }
+    }
 
-        BlockEntityRenderer<E, S> renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(be);
+    public static <E extends BlockEntity, S extends BlockEntityRenderState> BlockStateModel bakeSpecialModel(E be, BlockState state) {
+        Function<BlockEntity, Object> keyFunction = ModelKeyRegistry.getKey(be.getType());
+        if(keyFunction == null) return null;
 
-        if(renderer == null) return OBEClient.EMPTY_BAKED_MODEL;
+        Object key = keyFunction.apply(be);
 
-        S renderState = renderer.createRenderState();
-        renderer.extractRenderState(be, renderState, 0, Vec3.atCenterOf(be.getBlockPos()), null);
+        BlockStateModel model = ResourceUtil.getModel(state, key);
+        if(model != null) return model;
 
-        collector.init();
-        collector.setBlockState(state);
-        collector.setParticleMaterial(ResourceUtil.getDefaultModel(state).particleMaterial());
-        renderer.submit(renderState, new PoseStack(), collector, new CameraRenderState());
-        List<BlockStateModel> models = new ArrayList<>();
-        for(Submit submit: collector.getSubmits()){
-            if(submit != null) models.add(new BlockEntityStateModel(submit));
+        model = bakeModel(be, state);
+
+        ResourceUtil.cache(state, key, model);
+        return model;
+    }
+
+    public static <E extends BlockEntity, S extends BlockEntityRenderState> BlockStateModel bakeModel(E be, BlockState state) {
+        try {
+            BlockEntityRenderer<E, S> renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(be);
+
+            if (renderer == null) return null;
+
+            S renderState = renderer.createRenderState();
+            renderer.extractRenderState(be, renderState, 0, Vec3.atCenterOf(be.getBlockPos()), null);
+
+            collector.init();
+            collector.setBlockState(state);
+            collector.setParticleMaterial(ResourceUtil.getDefaultModel(state).particleMaterial());
+            collector.setAmbientOcclusion(BlockEntityModelsManager.getAmbientOcclusion(Registry.getGroup(be.getType())));
+            renderer.submit(renderState, new PoseStack(), collector, new CameraRenderState());
+            List<BlockStateModel> models = new ArrayList<>();
+            for (Submit submit : collector.getSubmits()) {
+                if (submit != null) models.add(new BlockEntityStateModel(submit));
+            }
+
+            if (models.isEmpty()) return ResourceUtil.getDefaultModel(state);
+
+            BlockStateModel res = models.getFirst();
+            for (int i = 1; i < models.size(); i++) {
+                res = new CompositeBlockStateModel(res, models.get(i));
+            }
+
+            if (state.getRenderShape() == RenderShape.MODEL)
+                res = new CompositeBlockStateModel(res, ResourceUtil.getDefaultModel(state));
+
+            return res;
+        } catch (Exception e) {
+            OBE.LOGGER.error("Error baking model", e);
+            return ResourceUtil.getDefaultModel(state);
         }
+    }
 
-        if(models.isEmpty()) return OBEClient.EMPTY_BAKED_MODEL;
-
-        BlockStateModel res = models.getFirst();
-        for(int i = 1; i < models.size(); i++){
-            res = new CompositeBlockStateModel(res, models.get(i));
+    public static void bakeSimpleModels(){
+        for (Block block : BuiltInRegistries.BLOCK) {
+            if (!(block instanceof EntityBlock eb)) continue;
+            if (Registry.getBlockEntityType(block.defaultBlockState()) == null) continue;
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                try {
+                    BlockEntity be = eb.newBlockEntity(BlockPos.ZERO, state);
+                    ((BlockEntityExt)be).obe$isDummy(true);
+                    be.setLevel(Minecraft.getInstance().level);
+                    if (be == null || Registry.getGroup(be.getType()) == null) continue;
+                    BlockStateModel model = ModelBaker.bakeModel(be, state);
+                    ResourceUtil.cache(state, model);
+                } catch (Throwable t) {
+                    OBE.LOGGER.error("a", t);
+                }
+            }
         }
-
-        return res;
     }
 }

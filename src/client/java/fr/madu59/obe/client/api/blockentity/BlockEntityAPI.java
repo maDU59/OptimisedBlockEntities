@@ -1,7 +1,11 @@
 package fr.madu59.obe.client.api.blockentity;
 
-import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
+
+import fr.madu59.obe.client.model.bakery.ModelBaker;
+import fr.madu59.obe.client.registry.ModelKeyRegistry;
+import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
 
 public class BlockEntityAPI {
 
@@ -10,7 +14,18 @@ public class BlockEntityAPI {
      * @param be The block entity to which a special renderer must be added
      * @since 1.1.21
      */
-    public void addSpecialRenderer(BlockEntity be){
+    public static void addSpecialRenderer(BlockEntity be){
         if(be instanceof BlockEntityExt ext) ext.obe$hasSpecialRenderer(true);
+    }
+
+    public static void updateModel(BlockEntity be){
+        if (!(be.getLevel() instanceof ClientLevel)) return;
+
+        BlockEntityExt ext = (BlockEntityExt) (Object) be;
+        if(ext.obe$isDummy()) return;
+
+        if(ModelKeyRegistry.getKey(be.getType()) != null) {
+            ModelBaker.updateModel(ext);
+        }
     }
 }

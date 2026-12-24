@@ -1,14 +1,5 @@
 package fr.madu59.obe.client.mixin.blockentity.ext;
 
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
-import fr.madu59.obe.client.renderer.misc.RenderModeManager;
-import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
@@ -19,6 +10,16 @@ import net.minecraft.world.level.block.entity.ShelfBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.entity.vault.VaultBlockEntity;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
+import fr.madu59.obe.client.renderer.misc.RenderModeManager;
+import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
 
 @Mixin(BlockEntity.class)
 public abstract class BlockEntityMixin implements BlockEntityExt {
@@ -31,6 +32,7 @@ public abstract class BlockEntityMixin implements BlockEntityExt {
     @Unique private boolean isEnabled = true;
     @Unique private boolean renderBoth = false;
     @Unique private boolean shouldSkipRendering = false;
+    @Unique private boolean isDummy = false;
     @Unique private boolean forceEntity = false;
     @Unique private byte specialKind = 0;
 
@@ -62,11 +64,6 @@ public abstract class BlockEntityMixin implements BlockEntityExt {
 
     @Override public boolean obe$isSupported() { return isSupported; }
     @Override public void obe$isSupported(boolean bl) {
-        if(bl && !isSupported && renderModeDelayed == RenderMode.TERRAIN){
-            if(!RenderModeManager.canBeTerrain(this)) {
-                renderModeDelayed = RenderMode.ENTITY;
-            }
-        }
         this.isSupported = bl; 
     }
 
@@ -116,4 +113,9 @@ public abstract class BlockEntityMixin implements BlockEntityExt {
 
     @Override public boolean obe$forceEntity() { return forceEntity; }
     @Override public void obe$forceEntity(boolean bl) { forceEntity = bl; }
+
+    @Override public boolean obe$isDummy() { return isDummy; }
+    @Override public void obe$isDummy(boolean bl) {
+        isDummy = bl;
+    }
 }

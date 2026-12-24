@@ -4,9 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import fr.madu59.obe.client.OBEClient;
-
-import net.minecraft.world.level.block.*;
 import org.joml.Matrix3fc;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -14,21 +11,15 @@ import org.joml.Vector3fc;
 
 import com.mojang.blaze3d.platform.Transparency;
 import com.mojang.blaze3d.vertex.PoseStack;
-
-import fr.madu59.obe.client.compat.ModCompat;
-import fr.madu59.obe.client.config.SettingsManager;
-import fr.madu59.obe.client.model.bakery.Submit;
-import fr.madu59.obe.client.resources.ResourceUtil;
-
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelPart.Polygon;
 import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.resources.model.cuboid.FaceBakery;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.SimpleModelWrapper;
+import net.minecraft.client.resources.model.cuboid.FaceBakery;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
@@ -36,7 +27,20 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.AbstractSkullBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.CopperGolemStatueBlock;
+import net.minecraft.world.level.block.DecoratedPotBlock;
+import net.minecraft.world.level.block.EnderChestBlock;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.state.BlockState;
+
+import fr.madu59.obe.client.OBEClient;
+import fr.madu59.obe.client.compat.ModCompat;
+import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.model.bakery.Submit;
+import fr.madu59.obe.client.resources.ResourceUtil;
 
 public class BlockEntityStateModel implements BlockStateModel{
     private final SimpleModelWrapper modelPart;
@@ -115,7 +119,7 @@ public class BlockEntityStateModel implements BlockStateModel{
         getBakedQuads(bakedQuadsList, root, submit);
 
         QuadCollection collection = createQuadCollection(bakedQuadsList);
-        return new SimpleModelWrapper(collection, true, submit.particle());
+        return new SimpleModelWrapper(collection, submit.ambientOcclusion(), submit.particle());
     }
 
     private boolean shouldAddModelPart(String key, BlockState state) {

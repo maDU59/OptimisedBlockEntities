@@ -1,30 +1,57 @@
 package fr.madu59.obe.client.mixin.blockentity;
 
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.api.blockentity.BlockEntityAPI;
+import fr.madu59.obe.client.registry.ModelKeyRegistry;
+import fr.madu59.obe.client.registry.Registry;
 import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.level.block.LecternBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.LecternBlockEntity;
+
+import org.jspecify.annotations.Nullable;
 
 @Mixin(BlockEntity.class)
 public abstract class BlockEntityMixin {
 
-    @Inject(method = "setBlockState", at = @At("TAIL"))
-    private void obe$onSetBlockState(BlockState newBlockState, CallbackInfo ci) {
-        if (!Minecraft.getInstance().isSameThread()) return;
-        if (((BlockEntity)(Object)this) instanceof LecternBlockEntity be) {
-            BlockEntityExt ext = (BlockEntityExt) be;
-            
-            boolean hasBook = newBlockState != null && newBlockState.getValueOrElse(LecternBlock.HAS_BOOK, true);
+    @Shadow
+    @Nullable
+    protected Level level;
 
-            ext.obe$shouldSkipRendering(!hasBook && SettingsManager.OPTIMISED_LECTERNS.getValue() &&  SettingsManager.MOD_TOGGLE.getValue());
+    @Inject(method = "setLevel", at = @At("TAIL"))
+    private void obe$onSetLevel(CallbackInfo ci) {
+        if (!(level instanceof ClientLevel)) return;
+
+        BlockEntityExt ext = (BlockEntityExt) (Object) this;
+        if(ext.obe$isDummy()) return;
+
+        BlockEntity be = (BlockEntity) (Object) this;
+        ext.obe$isSupported(Registry.isSupported(Registry.getGroup(be.getType()), be));
+
+        if(ModelKeyRegistry.getKey(be.getType()) != null) {
+            ext.obe$hasSpecialRenderer(true);
+            BlockEntityAPI.updateModel((BlockEntity) (Object) this);
         }
+    }
+
+    @Inject(method = "loadAdditional", at = @At("TAIL"))
+    private void obe$onLoadAdditional(CallbackInfo ci) {
+        BlockEntityAPI.updateModel((BlockEntity) (Object) this);
+    }
+
+    @Inject(method = "setChanged()V", at = @At("TAIL"))
+    private void obe$onSetChanged(CallbackInfo ci) {
+        BlockEntityAPI.updateModel((BlockEntity) (Object) this);
+    }
+
+    @Inject(method = "setBlockState", at = @At("TAIL"))
+    private void obe$onSetBlockState(CallbackInfo ci) {
+        BlockEntityAPI.updateModel((BlockEntity) (Object) this);
     }
 }

@@ -4,13 +4,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-
-import fr.madu59.obe.client.compat.ModCompat;
-import fr.madu59.obe.client.compat.emf.EMFCompat;
-import fr.madu59.obe.client.config.SettingsManager;
-import fr.madu59.obe.client.model.BlockEntityStateModel;
-import fr.madu59.obe.client.registry.Registry;
-import fr.madu59.obe.client.util.entity.CushionUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -22,6 +15,15 @@ import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+
+import fr.madu59.obe.client.compat.ModCompat;
+import fr.madu59.obe.client.compat.emf.EMFCompat;
+import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.model.BlockEntityStateModel;
+import fr.madu59.obe.client.model.bakery.ModelBaker;
+import fr.madu59.obe.client.registry.Registry;
+import fr.madu59.obe.client.util.entity.CushionUtil;
+
 import org.jetbrains.annotations.Nullable;
 
 public class ResourceUtil{
@@ -84,6 +86,7 @@ public class ResourceUtil{
         transformedModelCache.clear();
         bakedLayersCache.clear();
         CushionUtil.clearCache();
+        ModelBaker.bakeSimpleModels();
     }
 
     public static Identifier entityTextureFormatter(Identifier identifier){

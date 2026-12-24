@@ -4,6 +4,8 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"BlockStateModelSetMixin",
+		"blockentity.renderers.BlockEntityRenderDispatcherMixin",
+		"MinecraftMixin",
 		"blockentity.BlockEntityMixin",
 		"blockentity.BlockEntityRendererMixin",
 		"blockentity.banner.BannerBlockEntityMixin",

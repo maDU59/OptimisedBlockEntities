@@ -1,25 +1,20 @@
 package fr.madu59.obe.client.renderer.blockentity;
 
-import fr.madu59.obe.client.registry.*;
-import net.minecraft.world.level.block.RenderShape;
-import org.jetbrains.annotations.Nullable;
+import java.util.function.Function;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-
-import fr.madu59.obe.client.config.SettingsManager;
-import fr.madu59.obe.client.model.BlockEntityStateModel;
-import fr.madu59.obe.client.model.CompositeBlockStateModel;
-import fr.madu59.obe.client.registry.SpecialModelGetter.SpecialModelProvider;
-import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
-import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
-import fr.madu59.obe.client.resources.ResourceUtil;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+
+import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.registry.ModelKeyRegistry;
+import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
+import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
+import fr.madu59.obe.client.resources.ResourceUtil;
+
+import org.jetbrains.annotations.Nullable;
 
 public class BlockEntityModelsManager {
 
@@ -38,71 +33,16 @@ public class BlockEntityModelsManager {
         if (!ext.obe$isSupported() || !ext.obe$hasSpecialRenderer() || !ext.obe$isEnabled()) return null;
 
         if(ext.obe$renderModeDelayed() == RenderMode.TERRAIN){
-            String group = Registry.getGroup(state);
-
-            SpecialModelBuilderGetter.SpecialModelBuilder specialModelBuilder = SpecialModelBuilderGetter.getSpecialModelProvider(state, group);
-
-            if(specialModelBuilder != null){
-                Object cacheKey = specialModelBuilder.getCacheKey(be);
-                BlockStateModel cached = ResourceUtil.getModel(state, cacheKey);
-                if(cached != null) return cached;
-                BlockStateModel model = specialModelBuilder.build(state, be, ResourceUtil.getDefaultModel(state));
-                ResourceUtil.cache(state, cacheKey, model);
-                return model;
+            Function<BlockEntity, Object> key = ModelKeyRegistry.getKey(be.getType());
+            if(key != null){
+                BlockStateModel model = ResourceUtil.getModel(state, key.apply(be));
+                if(model != null) return model;
             }
 
-            SpecialModelProvider specialModelProvider = SpecialModelGetter.getSpecialModelProvider(state, group);
-
-            if(specialModelProvider != null){
-                Object cacheKey = specialModelProvider.getCacheKeyProvider().apply(be);
-                BlockStateModel cached = ResourceUtil.getModel(state, cacheKey);
-                if(cached != null) return cached;
-
-                PoseStack poseStack = new PoseStack();
-
-                ModelLayerLocation layerLocation = specialModelProvider.getModelLayerLocationProvider().apply(state, be);
-                if(layerLocation == null) return fail(be);
-
-                TransformationGetter.applyTransformation(state, poseStack, group);
-
-                Identifier material = specialModelProvider.getMaterialProvider().apply(state, be);
-                if(material == null) return fail(be);
-
-                BlockStateModel model = new BlockEntityStateModel(layerLocation, material, poseStack, getAmbientOcclusion(group), state, originalModel.particleMaterial());
-                if(specialModelProvider.shouldKeepOriginalModel()) model = new CompositeBlockStateModel(model, ResourceUtil.getDefaultModel(state));
-                ResourceUtil.cache(state, cacheKey, model);
-                return model;
-            }
+            return originalModel;
         }
 
         return originalModel;
-    }
-
-    public BlockStateModel getBlockModel(BlockState state, BlockStateModel originalModel, String group) {
-        BlockStateModel model = ResourceUtil.getModel(state);
-        if(model != null) return model;
-
-        BlockStateModel builtModel = ModelGetter.getModel(state, originalModel, group);
-        if(builtModel != null) {
-            ResourceUtil.cache(state, builtModel);
-            return builtModel;
-        }
-
-        PoseStack poseStack = new PoseStack();
-        
-        ModelLayerLocation layerLocation = ModelLayerLocationGetter.getModelLayerLocation(state, group);
-        if(layerLocation == null) return null;
-
-        Identifier material = MaterialGetter.getMaterial(state, group);
-        if(material == null) return null;
-
-        TransformationGetter.applyTransformation(state, poseStack, group);
-
-        model = new BlockEntityStateModel(layerLocation, material, poseStack, getAmbientOcclusion(group), state, originalModel.particleMaterial());
-
-        if(state.getRenderShape() == RenderShape.MODEL) model = new CompositeBlockStateModel(model, originalModel);
-        ResourceUtil.cache(state, model);
-        return model;
     }
 
     public static boolean getAmbientOcclusion(String group){

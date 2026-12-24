@@ -4,15 +4,11 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Map.Entry;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
-import fr.madu59.obe.OBE;
-import fr.madu59.obe.client.api.registry.RegistryApi;
-import fr.madu59.obe.client.compat.blacklist.Blacklist;
-import fr.madu59.obe.client.util.blockentity.type.BlockEntityTypeUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,6 +17,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.state.BlockState;
+
+import fr.madu59.obe.OBE;
+import fr.madu59.obe.client.api.registry.RegistryApi;
+import fr.madu59.obe.client.compat.blacklist.Blacklist;
+import fr.madu59.obe.client.util.blockentity.type.BlockEntityTypeUtil;
+
 import org.jetbrains.annotations.Nullable;
 
 public class Registry {
@@ -43,12 +45,7 @@ public class Registry {
         register("shulker_box", BlockEntityTypes.SHULKER_BOX);
         register("decorated_pot", BlockEntityTypes.DECORATED_POT);
         register("copper_golem_statue", BlockEntityTypes.COPPER_GOLEM_STATUE);
-        MaterialGetter.init();
-        TransformationGetter.init();
-        ModelLayerLocationGetter.init();
-        SpecialModelGetter.init();
-        ModelGetter.init();
-        SpecialModelBuilderGetter.init();
+        register("lectern", BlockEntityTypes.LECTERN);
         
         for(Runnable onInit : onInitList){
             onInit.run();
