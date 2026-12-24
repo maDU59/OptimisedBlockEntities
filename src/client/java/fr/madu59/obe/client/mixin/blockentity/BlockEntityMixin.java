@@ -25,6 +25,18 @@ public abstract class BlockEntityMixin {
     @Nullable
     protected Level level;
 
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void obe$onInit(CallbackInfo ci) {
+        BlockEntityExt ext = (BlockEntityExt) (Object) this;
+        if(ext.obe$isDummy()) return;
+
+        BlockEntity be = (BlockEntity) (Object) this;
+        String group = Registry.getGroup(be.getType());
+        if(group == null) return;
+
+        ext.obe$isSupported(Registry.isSupported(group, be));
+    }
+
     @Inject(method = "setLevel", at = @At("TAIL"))
     private void obe$onSetLevel(CallbackInfo ci) {
         if (!(level instanceof ClientLevel)) return;

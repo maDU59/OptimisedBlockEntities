@@ -5,7 +5,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.mojang.authlib.properties.Property;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 
@@ -26,10 +30,6 @@ public class SkullBlockUtil {
         return SkullBlockUtil.BUILT_IN_TEXTURES.containsKey(textureValue);
     }
 
-    public static Identifier getBuiltInTexture(BlockEntity be) {
-        return SkullBlockUtil.BUILT_IN_TEXTURES.get(getBuiltInTextureValue(be));
-    }
-
     public static String getBuiltInTextureValue(BlockEntity be) {
         if(be instanceof SkullBlockEntity skullBe) {
             if(skullBe.getOwnerProfile() == null || !SettingsManager.CUSTOM_SKULLS.getValue()) return null;
@@ -41,5 +41,16 @@ public class SkullBlockUtil {
             return textureValue;
         }
         else return null;
+    }
+
+    public static Object getModelKey(BlockEntity be) {
+        if(be instanceof SkullBlockEntity skullBe) {
+            BlockEntityRenderer<?, ?> renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(be);
+            if(renderer instanceof SkullBlockRenderer skullRenderer) {
+                return skullRenderer.resolveSkullRenderType(((AbstractSkullBlock)be.getBlockState().getBlock()).getType(), skullBe);
+            }
+            else return "";
+        }
+        else return "";
     }
 }

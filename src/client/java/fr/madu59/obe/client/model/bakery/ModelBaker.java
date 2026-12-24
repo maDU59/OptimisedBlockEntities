@@ -21,7 +21,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.model.BlockEntityStateModel;
 import fr.madu59.obe.client.model.CompositeBlockStateModel;
 import fr.madu59.obe.client.registry.ModelKeyRegistry;
@@ -58,8 +57,9 @@ public class ModelBaker {
 
         model = bakeModel(be, state);
 
+        if(model == null) return null;
+
         ResourceUtil.cache(state, key, model);
-        System.out.println("Cached model for " + state.getBlock() + " with key: " + key);
         if(onUpdate != null) onUpdate.accept(be);
         return model;
     }
@@ -73,10 +73,10 @@ public class ModelBaker {
             S renderState = renderer.createRenderState();
             renderer.extractRenderState(be, renderState, 0, Vec3.atCenterOf(be.getBlockPos()), null);
 
-            collector.init();
             collector.setBlockState(state);
             collector.setParticleMaterial(ResourceUtil.getDefaultModel(state).particleMaterial());
             collector.setAmbientOcclusion(BlockEntityModelsManager.getAmbientOcclusion(Registry.getGroup(be.getType())));
+            collector.setBlockEntity(be);
             renderer.submit(renderState, new PoseStack(), collector, new CameraRenderState());
             List<BlockStateModel> models = new ArrayList<>();
             for (Submit submit : collector.getSubmits()) {
@@ -90,13 +90,14 @@ public class ModelBaker {
                 res = new CompositeBlockStateModel(res, models.get(i));
             }
 
-            if (state.getRenderShape() == RenderShape.MODEL)
-                res = new CompositeBlockStateModel(res, ResourceUtil.getDefaultModel(state));
+            if (state.getRenderShape() == RenderShape.MODEL) res = new CompositeBlockStateModel(res, ResourceUtil.getDefaultModel(state));
+
+            ((BlockEntityExt)be).obe$forceEntity(false);
 
             return res;
         } catch (Exception e) {
-            OBE.LOGGER.error("Error baking model", e);
-            return ResourceUtil.getDefaultModel(state);
+            ((BlockEntityExt)be).obe$forceEntity(true);
+            return null;
         }
     }
 
@@ -110,16 +111,12 @@ public class ModelBaker {
             if (!(block instanceof EntityBlock eb)) continue;
             if (Registry.getBlockEntityType(block.defaultBlockState()) == null) continue;
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-                try {
-                    BlockEntity be = eb.newBlockEntity(BlockPos.ZERO, state);
-                    ((BlockEntityExt)be).obe$isDummy(true);
-                    be.setLevel(Minecraft.getInstance().level);
-                    if (be == null || Registry.getGroup(be.getType()) == null) continue;
-                    BlockStateModel model = ModelBaker.bakeModel(be, state);
-                    ResourceUtil.cache(state, model);
-                } catch (Throwable t) {
-                    OBE.LOGGER.error("a", t);
-                }
+                BlockEntity be = eb.newBlockEntity(BlockPos.ZERO, state);
+                ((BlockEntityExt)be).obe$isDummy(true);
+                be.setLevel(Minecraft.getInstance().level);
+                if (be == null || Registry.getGroup(be.getType()) == null) continue;
+                BlockStateModel model = ModelBaker.bakeModel(be, state);
+                if(model != null) ResourceUtil.cache(state, model);
             }
         }
     }

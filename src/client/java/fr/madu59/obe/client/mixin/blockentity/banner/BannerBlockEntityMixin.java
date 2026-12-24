@@ -1,14 +1,14 @@
 package fr.madu59.obe.client.mixin.blockentity.banner;
 
+import net.minecraft.world.level.block.entity.BannerBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import fr.madu59.obe.client.registry.Registry;
 import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
-import net.minecraft.world.level.block.entity.BannerBlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
 @Mixin(BannerBlockEntity.class)
 public abstract class BannerBlockEntityMixin{
@@ -19,7 +19,6 @@ public abstract class BannerBlockEntityMixin{
         BlockEntity be = (BlockEntity)(Object)this;
         BlockEntityExt ext = (BlockEntityExt)be;
 
-        ext.obe$isSupported(Registry.isSupported("banner", be));
         ext.obe$renderBoth(true);
     }
 }

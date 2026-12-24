@@ -6,10 +6,12 @@ import java.util.function.Function;
 
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.entity.PotDecorations;
 
 import fr.madu59.obe.OBE;
+import fr.madu59.obe.client.util.blockentity.SkullBlockUtil;
 
 public class ModelKeyRegistry {
     private final static Map<BlockEntityType<?>, Function<BlockEntity, Object>> modelKeys = new ConcurrentHashMap<>();
@@ -17,6 +19,7 @@ public class ModelKeyRegistry {
 
     public static void init() {
         registerDefault("decorated_pot", (be) -> be instanceof DecoratedPotBlockEntity decoratedPotBlockEntity ? decoratedPotBlockEntity.getDecorations() : PotDecorations.EMPTY);
+        register(BlockEntityTypes.SKULL, SkullBlockUtil::getModelKey);
     }
 
     public static void registerDefault(String group, Function<BlockEntity, Object> key) {
