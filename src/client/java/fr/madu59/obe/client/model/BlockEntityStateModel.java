@@ -27,12 +27,18 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.AbstractSkullBlock;
+import net.minecraft.world.level.block.BannerBlock;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.DecoratedPotBlock;
 import net.minecraft.world.level.block.EnderChestBlock;
+import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.StandingSignBlock;
+import net.minecraft.world.level.block.WallSignBlock;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.client.OBEClient;
@@ -217,6 +223,11 @@ public class BlockEntityStateModel implements BlockStateModel{
         if (SettingsManager.MODEL_OPTIMIZATION.getValue()) {
             Block block = submit.blockState().getBlock();
             if(block instanceof ShulkerBoxBlock) shouldfixBfc = false;
+            else if(block instanceof DecoratedPotBlock) shouldfixBfc = false;
+            else if(block instanceof LecternBlock) shouldfixBfc = false;
+            else if(block instanceof BannerBlock) shouldfixBfc = false;
+            else if(block instanceof BedBlock) shouldfixBfc = false;
+            else if(block instanceof StandingSignBlock || block instanceof WallSignBlock) shouldfixBfc = false;
             else if(block instanceof CopperGolemStatueBlock) shouldfixBfc = false;
         }
 
