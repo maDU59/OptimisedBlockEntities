@@ -2,7 +2,6 @@ package fr.madu59.obe.client.model;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import org.joml.Matrix3fc;
 import org.joml.Matrix4f;
@@ -45,10 +44,6 @@ import fr.madu59.obe.client.resources.ResourceUtil;
 public class BlockEntityStateModel implements BlockStateModel{
     private final SimpleModelWrapper modelPart;
     private final Material.Baked particleMaterial;
-
-    public BlockEntityStateModel(ModelLayerLocation modelLayerLocation, Identifier texture, boolean useAo, BlockState state, Material.Baked particleMaterial){
-        this(modelLayerLocation, texture, new PoseStack(), useAo, state, particleMaterial);
-    }
 
     public BlockEntityStateModel(ModelLayerLocation modelLayerLocation, Identifier texture, PoseStack poseStack, boolean useAo, BlockState state, Material.Baked particleMaterial){
         if(modelLayerLocation == OBEClient.EMPTY_MODEL_LAYER_LOCATION){
@@ -100,15 +95,10 @@ public class BlockEntityStateModel implements BlockStateModel{
 
         ModCompat.applyEMFRestPose(root, state);
 
-        Map<String, ModelPart> children = root.children;
         List<BakedQuad> bakedQuadsList = new ArrayList<>();
-        children.forEach((key, part) -> {
-            if(shouldAddModelPart(key, state)) {
-                getBakedQuads(bakedQuadsList, part, poseStack, sprite, key, state);
-            }
-        });
+        getBakedQuads(bakedQuadsList, root, poseStack, sprite, state);
 
-        QuadCollection collection = createQuadCollection(bakedQuadsList);
+        QuadCollection collection = createQuadCollection(bakedQuadsList, state);
         return new SimpleModelWrapper(collection, useAo, particleMaterial);
     }
 
@@ -118,11 +108,11 @@ public class BlockEntityStateModel implements BlockStateModel{
         List<BakedQuad> bakedQuadsList = new ArrayList<>();
         getBakedQuads(bakedQuadsList, root, submit);
 
-        QuadCollection collection = createQuadCollection(bakedQuadsList);
+        QuadCollection collection = createQuadCollection(bakedQuadsList, submit.blockState());
         return new SimpleModelWrapper(collection, submit.ambientOcclusion(), submit.particle());
     }
 
-    private boolean shouldAddModelPart(String key, BlockState state) {
+    private boolean shouldAddModelPart(BlockState state, String key) {
         if(state == null || key == null) return true;
         if(state.getBlock() instanceof DecoratedPotBlock){
             return !(key.equals("back") || key.equals("left") || key.equals("right"));
@@ -130,9 +120,7 @@ public class BlockEntityStateModel implements BlockStateModel{
         return true;
     }
 
-    private void getBakedQuads(List<BakedQuad> output, ModelPart part, PoseStack poseStack, TextureAtlasSprite sprite, String partName, BlockState state){
-
-        boolean fixBfc = shouldFixBFC(state, partName);
+    private void getBakedQuads(List<BakedQuad> output, ModelPart part, PoseStack poseStack, TextureAtlasSprite sprite, BlockState state){
 
         Material.Baked bakedMat = new Material.Baked(sprite, false);
 
@@ -140,11 +128,13 @@ public class BlockEntityStateModel implements BlockStateModel{
 
         part.visit(poseStack, (pose, partPath, cubeIndex, cube) -> {
 
-            Transparency transparency = Transparency.TRANSPARENT;
+            String partName = partPath.substring(partPath.lastIndexOf('/') + 1);
 
-            if(state != null && state.getBlock() instanceof AbstractSkullBlock && partPath.isEmpty()){
-                transparency = Transparency.NONE;
-            }
+            if(!shouldAddModelPart(state, partName)) return;
+
+            boolean fixBfc = shouldFixBFC(state, partName);
+
+            Transparency transparency = Transparency.TRANSPARENT;
 
             MaterialInfo matInfo = MaterialInfo.of(bakedMat, transparency, -1, null, 0);
 
@@ -347,32 +337,50 @@ public class BlockEntityStateModel implements BlockStateModel{
     }
 
 
-    private QuadCollection createQuadCollection(Iterable<BakedQuad> quads) {
-        float PLANE_EPSILON = 0.0008f;
+    private QuadCollection createQuadCollection(Iterable<BakedQuad> quads, BlockState state) {
         QuadCollection.Builder builder = new QuadCollection.Builder();
+
         for (BakedQuad quad : quads) {
-            if(quad != null) {
-                if (SettingsManager.GENERATE_CULLFACES.getValue()) {
-                    Direction face = null;
+            if (quad == null) {
+                continue;
+            }
 
-                    Direction dir = quad.direction();
-                    int axis = dir.getAxis().ordinal();
-                    float plane = dir.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1f : 0f;
-                    if (Math.abs(quad.position0().get(axis) - plane) < PLANE_EPSILON && Math.abs(quad.position1().get(axis) - plane) < PLANE_EPSILON && Math.abs(quad.position2().get(axis) - plane) < PLANE_EPSILON && Math.abs(quad.position3().get(axis) - plane) < PLANE_EPSILON) {
-                        face = dir;
-                    }
-
-                    if(face == null) {
-                        builder.addUnculledFace(quad);
-                    } else {
-                        builder.addCulledFace(face, quad);
-                    }
+            if (SettingsManager.GENERATE_CULLFACES.getValue()) {
+                Direction dir = quad.direction();
+                if (isFullBlockFaceQuad(quad, dir)) {
+                    builder.addCulledFace(dir, quad);
                 } else {
                     builder.addUnculledFace(quad);
                 }
+            } else {
+                builder.addUnculledFace(quad);
             }
         }
+
         return builder.build();
+    }
+
+    private boolean isFullBlockFaceQuad(BakedQuad quad, Direction dir) {
+        final float PLANE_EPSILON = 0.0008f;
+        int faceAxis = dir.getAxis().ordinal();
+        float plane = dir.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1f : 0f;
+
+        Vector3fc[] positions = {quad.position0(), quad.position1(), quad.position2(), quad.position3()};
+
+        for (Vector3fc pos : positions) {
+            if (Math.abs(pos.get(faceAxis) - plane) >= PLANE_EPSILON) {
+                return false;
+            }
+
+            for (int axis = 0; axis < 3; axis++) {
+                float coord = pos.get(axis);
+                if (coord < -PLANE_EPSILON || coord > 1f + PLANE_EPSILON) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     private QuadCollection rotateQuadCollection(QuadCollection quadCollection, PoseStack poseStack, BlockState state) {
@@ -419,7 +427,7 @@ public class BlockEntityStateModel implements BlockStateModel{
             out[i] = new BakedQuad(positions[0], positions[1], positions[2], positions[3], uvs[0], uvs[1], uvs[2], uvs[3], dir, q.materialInfo());
         }
 
-        return createQuadCollection(List.of(out));
+        return createQuadCollection(List.of(out), state);
     }
 
     @Override

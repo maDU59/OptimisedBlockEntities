@@ -54,7 +54,7 @@ dependencies {
 
     // runtimeOnly "maven.modrinth:spark:iYFOl6lQ"
 
-	compileOnly "maven.modrinth:immediatelyfast:1.17.1+26.3-fabric"
+	compileOnly "maven.modrinth:immediatelyfast:1.18.0+26.4-fabric"
 
 	implementation "maven.modrinth:entityculling:kPeEL9g4"
 

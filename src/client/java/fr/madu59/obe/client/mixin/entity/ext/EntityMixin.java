@@ -4,10 +4,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
-import fr.madu59.obe.client.renderer.misc.RenderModeManager;
 import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 
 @Mixin(Entity.class)
@@ -19,7 +17,6 @@ public abstract class EntityMixin implements EntityExt {
     @Unique private long timerStart = 0;
     @Unique private int timerDuration = 0;
     @Unique private boolean isEnabled = true;
-    @Unique private boolean shouldSkipRendering = false;
     @Unique private boolean forceEntity = false;
 
     @Override public boolean obe$isSupported() { return isSupported; }
@@ -51,16 +48,6 @@ public abstract class EntityMixin implements EntityExt {
     @Override public void obe$setTimer(long start, int duration){
         timerStart = start;
         timerDuration = duration;
-    }
-
-    @Override public boolean obe$shouldSkipRendering() { return shouldSkipRendering; }
-    @Override public void obe$shouldSkipRendering(boolean bl) { shouldSkipRendering = bl; }
-    @Override public void obe$shouldSkipRenderingAndUpdate(boolean bl) {
-        if(bl != shouldSkipRendering) {
-            shouldSkipRendering = bl;
-            BlockPos pos = ((Entity)(Object)this).blockPosition();
-            if(Minecraft.getInstance().level != null && Minecraft.getInstance().level.getChunkSource() != null) RenderModeManager.setDirty(pos);
-        }
     }
 
     @Override public boolean obe$forceEntity() { return forceEntity; }

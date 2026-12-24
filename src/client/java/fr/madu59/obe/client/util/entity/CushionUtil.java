@@ -24,7 +24,7 @@ public class CushionUtil{
     }
 
     public static Identifier getMaterial(DyeColor color){
-        return ResourceUtil.entityTextureFormatter(CushionRenderer.TEXTURES_BY_COLOR.get(color));
+        return CushionRenderer.TEXTURES_BY_COLOR.get(color);
     }
 
     public static BlockEntityStateModel getModel(CushionSnapshot snapshot){

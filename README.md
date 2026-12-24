@@ -12,10 +12,10 @@ This mod renders supported block entities just like any other block, this means 
 
 ## Features
 
-- Improved FPS: Huge performance boost that scales with the number of block entities visible.
+- Improved FPS: Huge performance boost that scales with the number of block entities visible without increasing chunk meshing times.
 - Better lighting on block entities: they now support smooth lighting and ambient occlusion.
 - Extended render distance: block entities can be seen from a lot further away.
-- Config: Every feature, block entity optimization or visual improvement can be toggled.
+- Config: Every feature, block entity optimization or visual improvement can be toggled inside OBE's config screen (accessible through `/obeConfig` or mod menu) or Sodium's config screen.
 - Improved LODs: Distant Horizons and Voxy will render block entities more accurately.
 - Customizable non-meshed render distance: Set your own render distance for non-meshed block entities, overriding Vanilla's 64 blocks default.
 
@@ -56,8 +56,8 @@ Both are awesome, the developers did great work but I wanted to make one that:
 <li>Copper golems</li>
 <li>Bells</li>
 <li>Banners (only the wooden post, not the flag as that would prevent the animation)</li>
-<li>Beacons</li>
 <li>Lecterns</li>
+<li>Beacons</li>
 <li>Campfires</li>
 <li>Shelves</li>
 <li>Brushable blocks</li>
@@ -96,7 +96,8 @@ As well as nearly every modded (hanging) sign that is a texture variant of the v
 
 Invisible or duplicate block entities:
 
-> Only some rendering pipelines are fully supported, including but not limited to: Vanilla, Indigo, Sodium (and Embeddium on Forge and Neoforge), Nvidium and VulkanMod. Issues may happen with other ones like Optifine, Optifabric etc... in that case it is recommended to disable the OBE optimizations causing the issues using OBE's config screen.
+> OBE works out of the box with all major rendering pipelines, including Vanilla, Indigo, Sodium, Embeddium, Nvidium, and VulkanMod.
+If you use an unsupported renderer (such as OptiFine or OptiFabric), OBE automatically disables incompatible optimizations in most cases to prevent visual bugs.<br>If you still notice invisible or duplicate block entities, open OBE's config screen and toggle off the specific block entity optimization causing the issue.
 
 ## Modpacks
 

@@ -43,7 +43,7 @@ public abstract class BannerRendererMixin {
 
     @Inject(method = "submit", at = @At("HEAD"), cancellable = true)
     public void obe$cancelSubmit(final BannerRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera, CallbackInfo ci){
-        if(RenderModeManager.isBaked(state)) {
+        if(((BlockEntityRenderStateExt)state).obe$isBaked()) {
             ci.cancel();
             poseStack.pushPose();
             poseStack.mulPose(state.transformation);
@@ -68,6 +68,6 @@ public abstract class BannerRendererMixin {
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     public void obe$cancelExtract(CallbackInfo ci, @Local BannerRenderState state, @Local BannerBlockEntity be){
-        ((BlockEntityRenderStateExt)state).blockEntity(be);
+        ((BlockEntityRenderStateExt)state).obe$isBaked(RenderModeManager.isBaked(be));
     }
 }

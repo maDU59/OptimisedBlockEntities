@@ -1,4 +1,4 @@
 # What's new:
-- Performance improvements
-- Added cullfaces generation for optimized block entities (toggleable in the config)
-- Added block state face culling for shulker boxes (toggleable in the config)
+- Improved skeleton and wither skeleton skull visuals
+- Improved compatibility with modded block entities (fixes #113)
+- Added ko_kr translation (@Strawberry-Sushi)

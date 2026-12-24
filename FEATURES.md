@@ -14,6 +14,7 @@
 * **Developer API:** Allows other mod authors to add meshing support or opt their block entities out of meshing.
 * **100% Client-Side:** Only needs to be installed on the client; works seamlessly on vanilla and modded servers.
 * **No Dependencies:** Runs standalone without requiring any external library mods.
+* **Fixes:** Fixes MC-309997
 
 ---
 
@@ -30,13 +31,13 @@
 * **Banners** *(pole only, so the flag keeps its animation)*
 * **Decorated Pots**
 * **Bells**
+* **Lecterns**
 * **Skull Blocks** *(only skulls using textures from game files; custom player skin textures remain unmeshed)*
 
 ## Meshable Static Entities
 * **Cushions**
 
 ## Block Entities Skipping the Block Entity Renderer When Empty
-* **Lecterns**
 * **Signs**
 * **Hanging Signs**
 * **Brushable Blocks**

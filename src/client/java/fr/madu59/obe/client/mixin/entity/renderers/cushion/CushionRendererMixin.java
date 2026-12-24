@@ -1,5 +1,6 @@
 package fr.madu59.obe.client.mixin.entity.renderers.cushion;
 
+import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -34,7 +35,7 @@ public abstract class CushionRendererMixin extends EntityRenderer<Cushion, Cushi
 
     @Inject(method = "submit", at = @At("HEAD"), cancellable = true)
     private void obe$submit(final CushionRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera, CallbackInfo ci) {
-        if(!RenderModeManager.shouldRenderEntity(state)){
+        if(((EntityRenderStateExt)state).obe$isBaked()){
             super.submit(state, poseStack, submitNodeCollector, camera);
             ci.cancel();
         }
@@ -42,6 +43,6 @@ public abstract class CushionRendererMixin extends EntityRenderer<Cushion, Cushi
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     public void obe$cancelExtract(CallbackInfo ci, @Local CushionRenderState state, @Local Cushion entity){
-        ((EntityRenderStateExt)state).entity(entity);
+        ((EntityRenderStateExt)state).obe$isBaked(RenderModeManager.isBaked((EntityExt)entity));
     }
 }

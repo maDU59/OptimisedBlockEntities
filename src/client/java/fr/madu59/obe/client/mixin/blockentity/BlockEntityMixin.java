@@ -32,7 +32,10 @@ public abstract class BlockEntityMixin {
         if(ext.obe$isDummy()) return;
 
         BlockEntity be = (BlockEntity) (Object) this;
-        ext.obe$isSupported(Registry.isSupported(Registry.getGroup(be.getType()), be));
+        String group = Registry.getGroup(be.getType());
+        if(group == null) return;
+
+        ext.obe$isSupported(Registry.isSupported(group, be));
 
         if(ModelKeyRegistry.getKey(be.getType()) != null) {
             ext.obe$hasSpecialRenderer(true);

@@ -1,17 +1,25 @@
 package fr.madu59.obe.client.model.bakery;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.SortedSet;
 import java.util.function.Function;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.BlockDestructionProgress;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -91,6 +99,11 @@ public class ModelBaker {
         }
     }
 
+    public static void bakeModels(){
+        bakeSimpleModels();
+        bakeSpecialModels(),
+    }
+
     public static void bakeSimpleModels(){
         for (Block block : BuiltInRegistries.BLOCK) {
             if (!(block instanceof EntityBlock eb)) continue;
@@ -108,5 +121,9 @@ public class ModelBaker {
                 }
             }
         }
+    }
+
+    public static void bakeSpecialModels(){
+
     }
 }
