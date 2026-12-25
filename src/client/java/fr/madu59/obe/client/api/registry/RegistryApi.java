@@ -44,7 +44,7 @@ public class RegistryApi {
      * Registers a model key for the specified block entity types
      * @param key The model key to register
      * @param beTypes The block entity types to register the model key for
-     * @since 1.2.2
+     * @since 2.0.0
      */
     public static void registerModelKey(Function<BlockEntity, Object> key, BlockEntityType<?> ... beTypes){
         for(BlockEntityType<?> beType : beTypes){
