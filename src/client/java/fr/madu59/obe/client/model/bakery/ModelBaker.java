@@ -27,9 +27,11 @@ import fr.madu59.obe.client.registry.ModelKeyRegistry;
 import fr.madu59.obe.client.registry.Registry;
 import fr.madu59.obe.client.renderer.blockentity.BlockEntityModelsManager;
 import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
+import fr.madu59.obe.client.renderer.misc.RenderModeManager;
 import fr.madu59.obe.client.resources.ResourceUtil;
 
 public class ModelBaker {
+    public static boolean IS_BAKING = false;
     private static final MyOwnCollector collector = new MyOwnCollector();
     private static final WeakHashMap<BlockEntity, Boolean> specialBlockEntities = new WeakHashMap<>();
 
@@ -99,6 +101,7 @@ public class ModelBaker {
             ((BlockEntityExt)be).obe$forceEntity(true);
             return null;
         } finally {
+            RenderModeManager.endBake();
             collector.clear();
         }
     }
