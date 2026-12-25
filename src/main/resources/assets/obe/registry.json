@@ -3,7 +3,11 @@
     "chest": [
       "minecraft:chest",
       "minecraft:trapped_chest",
-      "minecraft:ender_chest"
+      "minecraft:ender_chest",
+      "minecraft:chest_entity",
+      "minecraft:trapped_chest_entity",
+      "netherchested:nether_chest",
+      "echochest:echo_chest"
     ],
     "bell": [
       "minecraft:bell"
@@ -18,7 +22,8 @@
       "minecraft:skull"
     ],
     "shulker_box": [
-      "minecraft:shulker_box"
+      "minecraft:shulker_box",
+      "minecraft:shulker_box_entity"
     ],
     "decorated_pot": [
       "minecraft:decorated_pot"

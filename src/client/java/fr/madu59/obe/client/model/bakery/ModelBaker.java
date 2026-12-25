@@ -98,6 +98,8 @@ public class ModelBaker {
         } catch (Exception e) {
             ((BlockEntityExt)be).obe$forceEntity(true);
             return null;
+        } finally {
+            collector.clear();
         }
     }
 

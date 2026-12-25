@@ -158,12 +158,16 @@ public class MyOwnCollector implements SubmitNodeCollector {
 
     public Submit[] getSubmits(){
         Submit[] array = this.submits.toArray(new Submit[0]);
+        this.clear();
+        return array;
+    }
+
+    public void clear(){
         this.submits.clear();
         this.order = 0;
         this.blockState = Blocks.AIR.defaultBlockState();
         this.particleMaterial = null;
         this.blockEntity = null;
-        return array;
     }
 
     public void setParticleMaterial(Material.Baked particleMaterial){

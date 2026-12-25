@@ -13,7 +13,6 @@ import fr.madu59.obe.client.config.configscreen.OptimisedBlockEntitiesConfigScre
 import fr.madu59.obe.client.model.BlockEntityStateModel;
 import fr.madu59.obe.client.platform.PlatformHelper;
 import fr.madu59.obe.client.registry.Registry;
-import fr.madu59.obe.client.resources.loader.BlockEntityRegistryConfigLoader;
 import fr.madu59.obe.client.resources.loader.SkullPackLoader;
 
 public class OBEClient implements ClientModInitializer {
@@ -23,7 +22,6 @@ public class OBEClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Identifier.tryParse("obe:block-entity-groups"), new BlockEntityRegistryConfigLoader());
 		Registry.init();
 		ModCompat.init();
 		OptimisedBlockEntitiesConfigScreen.registerCommand();

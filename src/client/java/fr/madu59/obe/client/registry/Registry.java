@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.api.registry.RegistryApi;
 import fr.madu59.obe.client.compat.blacklist.Blacklist;
+import fr.madu59.obe.client.resources.loader.RegistryJSONLoader;
 import fr.madu59.obe.client.util.blockentity.type.BlockEntityTypeUtil;
 
 import org.jetbrains.annotations.Nullable;
@@ -37,6 +38,8 @@ public class Registry {
 
     public static void init(){
         isInit = true;
+
+        RegistryJSONLoader.load();
 
         ModelKeyRegistry.init();
         
