@@ -20,6 +20,11 @@ public class BlockEntityAPI {
         if(be instanceof BlockEntityExt ext) ext.obe$hasSpecialRenderer(true);
     }
 
+    /**
+     * Updates the model of a block entity if it has a model key registered
+     * @param be The block entity for which to update the model
+     * @since 1.2.2
+     */
     public static void updateModel(BlockEntity be){
         if (!(be.getLevel() instanceof ClientLevel)) return;
 
@@ -31,6 +36,12 @@ public class BlockEntityAPI {
         }
     }
 
+    /**
+     * Updates the model of a block entity if it has a model key registered
+     * @param be The block entity for which to update the model
+     * @param onUpdate The consumer to call when and if the model is updated
+     * @since 1.2.2
+     */
     public static void updateModel(BlockEntity be, Consumer<BlockEntity> onUpdate){
         if (!(be.getLevel() instanceof ClientLevel)) return;
 
