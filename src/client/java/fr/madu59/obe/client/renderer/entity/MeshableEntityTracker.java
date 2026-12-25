@@ -92,25 +92,78 @@ public class MeshableEntityTracker {
         meshableEntities.clear();
     }
 
-    public interface MeshableEntityData {
-        int id();
-        BlockPos blockPos();
-        Vec3 pos();
-        SectionPos sectionPos();
-        Level level();
+    public abstract class MeshableEntityData {
+        private final int id;
+        private final BlockPos blockPos;
+        private final Vec3 pos;
+        private final SectionPos sectionPos;
+        private final Level level;
+        protected BlockEntityStateModel model;
 
-        public BlockEntityStateModel getModel();
+        protected MeshableEntityData(int id, BlockPos blockPos, Vec3 pos, SectionPos sectionPos, Level level) {
+            this.id = id;
+            this.blockPos = blockPos;
+            this.pos = pos;
+            this.sectionPos = sectionPos;
+            this.level = level;
+        }
 
-        public boolean isEnabled();
+        public int id(){
+            return id;
+
+        }
+        public BlockPos blockPos(){
+            return blockPos;
+        }
+
+        public Vec3 pos(){
+            return pos;
+        }
+
+        public SectionPos sectionPos(){
+            return sectionPos;
+        }
+
+        public Level level(){
+            return level;
+        }
+
+        public abstract boolean isEnabled();
+
+        public BlockEntityStateModel getModel(){
+            return model;
+        }
+
+        public abstract void updateModel();
     }
 
-    public record CushionSnapshot(Level level, int id, SectionPos sectionPos, BlockPos blockPos, Vec3 pos, Vec2 rotation, DyeColor color) implements MeshableEntityData {
-        public BlockEntityStateModel getModel(){
-            return CushionUtil.getModel(this);
-        };
+    public final class CushionSnapshot extends MeshableEntityData{
+        private final Vec2 rotation;
+        private final DyeColor color;
 
+        public CushionSnapshot(Level level, int id, SectionPos sectionPos, BlockPos blockPos, Vec3 pos, Vec2 rotation, DyeColor color) {
+            super(id, blockPos, pos, sectionPos, level);
+            this.rotation = rotation;
+            this.color = color;
+            updateModel();
+        }
+
+        public Vec2 rotation(){
+            return rotation;
+        }
+
+        public DyeColor color(){
+            return color;
+        }
+
+        @Override
         public boolean isEnabled(){
             return SettingsManager.OPTIMISED_CUSHIONS.getValue();
-        };
+        }
+
+        @Override
+        public void updateModel(){
+            this.model = CushionUtil.getModel(this);
+        }
     }
 }
