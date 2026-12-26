@@ -174,6 +174,7 @@ public class MyOwnCollector implements SubmitNodeCollector {
         this.order = 0;
         this.blockState = Blocks.AIR.defaultBlockState();
         this.particleMaterial = null;
+        this.ambientOcclusion = true;
         this.blockEntity = null;
         this.entity = null;
     }
