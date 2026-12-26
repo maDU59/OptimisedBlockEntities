@@ -4,10 +4,8 @@ There's no performance improvement, however it is now much more compatible with 
 - Content mods (it's far easier to add support for modded block entities)
 - Mods that modify the rendering of vanilla block entities (e.g. [Ender Christmas Plus](https://modrinth.com/mod/ender-christmas-plus))
 
-## TODO before the stable release:
-- Update the API
-- Fix potential bugs
-- Port cushions to the new baking system too
-- Clean up unused code
+- Improved performance of Decorated Pots
+- Fixed skeleton and wither skeleton skulls z-fighting
 
-Also, Merry Christmas !
+## TODO before the stable release:
+- Fix potential bugs
