@@ -80,7 +80,7 @@ public class ModelBaker {
 
             if (renderer == null) return null;
 
-            // RenderModeManager.beginBake();
+            RenderModeManager.beginBake();
 
             S renderState = renderer.createRenderState();
             renderer.extractRenderState(be, renderState, 0, Vec3.atCenterOf(be.getBlockPos()), null);
