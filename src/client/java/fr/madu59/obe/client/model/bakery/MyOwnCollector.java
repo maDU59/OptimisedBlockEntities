@@ -19,7 +19,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.ShulkerBoxRenderer;
-import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
@@ -228,11 +227,9 @@ public class MyOwnCollector implements SubmitNodeCollector {
                 ResolvableProfile profile = skullBe.getOwnerProfile();
                 if(profile != null) {
                     if(!SettingsManager.CUSTOM_SKULLS.getValue()) throw new IllegalStateException("Missing texture in atlas for: " + texture);
-                    String textureValue = SkullBlockUtil.getBuiltInTextureValue(skullBe);
-                    if(textureValue == null || !SkullBlockUtil.BUILT_IN_TEXTURES.containsKey(textureValue)) {
-                        throw new IllegalStateException("Missing texture in atlas for: " + texture);
-                    }
-                    SkullBlockRenderer.getPlayerSkinRenderType(SkullBlockUtil.BUILT_IN_TEXTURES.get(textureValue));
+                    Identifier blockTexture = SkullBlockUtil.getBuiltInTexture(skullBe);
+                    if(blockTexture == null) throw new IllegalStateException("Missing texture in atlas for: " + blockTexture);
+                    texture = blockTexture;
                 }
             }
         }

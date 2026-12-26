@@ -22,7 +22,7 @@ public class SkullBlockUtil {
 
     public static boolean hasBuiltInTexture(BlockEntity be) {
         if(!SettingsManager.CUSTOM_SKULLS.getValue()) return false;
-        String textureValue = getBuiltInTextureValue(be);
+        String textureValue = getTextureValue(be);
         if(textureValue == null) {
             ((BlockEntityExt) be).obe$hasSpecialRenderer(false);
             return false;
@@ -30,7 +30,17 @@ public class SkullBlockUtil {
         return SkullBlockUtil.BUILT_IN_TEXTURES.containsKey(textureValue);
     }
 
-    public static String getBuiltInTextureValue(BlockEntity be) {
+    public static Identifier getBuiltInTexture(BlockEntity be) {
+        if(!SettingsManager.CUSTOM_SKULLS.getValue()) return null;
+        String textureValue = getTextureValue(be);
+        if(textureValue == null) {
+            ((BlockEntityExt) be).obe$hasSpecialRenderer(false);
+            return null;
+        }
+        return SkullBlockUtil.BUILT_IN_TEXTURES.get(textureValue);
+    }
+
+    public static String getTextureValue(BlockEntity be) {
         if(be instanceof SkullBlockEntity skullBe) {
             if(skullBe.getOwnerProfile() == null || !SettingsManager.CUSTOM_SKULLS.getValue()) return null;
             Collection<Property> properties = skullBe.getOwnerProfile().partialProfile().properties().get("textures");
