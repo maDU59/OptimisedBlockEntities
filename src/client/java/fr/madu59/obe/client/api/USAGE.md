@@ -1,75 +1,165 @@
 # API Usage
 
-This API is provided for mod developpers to make modded block entities compatible with obe.
+This API is provided for mod developers to make modded block entities compatible with OBE.
 
-## Make your modded block entities compatible with OBE
+## How OBE works (what you need to know)
 
-### Case 1: Extending a vanilla block entity
+OBE bakes the geometry that a block entity's renderer would draw into the chunk mesh, so the block entity no longer has to be rendered every frame. To do that, OBE:
 
-In case of extending a vanilla block entity (e.g. iron chests that have bigger storage), here are the steps to follow in order to make them compatible with OBE:
+1. Looks at every block entity type registered in a **group** (`chest`, `shulker_box`, `skull`, ...).
+2. For every block state of those types, creates a **dummy block entity** (position `0, 0, 0`, default data), runs its normal renderer (`extractRenderState` + `submit`) into a collector, and bakes the result into quads. This is the **default model** of that block state. Note that it doesn't bake text, only Models and ModelParts
+3. If the look of a block entity depends on something that is *not* in its block state (decorated pot sherds, ...), you register a **model key**. OBE then bakes one model per distinct key value and uses it for every block entity with that key.
 
-1. Register your block entity's type in one of the existing groups using RegistryApi#registerBlockEntityType (e.g. for the iron chests, you should do: RegistryApi.registerBlockEntityType(blockEntityType, "chest")).
+Things to keep in mind:
 
-2. Register a material provider for the block entity's type using RegistryApi#registerMaterialProvider.
+- All baking happens on the client main thread: when resources reload, when a world is joined, and when a block entity changes. Chunk-building threads only read finished models.
+- If baking fails for a block entity (exception, missing texture, nothing submitted), OBE falls back to the normal block entity renderer for it. Nothing disappears.
+- Models are shared between block entities with equal keys, so a key that is too precise wastes memory and a key that is too coarse shows the wrong model.
+- Textures used by baked geometry must be stitched onto the block atlas, not standalone or separate atlas sheets—otherwise baking falls back to the normal renderer. To add your textures to the block atlas, see [here](../../../../../../../main/resources/assets/minecraft/atlases/blocks.json).
 
-3. **OPTIONAL** In case your model is not rotated correctly, register a material provider for the block entity's type using RegistryApi#registerTransformationProvider.
+## Quick reference
 
-4. **OPTIONAL** In case the model used is not the correct one, register a model layer location provider for the block entity's type using RegistryApi#registerModelLayerLocationProvider.
+| API                                                                                            | Purpose                                               |
+|------------------------------------------------------------------------------------------------|-------------------------------------------------------|
+| `RegistryApi.registerBlockEntityType(String group, BlockEntityType<?>... types)`               | Put block entity types in a group so OBE bakes them   |
+| `RegistryApi.registerGroup(String id)`                                                         | Declare a new group                                   |
+| `RegistryApi.registerModelKey(Function<BlockEntity, Object> key, BlockEntityType<?>... types)` | Give OBE the data your visuals depend on              |
+| `RegistryApi.runWhenReady(Runnable)`                                                           | Run registrations once OBE's registry is initialised  |
+| `BlockEntityAPI.updateModel(BlockEntity)` / `updateModel(BlockEntity, Consumer<BlockEntity>)`  | Ask OBE to recompute a block entity's model           |
+| `MeshingPredicatesAPI.registerPredicate(Predicate<BlockEntity>)`                               | Stop OBE from meshing a block entity at certain times |
 
-### Case 2: Extending a vanilla block entity but the block entity is needed to determine the material/model/transformation
+## Making your block entities compatible
 
-1. Register your block entity's type in one of the existing groups using RegistryApi#registerBlockEntityType (e.g. for the iron chests, you should do: RegistryApi.registerBlockEntityType(blockEntityType, "chest")).
+Work out which of these you need:
 
-2. Register a special model provider using RegistryApi#registerSpecialModelProvider
+| Your situation                                                            | Steps                        |
+|---------------------------------------------------------------------------|------------------------------|
+| Visuals depend only on the block state (e.g. one block per chest variant) | 1 + 2                        |
+| Visuals also depend on block entity data                                  | 1 + 2 + 3                    |
+| Visual updates are not always followed by a block state update            | 5                            |
 
-3. Inside of your main block entity constructor, you will need to add a special renderer to it by doing BlockEntityApi#addSpecialRenderer.
+### 1. Register the block entity type in a group
 
-### Case 3: Adding a completly new block entity
+Registering a type in an existing group means it uses that group's behaviour and settings (for example the group's on/off option). The full list of built-in groups is in `assets/obe/registry.json` inside OBE's jar.
 
-This is not fully possible using only the API yet, some functions are there to help, but you'll also need to look at the mod's code and mixin at some places (mainly BlockStateModelSetMixin)
-
-1. Register a new group for your block entity type(s) using RegistryApi#registerGroup
-
-2. Register your block entity's type inside of that group using RegistryApi#registerBlockEntityType
-
-3. Inside the main constructor of your block entity, use RegistryApi#registerSupportedBlockEntity
-
-4. Mixin inside of BlockStateModelSetMixin and add your own group to the list
-
-5. Inside your block entity, use RenderModeManager#setRenderModeDelayed to change dynamically change whether the block entity should be meshed or not
-
-6. Inside your block entity's renderer, you'll have to add checks to know weither to display it or not (see ChestRendererMixin)
-
-
-## Trouble shooting
-
-### The models appear with the default missing texture (black and pink):
-
-1 - Format the texture, due to how OBE works, it needs the textures to be on the block atlas, this means no ".png" at the end and no "textures/" at the start. While it is not used for chests in OBE, there is this piece of code that can format textures:
 ```java
-public static ResourceLocation entityTextureFormatter(ResourceLocation resourceLocation){
-        return ResourceLocation.tryBuild(resourceLocation.getNamespace(), resourceLocation.getPath().replace(".png", "").replace("textures/", ""));
-    }
+RegistryApi.registerBlockEntityType("chest", MyBlockEntities.IRON_CHEST, MyBlockEntities.GOLD_CHEST)
 ```
 
-2 - Make sure the textures are present on the block atlas. [This file in obe](https://github.com/maDU59/OptimisedBlockEntities/blob/1.21.1/src/main/resources/assets/minecraft/atlases/blocks.json) should be enough to make sure the textures are present but depending on where your textures are placed, it may also not. An easy way to check would be to log the output of this piece of code:
-```java
-private static ResourceLocation blockAtlas = ResourceLocation.tryParse("minecraft:textures/atlas/blocks.png");
-public static TextureAtlasSprite getSprite(ResourceLocation id) {
-        return Minecraft.getInstance().getTextureAtlas(blockAtlas).apply(id);
-    }
+Use `runWhenReady` if your mod may initialise before OBE: the code runs immediately when OBE is ready, or later when it becomes ready. A type belongs to one group, so register each type once.
+
+**From JSON:** OBE reads a JSON file at startup, in this format:
+
+```json
+{
+  "groups": {
+    "chest": [
+      "mymod:iron_chest",
+      "mymod:gold_chest"
+    ]
+  }
+}
 ```
-if it is null, then you tried to get the texture in the wrong format, or your textures are not being added to the block atlas.
 
-If your textures are not being added to the block atlas, you have two options:
-1. Add a file [like this](https://github.com/maDU59/OptimisedBlockEntities/blob/1.21.1/src/main/resources/assets/minecraft/atlases/blocks.json) to your mod. It should be at that exact place but the source and targets name should be changed to where your textures are stored. To prevent memory issues, that should be made as a built-in resource pack that's only loaded when obe is present.
+Two files are read, in this order:
 
-2. Ask me to add your resource pack directory to obe's `atlases/blocks.json`
+1. The built-in `assets/obe/registry.json` (inside OBE's jar).
+2. The user's `config/obe/registry.json` (same format), for players and modpack makers.
 
+Ids that don't resolve (for example a mod that is not installed) are skipped silently, and a type that is already in a group is ignored. The files are read once at startup, so changes need a restart. Mods can't add their own JSON file: use the API, or ask for your types to be added to the built-in file.
+
+**A new group.** If your block entities don't fit an existing group, declare one with `RegistryApi.registerGroup("my_group")` (or just use a new group name in JSON) and register your types in it. New groups use OBE's generic baking and have no dedicated option in OBE's settings screen yet.
+
+### 2. Make sure the textures are on the block atlas
+
+OBE builds quads from sprites on the **block atlas**. If your block entity renderer uses a texture not in the block atlas, the bake fails and the block entity keeps its normal rendering.
+
+Check OBE's own [`assets/minecraft/atlases/blocks.json`](src/main/resources/assets/minecraft/atlases/blocks.json): it already lists the vanilla entity texture folders and a few popular mods. If yours are not covered, you have two options:
+
+1. Ship an atlas file like this in your mod:
+
+   ```json
+   {
+     "sources": [
+       { "type": "directory", "source": "entity/my_chest", "prefix": "entity/my_chest/" },
+       { "type": "single", "resource": "mymod:special_texture" }
+     ]
+   }
+   ```
+
+   It must be at `assets/minecraft/atlases/blocks.json`, with `source` relative to `textures/` and without extensions. To avoid adding textures to the atlas for players who don't use OBE, put it in a built-in resource pack that is only enabled when OBE is present.
+
+2. Ask for your texture directory to be added to OBE's `atlases/blocks.json`.
+
+### 3. (Optional) Register a model key
+
+You need a key when the block entity's look depends on data that is not in its block state.
+
+```java
+RegistryApi.registerModelKey(MyCompat::getChestKey, MyBlockEntities.IRON_CHEST);
+
+public static Object getChestKey(BlockEntity be) {
+    return be instanceof IronChestBlockEntity chest ? chest.getSkinId() : "default";
+}
+```
+
+For more than one value, use a record:
+
+```java
+public record ChestKey(String skin, boolean glowing) {}
+
+public static Object getChestKey(BlockEntity be) {
+    return be instanceof MyChestBlockEntity chest ? new ChestKey(chest.getSkin(), chest.isGlowing()) : "default";
+}
+```
+
+Rules for key functions:
+
+- Return a value with proper `equals` and `hashCode`: a record, an enum, a `Boolean`, a `String`. If you return a collection, copy it and never modify it afterwards.
+- Include everything that changes the geometry, texture or pose and is not in the block state. Leave out anything that doesn't (position, light, animation progress), or models won't be shared.
+- Keep it fast, free of side effects and thread-safe. It is called often and not necessarily on the main thread. Don't let it throw.
+- A block entity type has a single key function.
+
+OBE ships keys for decorated pots and skulls and uses the same API for its Lootr integration.
+
+### 4. (Optional) Tell OBE when your data changed
+
+OBE already recomputes a keyed block entity's model when it is added to the level, when its data is loaded, on `setChanged()` and when its block state changes. If your data changes some other way (for example a packet handler that sets a field without calling `setChanged()`), call this on the client main thread after changing it:
+
+```java
+BlockEntityAPI.updateModel(blockEntity);
+```
+
+There is an overload, `updateModel(blockEntity, onUpdate)`, whose `Consumer<BlockEntity>` is called after OBE has finished baking the new model if it has not been baked already.
+
+### 5. (Optional) Stop OBE from meshing at certain times
+
+If your block entity animates (a lid opening, a spinning part) or something else must draw it normally, register a predicate. It returns `true` when OBE may mesh the block entity and `false` when it must be rendered normally:
+
+```java
+MeshingPredicatesAPI.registerPredicate(be ->
+    !(be instanceof MyChestBlockEntity chest) || !chest.isAnimating()
+);
+```
+
+- Every registered predicate must return `true` for the block entity to be meshed.
+- A predicate that throws is logged and ignored.
+- Predicates are evaluated when a chunk section containing the block entity is built, which happens on chunk-building threads. Keep them fast, side-effect free and thread-safe.
+- OBE only re-evaluates them when the section is rebuilt, so when your condition changes you must cause a chunk rebuild the way vanilla does for block changes.
+
+## Troubleshooting
+
+### Block entities show the wrong model, or share a model they shouldn't
+
+Your model key is missing a value that affects the look. Add it to the key.
+
+### The model doesn't update when my data changes
+
+Make sure the data is part of the key, and call `BlockEntityAPI.updateModel(blockEntity)` when it changes without a normal update (step 4).
 
 ## Note
 
-The API is provided on an "AS IS" and "AS AVAILABLE" basis. 
+The API is provided on an "AS IS" and "AS AVAILABLE" basis.
 
 The maintainer(s) of this API assume no responsibility or liability for any actions taken by developers using this API.
 This API is not guaranteed to meet your specific requirements or expectation, to be uninterrupted, timely, secure, accurate, reliable, or completely error-free.
