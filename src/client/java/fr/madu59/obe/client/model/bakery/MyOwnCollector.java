@@ -106,17 +106,17 @@ public class MyOwnCollector implements SubmitNodeCollector {
 
     @Override
     public <S> void submitModel(final Model<? super S> model, final S state, final PoseStack poseStack, final Identifier texture, final int lightCoords, final int overlayCoords, final int outlineColor) {
-        this.submitModel(model, state, poseStack, model.renderType(texture), texture);
+        this.submitModel(model, state, poseStack, model.renderType(texture), texture, -1);
     }
 
     @Override
     public <S> void submitModel(final Model<S> model, final S state, final PoseStack poseStack, final int lightCoords, final int overlayCoords, final int tintedColor, final SpriteId sprite, final SpriteGetter sprites, final int outlineColor) {
-        this.submitModel(model, state, poseStack, sprite.renderType(model.renderType()), sprite.texture());
+        this.submitModel(model, state, poseStack, sprite.renderType(model.renderType()), sprite.texture(), tintedColor);
     }
 
     @Override
     public <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, int lightCoords, int overlayCoords, int tintedColor, @Nullable UvMapping uvMapping, int outlineColor) {
-        this.submitModel(model, state, poseStack, renderType, resolveSprite(renderType, uvMapping));
+        this.submitModel(model, state, poseStack, renderType, resolveSprite(renderType, uvMapping), tintedColor);
     }
 
     @Override
@@ -200,7 +200,10 @@ public class MyOwnCollector implements SubmitNodeCollector {
         this.entity = entity;
     }
 
-    private <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, Identifier texture) {
+    private <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, Identifier texture, int tint) {
+        if(tint != -1 && tint != 0xFFFFFF) {
+            throw new IllegalStateException("Unsupported tinted model");
+        }
         if(model instanceof BannerFlagModel) return;
         else if(model instanceof ChestModel){
             if(state instanceof Float) {
