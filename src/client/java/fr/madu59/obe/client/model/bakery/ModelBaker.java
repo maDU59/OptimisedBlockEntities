@@ -11,9 +11,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.Cushion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -21,17 +25,18 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import fr.madu59.obe.client.config.SettingsManager;
 import fr.madu59.obe.client.model.BlockEntityStateModel;
 import fr.madu59.obe.client.model.CompositeBlockStateModel;
 import fr.madu59.obe.client.registry.ModelKeyRegistry;
 import fr.madu59.obe.client.registry.Registry;
 import fr.madu59.obe.client.renderer.blockentity.BlockEntityModelsManager;
 import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
+import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
 import fr.madu59.obe.client.renderer.misc.RenderModeManager;
 import fr.madu59.obe.client.resources.ResourceUtil;
 
 public class ModelBaker {
-    public static boolean IS_BAKING = false;
     private static final MyOwnCollector collector = new MyOwnCollector();
     private static final WeakHashMap<BlockEntity, Boolean> specialBlockEntities = new WeakHashMap<>();
 
@@ -72,6 +77,8 @@ public class ModelBaker {
 
             if (renderer == null) return null;
 
+            RenderModeManager.beginBake();
+
             S renderState = renderer.createRenderState();
             renderer.extractRenderState(be, renderState, 0, Vec3.atCenterOf(be.getBlockPos()), null);
 
@@ -99,6 +106,60 @@ public class ModelBaker {
             return res;
         } catch (Exception e) {
             ((BlockEntityExt)be).obe$forceEntity(true);
+            return null;
+        } finally {
+            RenderModeManager.endBake();
+            collector.clear();
+        }
+    }
+
+    public static <E extends Entity, S extends EntityRenderState> BlockStateModel bakeEntityModel(E entity, Function<E, Object> keyFunction) {
+        if(keyFunction == null) return null;
+
+        Object key = keyFunction.apply(entity);
+
+        BlockStateModel model = ResourceUtil.getEntityModel(key);
+        if(model != null) return model;
+
+        model = bakeEntityModel(entity);
+
+        if(model == null) return null;
+
+        ResourceUtil.cache(key, model);
+        return model;
+    }
+
+    public static <E extends Entity, S extends EntityRenderState> BlockStateModel bakeEntityModel(E entity) {
+        try {
+            EntityRenderer<E, S> renderer = (EntityRenderer<E, S>) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
+
+            if (renderer == null) return null;
+
+            RenderModeManager.beginBake();
+
+            S renderState = renderer.createRenderState();
+            renderer.extractRenderState(entity, renderState, 0);
+
+            if(entity instanceof Cushion){
+                collector.setAmbientOcclusion(SettingsManager.CUSHION_AMBIENT_OCCLUSION.getValue());
+            }
+            collector.setEntity(entity);
+            renderer.submit(renderState, new PoseStack(), collector, new CameraRenderState());
+            List<BlockStateModel> models = new ArrayList<>();
+            for (Submit submit : collector.getSubmits()) {
+                if (submit != null) models.add(new BlockEntityStateModel(submit));
+            }
+
+            BlockStateModel res = models.getFirst();
+            for (int i = 1; i < models.size(); i++) {
+                res = new CompositeBlockStateModel(res, models.get(i));
+            }
+
+            ((EntityExt)entity).obe$forceEntity(false);
+
+            return res;
+        } catch (Exception e) {
+            ((EntityExt)entity).obe$forceEntity(true);
             return null;
         } finally {
             RenderModeManager.endBake();

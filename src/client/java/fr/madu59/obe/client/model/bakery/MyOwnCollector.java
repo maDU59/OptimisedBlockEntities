@@ -6,11 +6,13 @@ import java.util.List;
 import org.joml.Quaternionf;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.object.banner.BannerFlagModel;
 import net.minecraft.client.model.object.chest.ChestModel;
+import net.minecraft.client.model.object.cushion.CushionModel;
 import net.minecraft.client.model.object.skull.SkullModel;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -37,6 +39,8 @@ import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.Cushion;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.Blocks;
@@ -59,6 +63,7 @@ public class MyOwnCollector implements SubmitNodeCollector {
     private boolean ambientOcclusion = true;
     private int order = 0;
     private BlockEntity blockEntity = null;
+    private Entity entity = null;
 
     @Override
     public OrderedSubmitNodeCollector order(int order) {
@@ -168,6 +173,7 @@ public class MyOwnCollector implements SubmitNodeCollector {
         this.blockState = Blocks.AIR.defaultBlockState();
         this.particleMaterial = null;
         this.blockEntity = null;
+        this.entity = null;
     }
 
     public void setParticleMaterial(Material.Baked particleMaterial){
@@ -184,6 +190,10 @@ public class MyOwnCollector implements SubmitNodeCollector {
 
     public void setBlockEntity(BlockEntity blockEntity){
         this.blockEntity = blockEntity;
+    }
+
+    public void setEntity(Entity entity){
+        this.entity = entity;
     }
 
     private <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, Identifier texture) {
@@ -215,6 +225,18 @@ public class MyOwnCollector implements SubmitNodeCollector {
                     }
                     SkullBlockRenderer.getPlayerSkinRenderType(SkullBlockUtil.BUILT_IN_TEXTURES.get(textureValue));
                 }
+            }
+        }
+        else if(model instanceof CushionModel){
+            if(this.entity instanceof Cushion cushion){
+                double relativeX = cushion.getX() - cushion.getPos().getX();
+                double relativeY = cushion.getY() - cushion.getPos().getY();
+                double relativeZ = cushion.getZ() - cushion.getPos().getZ();
+                float yRot = cushion.getRotationVector().y;
+
+                poseStack.rotate(Axis.YP.rotationDegrees(-yRot));
+                poseStack.translate(-relativeX, -relativeY, relativeZ);
+                poseStack.rotate(Axis.YP.rotationDegrees(yRot));
             }
         }
         if(ResourceUtil.getSprite(texture) == ResourceUtil.getSprite(MissingTextureAtlasSprite.getLocation())) {
