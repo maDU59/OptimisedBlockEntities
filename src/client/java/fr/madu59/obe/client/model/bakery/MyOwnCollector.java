@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.object.banner.BannerFlagModel;
+import net.minecraft.client.model.object.bell.BellModel;
 import net.minecraft.client.model.object.chest.ChestModel;
 import net.minecraft.client.model.object.cushion.CushionModel;
 import net.minecraft.client.model.object.skull.SkullModel;
@@ -232,6 +233,11 @@ public class MyOwnCollector implements SubmitNodeCollector {
                     if(blockTexture == null) throw new IllegalStateException("Missing texture in atlas for: " + blockTexture);
                     texture = blockTexture;
                 }
+            }
+        }
+        else if(model instanceof BellModel){
+            if(state instanceof BellModel.State) {
+                state = (S) new BellModel.State(0, null);
             }
         }
         else if(model instanceof CushionModel){
