@@ -1,17 +1,21 @@
 package fr.madu59.obe.client.mixin.blockentity.renderers.decoratedpot;
 
+import net.minecraft.client.renderer.blockentity.DecoratedPotRenderer;
+import net.minecraft.client.renderer.blockentity.state.DecoratedPotRenderState;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.llamalad7.mixinextras.sugar.Local;
-
 import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityRenderStateExt;
 import fr.madu59.obe.client.renderer.misc.RenderModeManager;
-import net.minecraft.client.renderer.blockentity.DecoratedPotRenderer;
-import net.minecraft.client.renderer.blockentity.state.DecoratedPotRenderState;
-import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 
 @Mixin(DecoratedPotRenderer.class)
 public abstract class DecoratedPotRendererMixin {
@@ -25,5 +29,11 @@ public abstract class DecoratedPotRendererMixin {
         boolean isBaked = RenderModeManager.isBaked(be);
         ((BlockEntityRenderStateExt)state).obe$isBaked(isBaked);
         if(isBaked) ci.cancel();
+    }
+
+    @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/DecoratedPotBlockEntity;getLevel()Lnet/minecraft/world/level/Level;", ordinal = 0))
+    private Level obe$wrapGetLevel(DecoratedPotBlockEntity instance, Operation<Level> original){
+        if(RenderModeManager.isBaking()) return null;
+        else return original.call(instance);
     }
 }

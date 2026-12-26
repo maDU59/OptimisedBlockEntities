@@ -31,6 +31,10 @@ public class RenderModeManager {
         BAKING.set(false);
     }
 
+    public static boolean isBaking(){
+        return BAKING.get();
+    }
+
     public static void setRenderMode(BlockEntity be, RenderMode mode, BlockPos pos){
         setRenderMode((BlockEntityExt)be, mode, pos);
     }
