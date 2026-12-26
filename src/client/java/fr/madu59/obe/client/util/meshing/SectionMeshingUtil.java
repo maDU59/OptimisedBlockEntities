@@ -37,7 +37,7 @@ public class SectionMeshingUtil {
             BlockEntityExt ext = (BlockEntityExt) be;
 
             if(ext.obe$renderModeDelayed() != RenderMode.TERRAIN || ResourceUtil.getModel(state) == null || !ext.obe$isSupported() || !ext.obe$isEnabled() || ext.obe$forceEntity()){
-                model = ResourceUtil.getDefaultModel(state);
+                return ResourceUtil.getDefaultModel(state);
             }
             else if(ext.obe$hasSpecialRenderer()) {
                 model = blockEntityModelsManager.getModel(state, originalModel, be);

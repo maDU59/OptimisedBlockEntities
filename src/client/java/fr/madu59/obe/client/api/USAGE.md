@@ -119,6 +119,7 @@ Rules for key functions:
 - Include everything that changes the geometry, texture or pose and is not in the block state. Leave out anything that doesn't (position, light, animation progress), or models won't be shared.
 - Keep it fast, free of side effects and thread-safe. It is called often and not necessarily on the main thread. Don't let it throw.
 - A block entity type has a single key function.
+- If the key returns `null`, OBE will use the generic model. This may be useful for reducing RAM usage when the block entity is empty or has no special visuals.
 
 OBE ships keys for decorated pots and skulls and uses the same API for its Lootr integration.
 

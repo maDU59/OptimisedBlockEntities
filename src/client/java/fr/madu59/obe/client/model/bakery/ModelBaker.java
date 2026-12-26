@@ -59,7 +59,10 @@ public class ModelBaker {
 
         Object key = keyFunction.apply(be);
 
-        BlockStateModel model = ResourceUtil.getModel(state, key);
+        BlockStateModel model;
+        if(key == null) model = ResourceUtil.getModel(state);
+        else model = ResourceUtil.getModel(state, key);
+
         if(model != null) return model;
 
         model = bakeModel(be, state);
@@ -77,7 +80,7 @@ public class ModelBaker {
 
             if (renderer == null) return null;
 
-            RenderModeManager.beginBake();
+            // RenderModeManager.beginBake();
 
             S renderState = renderer.createRenderState();
             renderer.extractRenderState(be, renderState, 0, Vec3.atCenterOf(be.getBlockPos()), null);

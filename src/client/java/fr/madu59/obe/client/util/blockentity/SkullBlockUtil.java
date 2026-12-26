@@ -49,8 +49,8 @@ public class SkullBlockUtil {
             if(renderer instanceof SkullBlockRenderer skullRenderer) {
                 return skullRenderer.resolveSkullRenderType(((AbstractSkullBlock)be.getBlockState().getBlock()).getType(), skullBe);
             }
-            else return "";
+            else return null;
         }
-        else return "";
+        else return null;
     }
 }

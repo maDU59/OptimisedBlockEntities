@@ -2,9 +2,7 @@ package fr.madu59.obe.client.renderer.blockentity;
 
 import java.util.function.Function;
 
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -14,29 +12,23 @@ import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
 import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
 import fr.madu59.obe.client.resources.ResourceUtil;
 
-import org.jetbrains.annotations.Nullable;
-
 public class BlockEntityModelsManager {
 
-    public BlockEntityModelsManager(){}
+    public BlockStateModel getModel(BlockState state, BlockStateModel originalModel, BlockEntity be){
 
-    public @Nullable BlockStateModel getModel(BlockState state, BlockPos pos, BlockStateModel originalModel, BlockAndTintGetter level){
-        if (!state.hasBlockEntity()) return null;
-        return getModel(state, originalModel, level.getBlockEntity(pos));
-    }
-
-    public @Nullable BlockStateModel getModel(BlockState state, BlockStateModel originalModel, BlockEntity be){
-
-        if (be == null) return null;
+        if (be == null) return originalModel;
 
         BlockEntityExt ext = (BlockEntityExt)be;
-        if (!ext.obe$isSupported() || !ext.obe$hasSpecialRenderer() || !ext.obe$isEnabled()) return null;
+        if (!ext.obe$hasSpecialRenderer()) return originalModel;
 
         if(ext.obe$renderModeDelayed() == RenderMode.TERRAIN){
             Function<BlockEntity, Object> key = ModelKeyRegistry.getKey(be.getType());
             if(key != null){
-                BlockStateModel model = ResourceUtil.getModel(state, key.apply(be));
-                if(model != null) return model;
+                Object keyValue = key.apply(be);
+                if(keyValue != null){
+                    BlockStateModel model = ResourceUtil.getModel(state, keyValue);
+                    if(model != null) return model;
+                }
             }
 
             return originalModel;
@@ -61,11 +53,5 @@ public class BlockEntityModelsManager {
             case "lectern" -> SettingsManager.LECTERN_AMBIENT_OCCLUSION.getValue();
             default -> false;
         };
-    }
-
-    public @Nullable BlockStateModel fail(BlockEntity be){
-        ((BlockEntityExt) be).obe$hasSpecialRenderer(false);
-        ((BlockEntityExt) be).obe$renderModeDelayed(RenderMode.ENTITY);
-        return null;
     }
 }

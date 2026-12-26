@@ -7,9 +7,8 @@ import java.util.function.Function;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
-import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
-import net.minecraft.world.level.block.entity.PotDecorations;
 
+import fr.madu59.obe.client.util.blockentity.DecoratedPotUtil;
 import fr.madu59.obe.client.util.blockentity.SkullBlockUtil;
 
 public class ModelKeyRegistry {
@@ -17,7 +16,7 @@ public class ModelKeyRegistry {
     private final static Map<String, Function<BlockEntity, Object>> defaultModelKeys = new ConcurrentHashMap<>();
 
     public static void init() {
-        registerDefault("decorated_pot", (be) -> be instanceof DecoratedPotBlockEntity decoratedPotBlockEntity ? decoratedPotBlockEntity.getDecorations() : PotDecorations.EMPTY);
+        registerDefault("decorated_pot", DecoratedPotUtil::getModelKey);
         register(BlockEntityTypes.SKULL, SkullBlockUtil::getModelKey);
     }
 
