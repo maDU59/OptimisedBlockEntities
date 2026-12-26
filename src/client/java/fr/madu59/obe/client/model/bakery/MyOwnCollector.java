@@ -43,6 +43,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.Cushion;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.WallSkullBlock;
@@ -223,7 +224,7 @@ public class MyOwnCollector implements SubmitNodeCollector {
                 poseStack.scale(scale, scale, scale);
                 poseStack.translate(0f, 0.25f, 0f);
             }
-            else if(this.blockEntity instanceof SkullBlockEntity skullBe && this.blockState.getBlock() instanceof SkullBlock skull && skull.getType() == SkullBlock.Types.PLAYER) {
+            else if(this.blockEntity instanceof SkullBlockEntity skullBe && this.blockState.getBlock() instanceof AbstractSkullBlock skull && skull.getType() == SkullBlock.Types.PLAYER) {
                 ResolvableProfile profile = skullBe.getOwnerProfile();
                 if(profile != null) {
                     if(!SettingsManager.CUSTOM_SKULLS.getValue()) throw new IllegalStateException("Missing texture in atlas for: " + texture);
