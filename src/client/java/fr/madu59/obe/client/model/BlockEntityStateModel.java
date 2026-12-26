@@ -141,7 +141,7 @@ public class BlockEntityStateModel implements BlockStateModel{
                     uvs[i] = UVPair.pack(u, v);
                 }
 
-                if (shouldSkipQuad(polygon, positions, submit.blockState(), partName)) continue;
+                if (shouldSkipQuad(polygon, positions, dir, submit.blockState(), partName)) continue;
 
                 positionsCopy = positions.clone();
                 uvsCopy = uvs.clone();
@@ -185,7 +185,7 @@ public class BlockEntityStateModel implements BlockStateModel{
         return Direction.getApproximateNearest(vec.x(), vec.y(), vec.z());
     }
 
-    private boolean shouldSkipQuad(Polygon polygon, Vector3f[] positions, BlockState state, String partName){
+    private boolean shouldSkipQuad(Polygon polygon, Vector3f[] positions, Direction dir, BlockState state, String partName){
         if(!SettingsManager.MODEL_OPTIMIZATION.getValue() || state == null) return false;
         if(state.getBlock() instanceof ChestBlock || state.getBlock() instanceof EnderChestBlock){
             if(partName.equals("lid") || partName.equals("bottom")) {
@@ -215,6 +215,25 @@ public class BlockEntityStateModel implements BlockStateModel{
 
                 return !touchesCorner;
             }
+        }
+        else if(state.getBlock() instanceof DecoratedPotBlock){
+            boolean isAtBottom = true;
+            for (Vector3f pos : positions) {
+                if(pos.y() > 0.01f){
+                    isAtBottom = false;
+                    break;
+                }
+            }
+            if(isAtBottom && dir == Direction.UP) return true;
+
+            boolean isAtTop = true;
+            for (Vector3f pos : positions) {
+                if(pos.y() < 0.99f || pos.y() > 1.01f){
+                    isAtTop = false;
+                    break;
+                }
+            }
+            if(isAtTop && dir == Direction.DOWN) return true;
         }
         return false;
     }
