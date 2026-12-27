@@ -265,10 +265,6 @@ public class MyOwnCollector implements SubmitNodeCollector {
 
     @Nullable
     private static Identifier resolveSprite(RenderType renderType, @Nullable UvMapping uvMapping) {
-        if (uvMapping == null) {
-            return renderType.state.textures.get("Sampler0").location;
-        }
-
         if (uvMapping instanceof TextureAtlasSprite sprite) {
             return sprite.contents().name();
         }
@@ -276,6 +272,9 @@ public class MyOwnCollector implements SubmitNodeCollector {
         RenderSetup.TextureBinding binding = renderType.state.textures.get("Sampler0");
         if (binding == null) {
             return null;
+        }
+        else if (uvMapping == null) {
+            return renderType.state.textures.get("Sampler0").location;
         }
 
         AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(binding.location);
