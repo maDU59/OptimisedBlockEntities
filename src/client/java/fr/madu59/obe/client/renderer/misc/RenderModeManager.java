@@ -14,26 +14,13 @@ import fr.madu59.obe.client.api.rendering.MeshingPredicatesAPI;
 import fr.madu59.obe.client.chunk.ChunkTaskHolder;
 import fr.madu59.obe.client.config.Option;
 import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.model.bakery.ModelBaker;
 import fr.madu59.obe.client.registry.Registry;
 import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
 import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
 import fr.madu59.obe.client.resources.ResourceUtil;
 
 public class RenderModeManager {
-
-    private static final ThreadLocal<Boolean> BAKING = ThreadLocal.withInitial(() -> false);
-
-    public static void beginBake(){
-        BAKING.set(true);
-    }
-
-    public static void endBake(){
-        BAKING.set(false);
-    }
-
-    public static boolean isBaking(){
-        return BAKING.get();
-    }
 
     public static void setRenderMode(BlockEntity be, RenderMode mode, BlockPos pos){
         setRenderMode((BlockEntityExt)be, mode, pos);
@@ -56,7 +43,7 @@ public class RenderModeManager {
     }
 
     public static <T extends Entity> boolean isBaked(EntityExt ext){
-        return ext != null && !BAKING.get() && ext.obe$isEnabled() && ext.obe$renderMode() == RenderMode.TERRAIN && !ext.obe$forceEntity() && ext.obe$isSupported();
+        return ext != null && !ModelBaker.isBaking() && ext.obe$isEnabled() && ext.obe$renderMode() == RenderMode.TERRAIN && !ext.obe$forceEntity() && ext.obe$isSupported();
     }
 
     public static <T extends BlockEntity> void setRenderModeDelayed(T be, RenderMode mode, BlockPos pos){

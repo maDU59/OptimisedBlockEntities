@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import fr.madu59.obe.client.model.bakery.ModelBaker;
 import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityRenderStateExt;
 import fr.madu59.obe.client.renderer.misc.RenderModeManager;
 
@@ -33,7 +34,7 @@ public abstract class DecoratedPotRendererMixin {
 
     @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/DecoratedPotBlockEntity;getLevel()Lnet/minecraft/world/level/Level;", ordinal = 0))
     private Level obe$wrapGetLevel(DecoratedPotBlockEntity instance, Operation<Level> original){
-        if(RenderModeManager.isBaking()) return null;
+        if(ModelBaker.isBaking()) return null;
         else return original.call(instance);
     }
 }

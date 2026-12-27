@@ -13,5 +13,8 @@ There's no performance improvement, however it is now much more compatible with 
 - Improvements to the baking speed
 - Added existing optimizations for modded block entities back
 
+## Beta 4:
+- Improved compatibility with modded block entities relying on `level.getBlockState(BlockPos)`
+
 ## TODO before the stable release:
 - Fix potential bugs

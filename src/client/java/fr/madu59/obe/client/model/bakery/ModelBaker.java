@@ -33,12 +33,13 @@ import fr.madu59.obe.client.registry.Registry;
 import fr.madu59.obe.client.renderer.blockentity.BlockEntityModelsManager;
 import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
 import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
-import fr.madu59.obe.client.renderer.misc.RenderModeManager;
 import fr.madu59.obe.client.resources.ResourceUtil;
 
 public class ModelBaker {
     private static final MyOwnCollector collector = new MyOwnCollector();
     private static final WeakHashMap<BlockEntity, Boolean> specialBlockEntities = new WeakHashMap<>();
+    private static BlockState bakedBlockState;
+    private static boolean IS_BAKING = false;
 
     public static void registerSpecialBlockEntity(BlockEntity be){
         specialBlockEntities.put(be, false);
@@ -80,7 +81,7 @@ public class ModelBaker {
 
             if (renderer == null) return null;
 
-            RenderModeManager.beginBake();
+            beginBake(state);
 
             S renderState = renderer.createRenderState();
             renderer.extractRenderState(be, renderState, 0, Vec3.atCenterOf(be.getBlockPos()), null);
@@ -111,7 +112,7 @@ public class ModelBaker {
             ((BlockEntityExt)be).obe$forceEntity(true);
             return null;
         } finally {
-            RenderModeManager.endBake();
+            endBake();
             collector.clear();
         }
     }
@@ -138,7 +139,7 @@ public class ModelBaker {
 
             if (renderer == null) return null;
 
-            RenderModeManager.beginBake();
+            beginBake(null);
 
             S renderState = renderer.createRenderState();
             renderer.extractRenderState(entity, renderState, 0);
@@ -165,7 +166,7 @@ public class ModelBaker {
             ((EntityExt)entity).obe$forceEntity(true);
             return null;
         } finally {
-            RenderModeManager.endBake();
+            endBake();
             collector.clear();
         }
     }
@@ -197,5 +198,22 @@ public class ModelBaker {
             if(Minecraft.getInstance().level != null && !Minecraft.getInstance().level.getBlockState(be.getBlockPos()).isAir()) state = Minecraft.getInstance().level.getBlockState(be.getBlockPos());
             ModelBaker.bakeSpecialModel(be, state, null);
         }
+    }
+
+    public static void beginBake(BlockState state){
+        bakedBlockState = state;
+        IS_BAKING = true;
+    }
+
+    public static void endBake(){
+        IS_BAKING = false;
+    }
+
+    public static boolean isBaking(){
+        return IS_BAKING;
+    }
+
+    public static BlockState getBakedBlockState(){
+        return bakedBlockState;
     }
 }
