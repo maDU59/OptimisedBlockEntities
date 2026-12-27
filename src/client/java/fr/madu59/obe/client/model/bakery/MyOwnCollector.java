@@ -11,6 +11,7 @@ import net.minecraft.client.model.SkullModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.ShulkerBoxRenderer;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -26,13 +27,14 @@ import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.model.BlockEntityStateModel;
 import fr.madu59.obe.client.resources.ResourceUtil;
 import fr.madu59.obe.client.util.blockentity.SkullBlockUtil;
 
 import org.jetbrains.annotations.Nullable;
 
 public class MyOwnCollector {
-    public List<Submit> submits = new ArrayList<>();
+    public List<BlockStateModel> models = new ArrayList<>();
     private TextureAtlasSprite particleMaterial = null;
     private BlockState blockState = Blocks.AIR.defaultBlockState();
     private boolean ambientOcclusion = true;
@@ -45,14 +47,14 @@ public class MyOwnCollector {
         this.submitModel(model, poseStack, renderType, resolveSprite(renderType, sprite), tint);
     }
 
-    public Submit[] getSubmits(){
-        Submit[] array = this.submits.toArray(new Submit[0]);
+    public BlockStateModel[] getModels(){
+        BlockStateModel[] array = this.models.toArray(new BlockStateModel[0]);
         this.clear();
         return array;
     }
 
     public void clear(){
-        this.submits.clear();
+        this.models.clear();
         this.order = 0;
         this.blockState = Blocks.AIR.defaultBlockState();
         this.particleMaterial = null;
@@ -81,7 +83,7 @@ public class MyOwnCollector {
         this.entity = entity;
     }
 
-    public <S> void submitModel(Model model, PoseStack poseStack, RenderType renderType, ResourceLocation texture, int tint) {
+    public void submitModel(Model model, PoseStack poseStack, RenderType renderType, ResourceLocation texture, int tint) {
         if(tint != -1 && tint != 0xFFFFFF) {
             throw new IllegalStateException("Unsupported tinted model");
         }
@@ -116,7 +118,8 @@ public class MyOwnCollector {
         if(texture == null || ResourceUtil.getSprite(texture) == ResourceUtil.getSprite(MissingTextureAtlasSprite.getLocation())) {
             throw new IllegalStateException("Missing texture in atlas for: " + texture);
         }
-        submits.add(new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack.last().copy(), this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity));
+        Submit submit = new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack, this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity);
+        models.add(new BlockEntityStateModel(submit));
     }
 
     @Nullable
