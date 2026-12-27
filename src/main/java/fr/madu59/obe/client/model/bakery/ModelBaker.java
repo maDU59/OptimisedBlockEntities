@@ -180,9 +180,9 @@ public class ModelBaker {
             if (Registry.getBlockEntityType(block.defaultBlockState()) == null) continue;
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                 BlockEntity be = eb.newBlockEntity(BlockPos.ZERO, state);
+                if (be == null || Registry.getGroup(be.getType()) == null) continue;
                 ((BlockEntityExt)be).obe$isDummy(true);
                 be.setLevel(Minecraft.getInstance().level);
-                if (be == null || Registry.getGroup(be.getType()) == null) continue;
                 BakedModel model = ModelBaker.bakeModel(be, state);
                 if(model != null) ResourceUtil.cache(state, model);
             }

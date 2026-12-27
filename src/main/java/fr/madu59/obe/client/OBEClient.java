@@ -22,7 +22,6 @@ public class OBEClient {
 	public static final BlockEntityStateModel EMPTY_BAKED_MODEL = new BlockEntityStateModel();
 
 	public OBEClient(ModContainer container, IEventBus bus){
-		Registry.init();
         NeoForge.EVENT_BUS.register(OptimisedBlockEntitiesConfigScreen.class);
         container.registerExtensionPoint(IConfigScreenFactory.class, (client, parent) -> {
             return new OptimisedBlockEntitiesConfigScreen(parent);
@@ -32,6 +31,7 @@ public class OBEClient {
 	}
 
 	private void onLoadComplete(FMLLoadCompleteEvent event) {
+		Registry.init();
 		ModCompat.init();
 	}
 

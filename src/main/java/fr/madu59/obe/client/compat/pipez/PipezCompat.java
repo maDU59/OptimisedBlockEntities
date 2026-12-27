@@ -24,7 +24,7 @@ public class PipezCompat {
             return key;
         }
         else{
-            return -1;
+            return null;
         }
     }
 }

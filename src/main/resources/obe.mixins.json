@@ -21,6 +21,8 @@
 		"blockentity.compat.lootr.LootrChestBlockEntityMixin",
 		"blockentity.compat.lootr.LootrShulkerBoxBlockEntityMixin",
 		"blockentity.compat.netherchested.NetherChestBlockEntityMixin",
+		"blockentity.compat.framedblocks.FramedChestBlockEntityMixin",
+		"blockentity.compat.ironchest.AbstractIronChestBlockEntityMixin",
 		"blockentity.BlockEntityRendererMixin",
 		"blockentity.ext.BlockEntityMixin",
 		"blockentity.renderers.banner.BannerRendererMixin",
