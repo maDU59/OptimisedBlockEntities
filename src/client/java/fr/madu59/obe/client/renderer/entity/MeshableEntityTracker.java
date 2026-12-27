@@ -2,27 +2,29 @@ package fr.madu59.obe.client.renderer.entity;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 
-import fr.madu59.obe.client.chunk.ChunkTaskHolder;
-import fr.madu59.obe.client.config.SettingsManager;
-import fr.madu59.obe.client.model.BlockEntityStateModel;
-import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
-import fr.madu59.obe.client.renderer.misc.RenderModeManager;
-import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
-import fr.madu59.obe.client.util.entity.CushionUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.decoration.Cushion;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+
+import fr.madu59.obe.client.chunk.ChunkTaskHolder;
+import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.model.bakery.ModelBaker;
+import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
+import fr.madu59.obe.client.renderer.misc.RenderModeManager;
+import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
+import fr.madu59.obe.client.util.entity.CushionUtil;
 
 public class MeshableEntityTracker {
     private static final Map<SectionPos, Map<Integer, MeshableEntityData>> meshableEntities = new ConcurrentHashMap<>();
+    private static final WeakHashMap<Entity, Boolean> entitiesToUpdate = new WeakHashMap<>();
 
     public static void registerMeshableEntity(Entity entity, BlockPos pos) {
         if(!entity.level().isClientSide() || !((EntityExt)entity).obe$isSupported()) return;
@@ -35,17 +37,30 @@ public class MeshableEntityTracker {
             return;
         }
 
-        MeshableEntityData data = null;
         SectionPos sectionPos = SectionPos.of(pos);
 
-        if(entity.getType() == EntityTypes.CUSHION && entity instanceof Cushion cushion){
-            data = new CushionSnapshot(entity.level(), id, sectionPos, cushion.getPos(), cushion.position(), cushion.getRotationVector(), cushion.getColor());
+        Function<Entity, Object> key = null;
+        BooleanSupplier isEnabled = () -> false;
+        if(entity.getType() == EntityTypes.CUSHION){
+            isEnabled = () -> SettingsManager.OPTIMISED_CUSHIONS.getValue();
+            key = CushionUtil.CacheKey::new;
         }
 
-        if(data == null) return;
+        MeshableEntityData data = new MeshableEntityData(id, pos, entity.position(), sectionPos, entity.level(), isEnabled, key != null ? key.apply(entity) : null);
+
+        if(key == null) return;
         getSectionMap(sectionPos).put(id, data);
+        ModelBaker.bakeEntityModel(entity, key);
+        entitiesToUpdate.put(entity, true);
         ((EntityExt)entity).obe$renderModeDelayed(RenderMode.TERRAIN);
         RenderModeManager.setDirty(pos);
+    }
+
+    public static void updateAllModels() {
+        for(Entity entity : entitiesToUpdate.keySet()){
+            if(entity == null || entity.isRemoved()) continue;
+            registerMeshableEntity(entity, entity.blockPosition());
+        }
     }
 
     public static void deregisterMeshableEntity(Entity entity, BlockPos pos) {
@@ -92,25 +107,5 @@ public class MeshableEntityTracker {
         meshableEntities.clear();
     }
 
-    public interface MeshableEntityData {
-        int id();
-        BlockPos blockPos();
-        Vec3 pos();
-        SectionPos sectionPos();
-        Level level();
-
-        public BlockEntityStateModel getModel();
-
-        public boolean isEnabled();
-    }
-
-    public record CushionSnapshot(Level level, int id, SectionPos sectionPos, BlockPos blockPos, Vec3 pos, Vec2 rotation, DyeColor color) implements MeshableEntityData {
-        public BlockEntityStateModel getModel(){
-            return CushionUtil.getModel(this);
-        };
-
-        public boolean isEnabled(){
-            return SettingsManager.OPTIMISED_CUSHIONS.getValue();
-        };
-    }
+    public record MeshableEntityData(int id, BlockPos blockPos, Vec3 pos, SectionPos sectionPos, Level level, BooleanSupplier isEnabled, Object modelKey){};
 }
