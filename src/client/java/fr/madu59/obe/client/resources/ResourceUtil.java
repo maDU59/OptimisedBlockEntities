@@ -4,19 +4,15 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.client.model.bakery.ModelBaker;
 import fr.madu59.obe.client.registry.Registry;
-
-import org.jetbrains.annotations.Nullable;
 
 public class ResourceUtil{
 
@@ -73,5 +69,4 @@ public class ResourceUtil{
     }
 
     public record SpecialModelCacheKey(BlockState blockState, Object cacheKey) {}
-    public record BakedLayerKey( ModelLayerLocation layer, @Nullable BlockEntityType<?> type) {}
 }
