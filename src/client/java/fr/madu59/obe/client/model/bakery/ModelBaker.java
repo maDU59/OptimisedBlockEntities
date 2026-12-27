@@ -1,7 +1,5 @@
 package fr.madu59.obe.client.model.bakery;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -24,7 +22,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import fr.madu59.obe.client.model.BlockEntityStateModel;
+import fr.madu59.obe.client.OBEClient;
 import fr.madu59.obe.client.model.CompositeBlockStateModel;
 import fr.madu59.obe.client.registry.ModelKeyRegistry;
 import fr.madu59.obe.client.registry.Registry;
@@ -89,17 +87,15 @@ public class ModelBaker {
             collector.setAmbientOcclusion(BlockEntityModelsManager.getAmbientOcclusion(Registry.getGroup(be.getType())));
             collector.setBlockEntity(be);
             renderer.submit(renderState, new PoseStack(), collector, new CameraRenderState());
-            List<BlockStateModel> models = new ArrayList<>();
-            for (Submit submit : collector.getSubmits()) {
-                if (submit != null) models.add(new BlockEntityStateModel(submit));
+
+            BlockStateModel res = null;
+            for (BlockStateModel model : collector.getModels()) {
+                if (model != null) {
+                    res = new CompositeBlockStateModel(res, model);
+                }
             }
 
-            if (models.isEmpty()) return ResourceUtil.getDefaultModel(state);
-
-            BlockStateModel res = models.getFirst();
-            for (int i = 1; i < models.size(); i++) {
-                res = new CompositeBlockStateModel(res, models.get(i));
-            }
+            if (res == null) return ResourceUtil.getDefaultModel(state);
 
             if (state.getRenderShape() == RenderShape.MODEL) res = new CompositeBlockStateModel(res, ResourceUtil.getDefaultModel(state));
 
@@ -144,15 +140,15 @@ public class ModelBaker {
 
             collector.setEntity(entity);
             renderer.submit(renderState, new PoseStack(), collector, new CameraRenderState());
-            List<BlockStateModel> models = new ArrayList<>();
-            for (Submit submit : collector.getSubmits()) {
-                if (submit != null) models.add(new BlockEntityStateModel(submit));
+
+            BlockStateModel res = null;
+            for (BlockStateModel model : collector.getModels()) {
+                if (model != null) {
+                    res = new CompositeBlockStateModel(res, model);
+                }
             }
 
-            BlockStateModel res = models.getFirst();
-            for (int i = 1; i < models.size(); i++) {
-                res = new CompositeBlockStateModel(res, models.get(i));
-            }
+            if (res == null) return OBEClient.EMPTY_BAKED_MODEL;
 
             ((EntityExt)entity).obe$forceEntity(false);
 
