@@ -233,56 +233,6 @@ public class MyOwnCollector implements SubmitNodeCollector {
         submits.add(new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack.last().copy(), this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity));
     }
 
-    private <S> void submitModelPart(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, Identifier texture, int tint) {
-        if(tint != -1 && tint != 0xFFFFFF) {
-            throw new IllegalStateException("Unsupported tinted model");
-        }
-        if(model instanceof BannerFlagModel) return;
-        else if(model instanceof ChestModel){
-            if(state instanceof Float) {
-                state = (S) Float.valueOf(0f);
-            }
-        }
-        else if(model instanceof ShulkerBoxRenderer.ShulkerBoxModel){
-            if(state instanceof Float) {
-                state = (S) Float.valueOf(0f);
-            }
-            if(SettingsManager.SHULKER_BOX_BLOCK_STATE_CULLING.getValue()) {
-                float scale = 1f / 0.9995f;
-                poseStack.translate(0f, 1f, 0f);
-                poseStack.scale(scale, scale, scale);
-                poseStack.translate(0f, -1f, 0f);
-            }
-        }
-        else if(model instanceof SkullModel){
-            if(this.blockState.getBlock() instanceof WallSkullBlock skull && (skull.getType() == SkullBlock.Types.SKELETON || skull.getType() == SkullBlock.Types.WITHER_SKELETON)) {
-                float scale = 0.9995f;
-                poseStack.translate(0f, -0.25f, 0f);
-                poseStack.scale(scale, scale, scale);
-                poseStack.translate(0f, 0.25f, 0f);
-            }
-            else if(this.blockEntity instanceof SkullBlockEntity skullBe && this.blockState.getBlock() instanceof AbstractSkullBlock skull && skull.getType() == SkullBlock.Types.PLAYER) {
-                ResolvableProfile profile = skullBe.getOwnerProfile();
-                if(profile != null) {
-                    if(!SettingsManager.CUSTOM_SKULLS.getValue()) throw new IllegalStateException("Missing texture in atlas for: " + texture);
-                    Identifier blockTexture = SkullBlockUtil.getBuiltInTexture(skullBe);
-                    if(blockTexture == null) throw new IllegalStateException("Missing texture in atlas for: " + blockTexture);
-                    texture = blockTexture;
-                }
-            }
-        }
-        else if(model instanceof BellModel){
-            if(state instanceof BellModel.State) {
-                state = (S) new BellModel.State(0, null);
-            }
-        }
-        if(texture == null || ResourceUtil.getSprite(texture) == ResourceUtil.getSprite(MissingTextureAtlasSprite.getLocation())) {
-            throw new IllegalStateException("Missing texture in atlas for: " + texture);
-        }
-        model.setupAnim(state);
-        submits.add(new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack.last().copy(), this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity));
-    }
-
     @Nullable
     private static Identifier resolveSprite(RenderType renderType, @Nullable TextureAtlasSprite atlasSprite) {
         if(atlasSprite != null){
