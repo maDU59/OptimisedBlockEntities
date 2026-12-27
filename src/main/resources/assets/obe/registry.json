@@ -28,7 +28,8 @@
       "minecraft:banner"
     ],
     "lectern": [
-      "minecraft:lectern"
+      "minecraft:lectern",
+      "carved_wood:lectern"
     ],
     "skull": [
       "minecraft:skull"
