@@ -11,6 +11,7 @@ There's no performance improvement, however it is now much more compatible with 
 ## Beta 3:
 - Bug fixes
 - Improvements to the baking speed
+- Added existing optimizations for modded block entities back
 
 ## TODO before the stable release:
 - Fix potential bugs
