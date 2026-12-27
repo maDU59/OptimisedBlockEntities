@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
+import fr.madu59.obe.client.compat.ModCompat;
 import fr.madu59.obe.client.config.SettingsManager;
 import fr.madu59.obe.client.model.bakery.Submit;
 
@@ -70,6 +71,8 @@ public class BlockEntityStateModel implements BlockStateModel{
 
     private SimpleModelWrapper generateModel(Submit submit){
         ModelPart root = submit.model().root();
+
+        ModCompat.applyEMFRestPose(root, submit);
 
         List<BakedQuad> bakedQuadsList = new ArrayList<>();
         getBakedQuads(bakedQuadsList, root, submit);

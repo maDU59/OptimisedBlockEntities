@@ -4,7 +4,6 @@ import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.compat.emf.EMFCompat;
@@ -15,6 +14,7 @@ import fr.madu59.obe.client.compat.iris.IrisCompat;
 import fr.madu59.obe.client.compat.lootr.LootrCompat;
 import fr.madu59.obe.client.compat.vanillin.VanillinCompat;
 import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.model.bakery.Submit;
 import fr.madu59.obe.client.platform.PlatformHelper;
 
 public class ModCompat {
@@ -72,10 +72,10 @@ public class ModCompat {
         else return false;
     }
 
-    public static void applyEMFRestPose(ModelPart root, BlockState state){
-        if(isEMFLoaded() && SettingsManager.EMF_COMPAT.getValue() && state != null) {
+    public static void applyEMFRestPose(ModelPart root, Submit submit){
+        if(isEMFLoaded() && SettingsManager.EMF_COMPAT.getValue()) {
             try{
-                EMFCompat.applyRestPose(root, state);
+                EMFCompat.applyRestPose(root, submit);
             }
             catch(Error e){
                 OBE.LOGGER.warn("Incompatible version of EMF used, if you are using the latest one, please report that to OBE's author.");

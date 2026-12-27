@@ -259,7 +259,7 @@ public class MyOwnCollector implements SubmitNodeCollector {
             throw new IllegalStateException("Missing texture in atlas for: " + texture);
         }
         model.setupAnim(state);
-        submits.add(new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack.last().copy(), this.particleMaterial, this.blockState, this.ambientOcclusion));
+        submits.add(new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack.last().copy(), this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity));
     }
 
     @Nullable
