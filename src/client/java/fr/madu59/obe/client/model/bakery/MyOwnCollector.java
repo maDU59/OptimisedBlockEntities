@@ -1,0 +1,142 @@
+package fr.madu59.obe.client.model.bakery;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.BannerFlagModel;
+import net.minecraft.client.model.ChestModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.SkullModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.ShulkerBoxRenderer;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.block.AbstractSkullBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SkullBlock;
+import net.minecraft.world.level.block.WallSkullBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SkullBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.resources.ResourceUtil;
+import fr.madu59.obe.client.util.blockentity.SkullBlockUtil;
+
+import org.jetbrains.annotations.Nullable;
+
+public class MyOwnCollector {
+    public List<Submit> submits = new ArrayList<>();
+    private TextureAtlasSprite particleMaterial = null;
+    private BlockState blockState = Blocks.AIR.defaultBlockState();
+    private boolean ambientOcclusion = true;
+    private int order = 0;
+    private BlockEntity blockEntity = null;
+    private Entity entity = null;
+
+    public void submitModelPart(ModelPart modelPart, PoseStack poseStack, RenderType renderType, @Nullable TextureAtlasSprite sprite, int tint) {
+        Model.Simple model = new Model.Simple(modelPart, var1 -> renderType);
+        this.submitModel(model, poseStack, renderType, resolveSprite(renderType, sprite), tint);
+    }
+
+    public Submit[] getSubmits(){
+        Submit[] array = this.submits.toArray(new Submit[0]);
+        this.clear();
+        return array;
+    }
+
+    public void clear(){
+        this.submits.clear();
+        this.order = 0;
+        this.blockState = Blocks.AIR.defaultBlockState();
+        this.particleMaterial = null;
+        this.ambientOcclusion = true;
+        this.blockEntity = null;
+        this.entity = null;
+    }
+
+    public void setParticleMaterial(TextureAtlasSprite particleMaterial){
+        this.particleMaterial = particleMaterial;
+    }
+
+    public void setBlockState(BlockState blockState){
+        this.blockState = blockState;
+    }
+
+    public void setAmbientOcclusion(boolean ambientOcclusion){
+        this.ambientOcclusion = ambientOcclusion;
+    }
+
+    public void setBlockEntity(BlockEntity blockEntity){
+        this.blockEntity = blockEntity;
+    }
+
+    public void setEntity(Entity entity){
+        this.entity = entity;
+    }
+
+    public <S> void submitModel(Model model, PoseStack poseStack, RenderType renderType, ResourceLocation texture, int tint) {
+        if(tint != -1 && tint != 0xFFFFFF) {
+            throw new IllegalStateException("Unsupported tinted model");
+        }
+        if(model instanceof BannerFlagModel) return;
+        else if(model instanceof ChestModel){
+        }
+        else if(model instanceof ShulkerBoxRenderer.ShulkerBoxModel){
+            if(SettingsManager.SHULKER_BOX_BLOCK_STATE_CULLING.getValue()) {
+                float scale = 1f / 0.9995f;
+                poseStack.translate(0f, 1f, 0f);
+                poseStack.scale(scale, scale, scale);
+                poseStack.translate(0f, -1f, 0f);
+            }
+        }
+        else if(model instanceof SkullModel){
+            if(this.blockState.getBlock() instanceof WallSkullBlock skull && (skull.getType() == SkullBlock.Types.SKELETON || skull.getType() == SkullBlock.Types.WITHER_SKELETON)) {
+                float scale = 0.9995f;
+                poseStack.translate(0f, -0.25f, 0f);
+                poseStack.scale(scale, scale, scale);
+                poseStack.translate(0f, 0.25f, 0f);
+            }
+            else if(this.blockEntity instanceof SkullBlockEntity skullBe && this.blockState.getBlock() instanceof AbstractSkullBlock skull && skull.getType() == SkullBlock.Types.PLAYER) {
+                ResolvableProfile profile = skullBe.getOwnerProfile();
+                if(profile != null) {
+                    if(!SettingsManager.CUSTOM_SKULLS.getValue()) throw new IllegalStateException("Missing texture in atlas for: " + texture);
+                    ResourceLocation blockTexture = SkullBlockUtil.getBuiltInTexture(skullBe);
+                    if(blockTexture == null) throw new IllegalStateException("Missing texture in atlas for: " + blockTexture);
+                    texture = blockTexture;
+                }
+            }
+        }
+        if(texture == null || ResourceUtil.getSprite(texture) == ResourceUtil.getSprite(MissingTextureAtlasSprite.getLocation())) {
+            throw new IllegalStateException("Missing texture in atlas for: " + texture);
+        }
+        submits.add(new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack.last().copy(), this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity));
+    }
+
+    @Nullable
+    private static ResourceLocation resolveSprite(RenderType renderType, @Nullable TextureAtlasSprite atlasSprite) {
+        if(atlasSprite != null){
+            return atlasSprite.contents().name();
+        }
+
+        if (!(renderType instanceof RenderType.CompositeRenderType composite)) {
+            return null;
+        }
+
+        RenderStateShard.EmptyTextureStateShard textureState = composite.state.textureState;
+        if (textureState instanceof RenderStateShard.TextureStateShard single) {
+            return single.cutoutTexture().orElse(null);
+        }
+        if (textureState instanceof RenderStateShard.MultiTextureStateShard multi) {
+            return null;
+        }
+
+        return null;
+    }
+}

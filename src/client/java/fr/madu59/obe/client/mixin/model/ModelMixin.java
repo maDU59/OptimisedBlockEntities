@@ -1,0 +1,25 @@
+package fr.madu59.obe.client.mixin.model;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.Model;
+
+import org.spongepowered.asm.mixin.Mixin;
+
+import fr.madu59.obe.client.model.bakery.ModelBaker;
+import fr.madu59.obe.client.model.bakery.RecordingConsumer;
+
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+
+@Mixin(Model.class)
+public class ModelMixin {
+    @WrapMethod(method = "renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V")
+    private void obe$wrapRender(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, int k, Operation<Void> original){
+        if(vertexConsumer instanceof RecordingConsumer recordingConsumer) {
+            System.out.println("Submitting model: " + this + " with render type: " + recordingConsumer.getRenderType());
+            ModelBaker.getCollector().submitModel((Model) (Object) this, poseStack, recordingConsumer.getRenderType(), null, -1);
+        }
+        else original.call(poseStack, vertexConsumer, i, j, k);
+    }
+}

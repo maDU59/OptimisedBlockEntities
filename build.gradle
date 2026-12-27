@@ -55,7 +55,7 @@ dependencies {
 	modImplementation "maven.modrinth:lootr:KCO39N1z"
 	modImplementation "maven.modrinth:cloth-config:cz0b1j8R"
 
-	modImplementation "maven.modrinth:more-chest-variants-lieonlion:1.5.14+1.21.8-Fabric"
+	modRuntimeOnly "maven.modrinth:more-chest-variants-lieonlion:1.5.14+1.21.8-Fabric"
 
 	// runtimeOnly "maven.modrinth:betterend:21.800.1"
 	// runtimeOnly "maven.modrinth:betternether:21.800.1"
@@ -75,10 +75,7 @@ dependencies {
 
 	modCompileOnly "maven.modrinth:fwa:6QXeNF9A"
 
-	modCompileOnly "maven.modrinth:oh-the-biomes-weve-gone:A0DMLFFg"
-
 	modCompileOnly "maven.modrinth:nether-chested:v21.8.0-1.21.8-Fabric"
-	modCompileOnly "maven.modrinth:echo-chest:v21.8.0-1.21.8-Fabric"
 	modCompileOnly "maven.modrinth:puzzles-lib:v21.8.9-1.21.8-Fabric"
 }
 
@@ -138,7 +135,7 @@ publishing {
 publishMods {
     file = remapJar.archiveFile
     changelog = providers.fileContents(layout.projectDirectory.file("CHANGELOG.md")).asText.get()
-    type = STABLE
+    type = BETA
 	version = project.mod_version
     modLoaders.add("fabric")
 	modLoaders.add("quilt")
