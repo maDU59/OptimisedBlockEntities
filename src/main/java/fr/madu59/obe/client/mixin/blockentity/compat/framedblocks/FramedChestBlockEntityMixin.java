@@ -5,7 +5,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
 import fr.madu59.obe.client.renderer.misc.RenderModeManager;
 import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
 
@@ -17,6 +21,12 @@ import xfacthd.framedblocks.common.data.property.ChestState;
 
 @Mixin(value = FramedChestBlockEntity.class, remap = false)
 public class FramedChestBlockEntityMixin {
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void obe$onInit(CallbackInfo ci) {
+        BlockEntityExt ext = (BlockEntityExt) (Object) this;
+        ext.obe$noRecording(true);
+    }
+
     @WrapMethod(method = "setBlockState", order = 2000)
     private void obe$wrapSetBlockState(BlockState state, Operation<Void> original) {
         original.call(state);
