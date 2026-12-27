@@ -48,11 +48,6 @@ dependencies {
     implementation "maven.modrinth:lootr:6aAxKwLC"
 	implementation "maven.modrinth:more-chest-variants-lieonlion:1.5.14+26.1.1-Fabric"
 
-	runtimeOnly "maven.modrinth:betterend:26.201.1"
-	runtimeOnly "maven.modrinth:betternether:26.201.1"
-	runtimeOnly "maven.modrinth:worldweaver:26.201.1"
-	runtimeOnly "maven.modrinth:bclib:26.201.1"
-
     runtimeOnly "maven.modrinth:spark:iYFOl6lQ"
 
 	compileOnly "maven.modrinth:vulkanmod:0.6.8+26.1.2"
@@ -68,7 +63,6 @@ dependencies {
 	compileOnly "maven.modrinth:fwa:KhJFAAeJ"
 
 	compileOnly "maven.modrinth:nether-chested:FM8m2ljh"
-	compileOnly "maven.modrinth:echo-chest:8mMohWkR"
 	compileOnly "maven.modrinth:puzzles-lib:TXPuVSH3"
 }
 
@@ -128,7 +122,7 @@ publishing {
 publishMods {
     file = jar.archiveFile
     changelog = providers.fileContents(layout.projectDirectory.file("CHANGELOG.md")).asText.get()
-    type = STABLE
+    type = BETA
 	version = project.mod_version
     modLoaders.add("fabric")
 	modLoaders.add("quilt")
