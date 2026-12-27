@@ -48,13 +48,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.model.BlockEntityStateModel;
 import fr.madu59.obe.client.resources.ResourceUtil;
 import fr.madu59.obe.client.util.blockentity.SkullBlockUtil;
 
 import org.jspecify.annotations.Nullable;
 
 public class MyOwnCollector implements SubmitNodeCollector {
-    public List<Submit> submits = new ArrayList<>();
+    public List<BlockStateModel> models = new ArrayList<>();
     private Material.Baked particleMaterial = null;
     private BlockState blockState = Blocks.AIR.defaultBlockState();
     private boolean ambientOcclusion = true;
@@ -147,14 +148,14 @@ public class MyOwnCollector implements SubmitNodeCollector {
 
     }
 
-    public Submit[] getSubmits(){
-        Submit[] array = this.submits.toArray(new Submit[0]);
+    public BlockStateModel[] getModels(){
+        BlockStateModel[] array = this.models.toArray(new BlockStateModel[0]);
         this.clear();
         return array;
     }
 
     public void clear(){
-        this.submits.clear();
+        this.models.clear();
         this.order = 0;
         this.blockState = Blocks.AIR.defaultBlockState();
         this.particleMaterial = null;
@@ -230,7 +231,8 @@ public class MyOwnCollector implements SubmitNodeCollector {
             throw new IllegalStateException("Missing texture in atlas for: " + texture);
         }
         model.setupAnim(state);
-        submits.add(new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack.last().copy(), this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity));
+        Submit submit = new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack, this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity);
+        models.add(new BlockEntityStateModel(submit));
     }
 
     @Nullable

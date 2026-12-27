@@ -88,9 +88,8 @@ public class BlockEntityStateModel implements BlockStateModel{
 
         Vector3f normal = new Vector3f();
 
-        PoseStack poseStack = new PoseStack();
+        PoseStack poseStack = submit.poseStack();
         poseStack.pushPose();
-        poseStack.last().set(submit.pose());
 
         boolean shouldfixBfc = shouldFixBfc(submit);
 
