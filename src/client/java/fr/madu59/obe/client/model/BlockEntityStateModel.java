@@ -188,7 +188,7 @@ public class BlockEntityStateModel implements BlockStateModel{
     }
 
     private static boolean shouldFixBfc(Submit submit) {
-        boolean shouldfixBfc = !submit.renderType().name.contains("_cull");
+        boolean shouldfixBfc = !submit.renderType().name.contains("_cull") || submit.renderType().name.contains("_no_cull");
 
         if (SettingsManager.MODEL_OPTIMIZATION.getValue()) {
             Block block = submit.blockState().getBlock();
