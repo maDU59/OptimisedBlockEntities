@@ -3,25 +3,20 @@ package fr.madu59.obe.client.compat;
 import java.util.Arrays;
 import java.util.List;
 
+import net.minecraft.client.model.geom.ModelPart;
+
 import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.compat.amendments.AmendmentsCompat;
-import fr.madu59.obe.client.compat.bclib.BclibCompat;
-import fr.madu59.obe.client.compat.carvedwood.CarvedWoodCompat;
-import fr.madu59.obe.client.compat.echochest.EchoChestCompat;
 import fr.madu59.obe.client.compat.emf.EMFCompat;
 import fr.madu59.obe.client.compat.entityculling.EntityCullingCompat;
 import fr.madu59.obe.client.compat.fancyworldanimations.FancyWorldAnimationsCompat;
 import fr.madu59.obe.client.compat.immediatelyfast.ImmediatelyFastCompat;
 import fr.madu59.obe.client.compat.iris.IrisCompat;
 import fr.madu59.obe.client.compat.lootr.LootrCompat;
-import fr.madu59.obe.client.compat.morechestvariants.MoreChestVariantsCompat;
-import fr.madu59.obe.client.compat.netherchested.NetherChestedCompat;
-import fr.madu59.obe.client.compat.twilightforest.TwilightForestCompat;
 import fr.madu59.obe.client.compat.vanillin.VanillinCompat;
 import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.model.bakery.Submit;
 import fr.madu59.obe.client.platform.PlatformHelper;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.world.level.block.state.BlockState;
 
 public class ModCompat {
     private final static boolean isIrisLoaded = PlatformHelper.isModLoaded("iris") || PlatformHelper.isModLoaded("oculus");
@@ -34,18 +29,13 @@ public class ModCompat {
 
     public static void init(){
         runSafe("lootr", () -> LootrCompat.init());
-        runSafe("lolmcv", () -> MoreChestVariantsCompat.init());
-        runSafe("carved_wood", () -> CarvedWoodCompat.init());
         runSafe("entityculling", () -> EntityCullingCompat.init());
-        runSafe("twilightforest", () -> TwilightForestCompat.init());
         runSafe("fwa", () -> FancyWorldAnimationsCompat.init());
         runSafe("amendments", () -> AmendmentsCompat.init());
-        runSafe("netherchested", () -> NetherChestedCompat.init());
-        runSafe("echochest", () -> EchoChestCompat.init());
     }
 
     public static void onWorldLoad(){
-        runSafe("bclib", () -> BclibCompat.init());
+
     }
 
     private static void runSafe(String modId, Runnable runnable){
@@ -84,10 +74,10 @@ public class ModCompat {
         else return false;
     }
 
-    public static void applyEMFRestPose(ModelPart root, BlockState state){
-        if(isEMFLoaded() && SettingsManager.EMF_COMPAT.getValue() && state != null) {
+    public static void applyEMFRestPose(ModelPart root, Submit submit){
+        if(isEMFLoaded() && SettingsManager.EMF_COMPAT.getValue()) {
             try{
-                EMFCompat.applyRestPose(root, state);
+                EMFCompat.applyRestPose(root, submit);
             }
             catch(Error e){
                 OBE.LOGGER.warn("Incompatible version of EMF used, if you are using the latest one, please report that to OBE's author.");
