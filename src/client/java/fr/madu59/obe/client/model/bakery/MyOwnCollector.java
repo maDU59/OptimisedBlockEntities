@@ -24,6 +24,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
@@ -255,7 +256,7 @@ public class MyOwnCollector implements SubmitNodeCollector {
                 poseStack.rotate(Axis.YP.rotationDegrees(yRot));
             }
         }
-        if(ResourceUtil.getSprite(texture) == ResourceUtil.getSprite(MissingTextureAtlasSprite.getLocation())) {
+        if(texture == null || ResourceUtil.getSprite(texture) == ResourceUtil.getSprite(MissingTextureAtlasSprite.getLocation())) {
             throw new IllegalStateException("Missing texture in atlas for: " + texture);
         }
         model.setupAnim(state);
@@ -272,7 +273,7 @@ public class MyOwnCollector implements SubmitNodeCollector {
             return sprite.contents().name();
         }
 
-        var binding = renderType.state.textures.get("Sampler0");
+        RenderSetup.TextureBinding binding = renderType.state.textures.get("Sampler0");
         if (binding == null) {
             return null;
         }
