@@ -15,12 +15,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.api.registry.RegistryApi;
 import fr.madu59.obe.client.compat.blacklist.Blacklist;
+import fr.madu59.obe.client.resources.loader.RegistryJSONLoader;
 import fr.madu59.obe.client.util.blockentity.type.BlockEntityTypeUtil;
 
 import org.jetbrains.annotations.Nullable;
@@ -38,20 +38,10 @@ public class Registry {
 
     public static void init(){
         isInit = true;
-        register("chest", BlockEntityTypes.CHEST, BlockEntityTypes.ENDER_CHEST, BlockEntityTypes.TRAPPED_CHEST);
-        register("bell", BlockEntityTypes.BELL);
-        register("skull", BlockEntityTypes.SKULL);
-        register("banner", BlockEntityTypes.BANNER);
-        register("shulker_box", BlockEntityTypes.SHULKER_BOX);
-        register("decorated_pot", BlockEntityTypes.DECORATED_POT);
-        register("copper_golem_statue", BlockEntityTypes.COPPER_GOLEM_STATUE);
-        register("lectern", BlockEntityTypes.LECTERN);
-        MaterialGetter.init();
-        TransformationGetter.init();
-        ModelLayerLocationGetter.init();
-        SpecialModelGetter.init();
-        ModelGetter.init();
-        SpecialModelBuilderGetter.init();
+
+        RegistryJSONLoader.load();
+
+        ModelKeyRegistry.init();
         
         for(Runnable onInit : onInitList){
             onInit.run();
@@ -85,15 +75,11 @@ public class Registry {
     }
 
     public static void addBlockEntityTypeInGroup(String group, BlockEntityType<?> ... types){
-        if(!supportedBeTypes.containsKey(group)){
-            OBE.LOGGER.error("An external mod tried registering a block entity type in a non existing group: {}", group);
-        }
-        else{
-            for(BlockEntityType<?> type : types){
-                if(type == null) continue;
-                supportedBeTypes.get(group).add(type);
-                beTypeGroupCache.put(type, group);
-            }
+        if(!supportedBeTypes.containsKey(group)) Registry.registerGroup(group);
+        for(BlockEntityType<?> type : types){
+            if(type == null) continue;
+            supportedBeTypes.get(group).add(type);
+            beTypeGroupCache.put(type, group);
         }
     }
 

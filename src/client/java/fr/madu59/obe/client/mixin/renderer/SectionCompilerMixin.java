@@ -3,37 +3,16 @@ package fr.madu59.obe.client.mixin.renderer;
 import java.util.Collection;
 import java.util.Map;
 
-import com.mojang.blaze3d.vertex.SectionBufferBuilder;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexSorting;
-
-import fr.madu59.obe.client.chunk.ChunkTaskHolder;
-import fr.madu59.obe.client.config.SettingsManager;
-import fr.madu59.obe.client.model.BlockEntityStateModel;
-import fr.madu59.obe.client.renderer.entity.MeshableEntityTracker;
-import fr.madu59.obe.client.renderer.entity.MeshableEntityTracker.MeshableEntityData;
-import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
-import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockQuadOutput;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import fr.madu59.obe.client.util.meshing.SectionMeshingUtil;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.chunk.RenderSectionRegion;
 import net.minecraft.client.renderer.chunk.SectionCompiler;
 import net.minecraft.client.renderer.chunk.SectionCompiler.Results;
@@ -44,6 +23,28 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import fr.madu59.obe.client.chunk.ChunkTaskHolder;
+import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.renderer.entity.MeshableEntityTracker;
+import fr.madu59.obe.client.renderer.entity.MeshableEntityTracker.MeshableEntityData;
+import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
+import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
+import fr.madu59.obe.client.resources.ResourceUtil;
+import fr.madu59.obe.client.util.meshing.SectionMeshingUtil;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 
 @Mixin(SectionCompiler.class)
 public abstract class SectionCompilerMixin {
@@ -106,12 +107,13 @@ public abstract class SectionCompilerMixin {
         MutableBlockPos pos = new MutableBlockPos();
 
         for(MeshableEntityData data : entitiesData){
-            if(!data.isEnabled()) continue;
+            if(!data.isEnabled().getAsBoolean()) continue;
             if(data.level() != Minecraft.getInstance().level){
                 MeshableEntityTracker.deleteInvalidMeshableEntity(data.id(), data.blockPos());
                 continue;
             }
-            BlockEntityStateModel model = data.getModel();
+            BlockStateModel model = ResourceUtil.getEntityModel(data.modelKey());
+            if(model == null) continue;
             ChunkTaskHolder.addTask(sectionPos, () -> {
                 EntityExt ext = ((EntityExt)Minecraft.getInstance().level.getEntity(data.id()));
                 if(ext != null) ext.obe$renderMode(RenderMode.TERRAIN);
