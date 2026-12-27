@@ -1,28 +1,30 @@
 package fr.madu59.obe.client.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
-
-import fr.madu59.obe.client.config.Option;
-import fr.madu59.obe.client.config.SettingsManager;
-import fr.madu59.obe.client.model.BlockEntityStateModel;
-import fr.madu59.obe.client.registry.Registry;
-import fr.madu59.obe.client.renderer.blockentity.BlockEntityModelsManager;
-import fr.madu59.obe.client.resources.ResourceUtil;
-
-import org.spongepowered.asm.mixin.injection.At;
-
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+
+import fr.madu59.obe.OBE;
+import fr.madu59.obe.client.config.Option;
+import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.model.bakery.ModelBaker;
+import fr.madu59.obe.client.registry.Registry;
+import fr.madu59.obe.client.renderer.blockentity.BlockEntityModelsManager;
+import fr.madu59.obe.client.resources.ResourceUtil;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+
 @Mixin(BlockModelShaper.class)
 public abstract class BlockStateModelSetMixin {
 
+    @Unique private final ModelBaker modelBaker = new ModelBaker();
     @Unique private final BlockEntityModelsManager blockEntityModelsManager = new BlockEntityModelsManager();
     @Unique private final ResourceLocation missingTexture = ResourceLocation.tryParse("minecraft:missingno");
 
@@ -33,7 +35,7 @@ public abstract class BlockStateModelSetMixin {
     public BakedModel obe$getBlockStateModel(BakedModel original, BlockState state){
         if (!state.hasBlockEntity() || !SettingsManager.MOD_TOGGLE.getValue()) return original;
 
-        try{ // In case of another mod trying to access the block states before the entity model set is populated
+        try{ // In case of another mod trying to access the block states before the entity modelPart set is populated
             String group = Registry.getGroup(state);
             if(group == null) return original;
 
@@ -41,14 +43,11 @@ public abstract class BlockStateModelSetMixin {
             if(toggle != null && !toggle.getValue()) return original;
 
             BakedModel model = ResourceUtil.getModel(state);
-            if(model == null){
-                if(original == null) original = new BlockEntityStateModel(ResourceUtil.getSprite(missingTexture));
-                model = blockEntityModelsManager.getBlockModel(state, original, group);
-            }
             if(model != null) return model;
             return original;
         }
         catch(Exception e){
+            OBE.LOGGER.error("ERROR", e);
             return original;
         }
     }

@@ -59,7 +59,7 @@ public abstract class AbstractSignRendererMixin {
 
             poseStack.pushPose();
             this.translateSign(poseStack, -signBlock.getYRotationDegrees(blockState), blockState);
-            //   this.renderSign(poseStack, multiBufferSource, i, j, woodType, model);
+            //   this.renderSign(poseStack, multiBufferSource, i, j, woodType, modelPart);
             this.renderSignText(signBlockEntity.getBlockPos(), signBlockEntity.getFrontText(), poseStack, multiBufferSource, i, signBlockEntity.getTextLineHeight(), signBlockEntity.getMaxTextLineWidth(), true);
             this.renderSignText(signBlockEntity.getBlockPos(), signBlockEntity.getBackText(), poseStack, multiBufferSource, i, signBlockEntity.getTextLineHeight(), signBlockEntity.getMaxTextLineWidth(), false);
             poseStack.popPose();
