@@ -9,6 +9,7 @@ import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.model.bakery.Submit;
 
 import traben.entity_model_features.EMFAnimationApi;
+import traben.entity_model_features.models.parts.EMFModelPart;
 import traben.entity_model_features.models.parts.EMFModelPartRoot;
 import traben.entity_model_features.utils.EMFEntity;
 
@@ -17,9 +18,9 @@ public class EMFCompat {
     // Thanks to Traben, EMF/ETF dev for helping fixing issues with the compatibility  :D
     
     public static void applyRestPose(ModelPart root, Submit submit) {
-        if (root instanceof EMFModelPartRoot) {
-            if(submit == null) return;
-            else if(submit.blockEntity() != null) {
+        if (submit != null && root instanceof EMFModelPart emfPart) {
+            root = emfPart.getRoot();
+            if(submit.blockEntity() != null) {
                 applyRestPose(root, submit.blockEntity());
             }
             else if(submit.blockState() != null && submit.blockState().getBlock() instanceof EntityBlock entityBlock) {
