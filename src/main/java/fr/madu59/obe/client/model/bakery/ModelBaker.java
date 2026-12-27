@@ -109,7 +109,7 @@ public class ModelBaker {
             ((BlockEntityExt)be).obe$forceEntity(false);
 
             return res;
-        } catch (Exception e) {
+        } catch (Throwable e) {
             ((BlockEntityExt)be).obe$forceEntity(true);
             return null;
         } finally {

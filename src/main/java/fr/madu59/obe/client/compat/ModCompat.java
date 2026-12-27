@@ -11,6 +11,7 @@ import fr.madu59.obe.client.compat.clayworks.ClayworksCompat;
 import fr.madu59.obe.client.compat.emf.EMFCompat;
 import fr.madu59.obe.client.compat.entityculling.EntityCullingCompat;
 import fr.madu59.obe.client.compat.fancyworldanimations.FancyWorldAnimationsCompat;
+import fr.madu59.obe.client.compat.framedblocks.FramedBlocksCompat;
 import fr.madu59.obe.client.compat.immediatelyfast.ImmediatelyFastCompat;
 import fr.madu59.obe.client.compat.iris.IrisCompat;
 import fr.madu59.obe.client.compat.lootr.LootrCompat;
@@ -36,6 +37,7 @@ public class ModCompat {
         runSafe("fwa", () -> FancyWorldAnimationsCompat.init());
         runSafe("amendments", () -> AmendmentsCompat.init());
         runSafe("clayworks", () -> ClayworksCompat.init());
+        runSafe("framedblocks", () -> FramedBlocksCompat.init());
     }
 
     private static void runSafe(String modId, Runnable runnable){
