@@ -1,12 +1,13 @@
 package fr.madu59.obe.client.mixin.entity.ext;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
 import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.Entity;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin implements EntityExt {
@@ -18,6 +19,7 @@ public abstract class EntityMixin implements EntityExt {
     @Unique private int timerDuration = 0;
     @Unique private boolean isEnabled = true;
     @Unique private boolean forceEntity = false;
+    @Unique private boolean canFailBake = false;
 
     @Override public boolean obe$isSupported() { return isSupported; }
     @Override public void obe$isSupported(boolean bl) {this.isSupported = bl; }
@@ -52,4 +54,7 @@ public abstract class EntityMixin implements EntityExt {
 
     @Override public boolean obe$forceEntity() { return forceEntity; }
     @Override public void obe$forceEntity(boolean bl) { forceEntity = bl; }
+
+    @Override public boolean obe$canFailBake() { return canFailBake; }
+    @Override public void obe$canFailBake(boolean bl) { canFailBake = bl; }
 }
