@@ -18,7 +18,7 @@ public class ItemBlockRenderTypesMixin {
         if(blockState.hasBlockEntity()){
             if(cir.getReturnValue() == ChunkSectionLayer.SOLID){
                 Block block = blockState.getBlock();
-                if(block instanceof ShulkerBoxBlock || (block instanceof AbstractSkullBlock skullBlock && skullBlock.getType() != SkullBlock.Types.SKELETON && skullBlock.getType() != SkullBlock.Types.WITHER_SKELETON) || block instanceof CeilingHangingSignBlock || block instanceof WallHangingSignBlock || block instanceof ChestBlock){
+                if(block instanceof ShulkerBoxBlock || block instanceof AbstractSkullBlock skullBlock || block instanceof CeilingHangingSignBlock || block instanceof WallHangingSignBlock || block instanceof ChestBlock){
                     cir.setReturnValue(ChunkSectionLayer.CUTOUT);
                 }
             }
