@@ -23,4 +23,10 @@ public interface EntityExt {
 
     boolean obe$forceEntity();
     void obe$forceEntity(boolean bl);
+
+    boolean obe$isDummy();
+    void obe$isDummy(boolean bl);
+
+    boolean obe$canFailBake();
+    void obe$canFailBake(boolean bl);
 }
