@@ -2,6 +2,7 @@ classTweaker v1 named
 
 # Model building
 accessible field net/minecraft/client/model/geom/ModelPart children Ljava/util/Map;
+accessible field net/minecraft/client/model/geom/ModelPart cubes Ljava/util/List;
 accessible method net/minecraft/client/renderer/block/model/FaceBakery recalculateWinding ([Lorg/joml/Vector3fc;[JLnet/minecraft/core/Direction;)V
 
 # Model block state set accessing
