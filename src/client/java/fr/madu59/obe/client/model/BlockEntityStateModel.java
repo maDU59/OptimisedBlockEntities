@@ -5,13 +5,11 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import org.joml.Matrix3fc;
-import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelPart.Polygon;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -21,24 +19,25 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.SimpleBakedModel;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.AbstractSkullBlock;
+import net.minecraft.world.level.block.BannerBlock;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DecoratedPotBlock;
 import net.minecraft.world.level.block.EnderChestBlock;
+import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
-import net.minecraft.world.level.block.WallBannerBlock;
-import net.minecraft.world.level.block.WallHangingSignBlock;
+import net.minecraft.world.level.block.StandingSignBlock;
+import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-import fr.madu59.obe.client.OBEClient;
 import fr.madu59.obe.client.compat.ModCompat;
 import fr.madu59.obe.client.config.SettingsManager;
-import fr.madu59.obe.client.resources.ResourceUtil;
+import fr.madu59.obe.client.model.bakery.Submit;
 import fr.madu59.obe.client.util.Backports;
 
 public class BlockEntityStateModel implements BakedModel{
@@ -47,102 +46,85 @@ public class BlockEntityStateModel implements BakedModel{
 
     private final SimpleBakedModel modelPart;
     private final TextureAtlasSprite particleMaterial;
-    private final boolean useAo;
-
-    public BlockEntityStateModel(ModelLayerLocation modelLayerLocation, ResourceLocation texture, PoseStack poseStack, boolean useAo, BlockState state, TextureAtlasSprite particleMaterial){
-        if(modelLayerLocation == OBEClient.EMPTY_MODEL_LAYER_LOCATION){
-            this.particleMaterial = null;
-            this.modelPart = null;
-            this.useAo = false;
-        }
-        else {
-            TextureAtlasSprite sprite = ResourceUtil.getSprite(texture);
-            this.particleMaterial = particleMaterial;
-            this.useAo = useAo;
-            this.modelPart = generateModel(modelLayerLocation, sprite, poseStack, useAo, state);
-        }
-    }
-
-    public BlockEntityStateModel(List<BakedQuad> quads, PoseStack poseStack, boolean useAo, BlockState state, TextureAtlasSprite particleMaterial){
-        this.particleMaterial = particleMaterial;
-        this.useAo = useAo;
-
-        if(poseStack != null) quads = rotateQuadCollection(quads, poseStack, state);
-
-        Map<Direction, List<BakedQuad>> dirs = new EnumMap<>(Direction.class);
-        for (Direction dir : Direction.values()) {
-            dirs.put(dir, new ArrayList<>());
-        }
-        this.modelPart = new SimpleBakedModel(quads, dirs, useAo, true, false, particleMaterial, null);
-    }
+    private boolean useAo = false;
 
     public BlockEntityStateModel(){
-        this(null);
+        this((TextureAtlasSprite) null);
     }
 
     public BlockEntityStateModel(TextureAtlasSprite particleMaterial){
         this.particleMaterial = particleMaterial;
         this.modelPart = null;
-        this.useAo = false;
     }
 
+    public BlockEntityStateModel(Submit submit){
+        this.modelPart = generateModel(submit);
+        this.particleMaterial = submit.particle();
+    }
 
-    private SimpleBakedModel generateModel(ModelLayerLocation modelLayerLocation, TextureAtlasSprite sprite, PoseStack poseStack, boolean useAo, BlockState state){
-        ModelPart root = ResourceUtil.bakeLayer(modelLayerLocation, state);
-        ModCompat.applyEMFRestPose(root, state);
+    private SimpleBakedModel generateModel(Submit submit){
+        useAo = submit.ambientOcclusion();
+        ModelPart root = submit.model().root();
+        ModCompat.applyEMFRestPose(root, submit);
 
         List<BakedQuad> bakedQuadsList = new ArrayList<>();
-        getBakedQuads(bakedQuadsList, root, poseStack, sprite, state);
+        getBakedQuads(bakedQuadsList, root, submit);
 
         Map<Direction, List<BakedQuad>> dirs = new EnumMap<>(Direction.class);
         for (Direction dir : Direction.values()) {
             dirs.put(dir, new ArrayList<>());
         }
-        generateCullfaces(bakedQuadsList, dirs, state);
-        return new SimpleBakedModel(bakedQuadsList, dirs, useAo, true, false, particleMaterial, null);
+        generateCullfaces(bakedQuadsList, dirs, submit.blockState());
+        return new SimpleBakedModel(bakedQuadsList, dirs, useAo, true, false, submit.particle(), null);
     }
 
-    private boolean shouldAddModelPart(BlockState state, String key){
-        if(state == null || key == null) return true;
-        else if(state.getBlock() instanceof DecoratedPotBlock){
-            return !(key.equals("back") || key.equals("left") || key.equals("right"));
-        }
-        else if(state.getBlock() instanceof WallHangingSignBlock){
-            return !key.equals("vChains");
-        }
-        else if(state.getBlock() instanceof CeilingHangingSignBlock){
-            boolean isAttached = state.getValue(BlockStateProperties.ATTACHED);
-            return !key.equals("plank") && (!key.equals("vChains") || isAttached) && (!key.equals("normalChains") || !isAttached);
-        }
-        else if(state.getBlock() instanceof WallBannerBlock){
-            return !key.equals("pole") && !key.equals("flag");
-        }
-        else if(state.getBlock() instanceof BannerBlock){
-            return !key.equals("flag");
-        }
-        return true;
-    }
-
-    private void getBakedQuads(List<BakedQuad> output, ModelPart part, PoseStack poseStack, TextureAtlasSprite sprite, BlockState state){
+    private void getBakedQuads(List<BakedQuad> output, ModelPart root, Submit submit) {
 
         Vector3f normal = new Vector3f();
 
-        part.visit(poseStack, (pose, partPath, cubeIndex, cube) -> {
+        PoseStack poseStack = submit.poseStack();
+        poseStack.pushPose();
 
-            String partName = partPath.substring(partPath.lastIndexOf('/') + 1);
+        boolean shouldfixBfc = shouldFixBfc(submit);
 
-            if(!shouldAddModelPart(state, partName)) return;
+        bakeModelPart(root, output, poseStack, submit, shouldfixBfc, "");
+        poseStack.popPose();
+    }
 
-            boolean fixBfc = shouldFixBFC(state, partName);
+    public void bakeModelPart(ModelPart part, List<BakedQuad> output, PoseStack poseStack, Submit submit, boolean shouldfixBfc, String partName) {
+        if (part.visible){
+        if(!part.cubes.isEmpty() || !part.children.isEmpty()) {
+                poseStack.pushPose();
+                part.translateAndRotate(poseStack);
+                if(!part.skipDraw) {
+                    PoseStack.Pose pose = poseStack.last();
+
+                    for (int i = 0; i < part.cubes.size(); i++) {
+                        bakeCube(part.cubes.get(i), output, pose, submit, shouldfixBfc, partName);
+                    }
+                }
+
+                for (Map.Entry<String, ModelPart> entry : part.children.entrySet()) {
+                    bakeModelPart(entry.getValue(), output, poseStack, submit, shouldfixBfc, entry.getKey());
+                }
+
+                poseStack.popPose();
+            }
+        }
+    }
+
+    public void bakeCube(ModelPart.Cube cube, List<BakedQuad> output, PoseStack.Pose pose, Submit submit, boolean shouldfixBfc, String partName) {
+
+        Vector3f normal = new Vector3f();
 
             Vector3f[] positions = new Vector3f[4];
 
-            for(ModelPart.Polygon polygon : cube.polygons){
-                if (polygon.vertices().length != 4) continue;
+        for(ModelPart.Polygon polygon : cube.polygons){
+            if (polygon.vertices().length != 4) continue;
 
-                polygon.normal().mul(pose.normal(), normal);
-                
-                Direction dir = getDirection(normal);
+            polygon.normal().mul(pose.normal(), normal);
+
+            Direction dir = getDirection(normal);
 
                 int[] packedVerticesCopy = new int[32];
                 int[] packedVertices = new int[32];
@@ -150,12 +132,12 @@ public class BlockEntityStateModel implements BakedModel{
                 for (int i = 0; i < 4; i++) {
                     ModelPart.Vertex vertex = polygon.vertices()[i];
 
-                    Vector3f pos = new Vector3f(vertex.pos());
+                Vector3f pos = new Vector3f(vertex.pos());
 
                     Vector3f vec = pose.pose().transformPosition(pos.mul(1.0F / 16.0F));
-                    
-                    float u = sprite.getU(vertex.u());
-                    float v = sprite.getV(vertex.v());
+
+                    float u = submit.texture().getU(vertex.u());
+                float v = submit.texture().getV(vertex.v());
 
                     int offset = i * 8;
 
@@ -174,61 +156,71 @@ public class BlockEntityStateModel implements BakedModel{
                     positions[i] = vec;
                 }
 
-                if (shouldSkipQuad(polygon, positions, state, partName)) continue;
+            if (shouldSkipQuad(polygon, positions, dir, submit.blockState(), partName)) continue;
 
-                if(isAxisAlignedRectangle(positions)){
-                    FACE_BAKERY.recalculateWinding(packedVertices, dir);
+            if(isAxisAlignedRectangle(positions)){
+                FACE_BAKERY.recalculateWinding(packedVertices, dir);
                 }
 
                 BakedQuad baked = new BakedQuad(
                     packedVertices,
                     0,
                     dir,
-                    sprite,
+                    submit.texture(),
                     true,
                     0
-                );
-                output.add(baked);
+            );
+            output.add(baked);
 
-                if(fixBfc){
-                    // Same geometry but with inverted winding order so they are visible from the other side of the model
-                    packedVerticesCopy = packedVertices.clone();
-                    if(isAxisAlignedRectangle(positions)){
-                        FACE_BAKERY.recalculateWinding(packedVerticesCopy, dir.getOpposite());
-                    }
-                    else{
-                        for (int i = 0; i < 4; i++) {
+            if(shouldfixBfc){
+                // Same geometry but with inverted winding order so they are visible from the other side of the model
+                packedVerticesCopy = packedVertices.clone();
+                if(isAxisAlignedRectangle(positions)){
+                    FACE_BAKERY.recalculateWinding(packedVerticesCopy, dir.getOpposite());
+                }
+                else{
+                    for (int i = 0; i < 4; i++) {
                             int srcOffset = i * 8;
                             int destOffset = ((4 - i) % 4) * 8;
                             System.arraycopy(packedVerticesCopy, srcOffset, packedVertices, destOffset, 8);
                         }
-                    }
+                }
 
                     baked = new BakedQuad(
                         packedVerticesCopy,
                     0,
                     dir.getOpposite(),
-                    sprite,
+                    submit.texture(),
                     true,
                     0
                     );
                     output.add(baked);
                 }
             }
-        });
+
+    }
+
+    private static boolean shouldFixBfc(Submit submit) {
+        boolean shouldfixBfc = !submit.renderType().toString().contains("_cull") || submit.renderType().toString().contains("_no_cull");
+
+        if (SettingsManager.MODEL_OPTIMIZATION.getValue()) {
+            Block block = submit.blockState().getBlock();
+            Model model = submit.model();
+            if(block instanceof ShulkerBoxBlock) shouldfixBfc = false;
+            else if(block instanceof DecoratedPotBlock) shouldfixBfc = false;
+            else if(block instanceof LecternBlock) shouldfixBfc = false;
+            else if(block instanceof BannerBlock) shouldfixBfc = false;
+            else if(block instanceof BedBlock) shouldfixBfc = false;
+            else if(block instanceof StandingSignBlock || block instanceof WallSignBlock) shouldfixBfc = false;
+        }
+        return shouldfixBfc;
     }
 
     private Direction getDirection(Vector3fc vec){
         return Direction.getApproximateNearest(vec.x(), vec.y(), vec.z());
     }
 
-    private boolean shouldFixBFC(BlockState state, String key){
-        if(key.endsWith("_nobfc")) return true;
-        if(state != null && state.getBlock() instanceof AbstractSkullBlock) return true;
-        return key.equals("vChains") || key.equals("normalChains");
-    }
-
-    private boolean shouldSkipQuad(Polygon polygon, Vector3f[] positions, BlockState state, String partName){
+    private boolean shouldSkipQuad(Polygon polygon, Vector3f[] positions, Direction dir, BlockState state, String partName){
         if(!SettingsManager.MODEL_OPTIMIZATION.getValue() || state == null) return false;
         if(state.getBlock() instanceof ChestBlock || state.getBlock() instanceof EnderChestBlock){
             if(partName.equals("lid") || partName.equals("bottom")) {
@@ -241,23 +233,33 @@ public class BlockEntityStateModel implements BakedModel{
             }
         }
         else if(state.getBlock() instanceof ShulkerBoxBlock){
-            if (partName.equals("lid") || partName.equals("base")) {
-                float threshold = 1f/32f;
-                boolean touchesCorner = false;
-
-                for (Vector3f pos : positions) {
-                    boolean touchX = pos.x() <= threshold || pos.x() >= (1.0f - threshold);
-                    boolean touchY = pos.y() <= threshold || pos.y() >= (1.0f - threshold);
-                    boolean touchZ = pos.z() <= threshold || pos.z() >= (1.0f - threshold);
-
-                    if (touchX && touchY && touchZ) {
-                        touchesCorner = true;
-                        break;
+            if(!isFullBlockFaceQuad(positions, dir)) {
+                for (Vector3f position : positions){
+                    if(position.x() < -0.01f || position.x() > 1.01f || position.y() < -0.01f || position.y() > 1.01f || position.z() < -0.01f || position.z() > 1.01f){
+                        return false;
                     }
                 }
-
-                return !touchesCorner;
+                return true;
             }
+        }
+        else if(state.getBlock() instanceof DecoratedPotBlock){
+            boolean isAtBottom = true;
+            for (Vector3f pos : positions) {
+                if(pos.y() > 0.01f){
+                    isAtBottom = false;
+                    break;
+                }
+            }
+            if(isAtBottom && dir == Direction.UP) return true;
+
+            boolean isAtTop = true;
+            for (Vector3f pos : positions) {
+                if(pos.y() < 0.99f || pos.y() > 1.01f){
+                    isAtTop = false;
+                    break;
+                }
+            }
+            if(isAtTop && dir == Direction.DOWN) return true;
         }
         return false;
     }
@@ -290,11 +292,14 @@ public class BlockEntityStateModel implements BakedModel{
     }
 
     private boolean isFullBlockFaceQuad(BakedQuad quad, Direction dir) {
+        Vector3fc[] positions = {Backports.getPos(quad, 0), Backports.getPos(quad, 1), Backports.getPos(quad, 2), Backports.getPos(quad, 3)};
+        return isFullBlockFaceQuad(positions, dir);
+    }
+
+    private boolean isFullBlockFaceQuad(Vector3fc[] positions, Direction dir) {
         final float PLANE_EPSILON = 0.0008f;
         int faceAxis = dir.getAxis().ordinal();
         float plane = dir.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1f : 0f;
-
-        Vector3fc[] positions = {Backports.getPos(quad, 0), Backports.getPos(quad, 1), Backports.getPos(quad, 2), Backports.getPos(quad, 3)};
 
         for (Vector3fc pos : positions) {
             if (Math.abs(pos.get(faceAxis) - plane) >= PLANE_EPSILON) {
@@ -310,49 +315,6 @@ public class BlockEntityStateModel implements BakedModel{
         }
 
         return true;
-    }
-
-    private List<BakedQuad> rotateQuadCollection(List<BakedQuad> quads, PoseStack poseStack, BlockState state) {
-        PoseStack.Pose pose = poseStack.last();
-        Matrix4f matrix = pose.pose();
-        Matrix3fc normal = pose.normal();
-
-        Vector3f[] positions = new Vector3f[4];
-
-        BakedQuad[] out = new BakedQuad[quads.size()];
-
-        for (int i = 0; i < out.length; i++) {
-            BakedQuad q = quads.get(i);
-
-            int[] packedVertices = q.getVertices().clone();
-            for (int v = 0; v < 4; v++) {
-                Vector3f vec = new Vector3f();
-                int offset = v * 8;
-                vec.set(Float.intBitsToFloat(packedVertices[offset]),
-                        Float.intBitsToFloat(packedVertices[offset + 1]),
-                        Float.intBitsToFloat(packedVertices[offset + 2]));
-                matrix.transformPosition(vec);
-                packedVertices[offset]     = Float.floatToRawIntBits(vec.x);
-                packedVertices[offset + 1] = Float.floatToRawIntBits(vec.y);
-                packedVertices[offset + 2] = Float.floatToRawIntBits(vec.z);
-
-                positions[v] = vec;
-            }
-
-            Vector3fc d = q.getDirection().step();
-            float nx = normal.m00() * d.x() + normal.m10() * d.y() + normal.m20() * d.z();
-            float ny = normal.m01() * d.x() + normal.m11() * d.y() + normal.m21() * d.z();
-            float nz = normal.m02() * d.x() + normal.m12() * d.y() + normal.m22() * d.z();
-            Direction dir = Direction.getApproximateNearest(nx, ny, nz);
-
-            if(isAxisAlignedRectangle(positions)){
-                FACE_BAKERY.recalculateWinding(packedVertices, dir);
-            }
-
-            out[i] = new BakedQuad(packedVertices, q.getTintIndex(), dir, q.getSprite(), q.isShade(), q.getLightEmission());
-        }
-
-        return List.of(out);
     }
 
     @Override

@@ -1,0 +1,58 @@
+{
+  "groups": {
+    "chest": [
+      "minecraft:chest",
+      "minecraft:trapped_chest",
+      "minecraft:ender_chest",
+      "minecraft:chest_entity",
+      "minecraft:trapped_chest_entity",
+      "netherchested:nether_chest",
+      "echochest:echo_chest",
+      "bclib:chest",
+      "bclib:trapped_chest",
+      "blueprint:chest",
+      "blueprint:trapped_chest",
+      "carved_wood:chest",
+      "carved_wood:trapped_chest",
+      "twilightforest:chest",
+      "twilightforest:trapped_chest",
+      "twilightforest:tf_chest",
+      "twilightforest:tf_trapped_chest",
+      "twilightforest:skull_chest",
+      "vanillabackport:copper_chest"
+    ],
+    "bell": [
+      "minecraft:bell"
+    ],
+    "banner": [
+      "minecraft:banner"
+    ],
+    "lectern": [
+      "minecraft:lectern"
+    ],
+    "skull": [
+      "minecraft:skull"
+    ],
+    "shulker_box": [
+      "minecraft:shulker_box",
+      "minecraft:shulker_box_entity"
+    ],
+    "decorated_pot": [
+      "minecraft:decorated_pot"
+    ],
+    "copper_golem_statue": [
+      "minecraft:copper_golem_statue",
+      "vanillabackport:copper_golem_statue"
+    ],
+    "sign": [
+      "minecraft:sign"
+    ],
+    "hanging_sign": [
+      "minecraft:hanging_sign"
+    ],
+    "bed": [
+      "minecraft:bed",
+      "minecraft:bed_entity"
+    ]
+  }
+}
