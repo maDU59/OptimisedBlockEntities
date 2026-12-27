@@ -25,7 +25,7 @@ public class CompositeBlockStateModel implements BakedModel {
     public TextureAtlasSprite getParticleIcon() {
         for(BakedModel model : models){
             TextureAtlasSprite particleIcon = model.getParticleIcon();
-            if(particleIcon != null) return particleIcon;
+            if(particleIcon != null && particleIcon.atlasLocation() != null) return particleIcon;
         }
         return null;
     }
