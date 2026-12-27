@@ -20,5 +20,8 @@ There's no performance improvement, however it is now much more compatible with 
 - Added back EMF compatibility
 - Improved performance of Shulker Boxes
 
+## Beta 6:
+- Minor changes to make it easier to backport to older versions of Minecraft
+
 ## TODO before the stable release:
 - Fix potential bugs
