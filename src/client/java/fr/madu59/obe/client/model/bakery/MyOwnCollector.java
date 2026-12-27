@@ -6,7 +6,6 @@ import java.util.List;
 import org.joml.Quaternionf;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.object.banner.BannerFlagModel;
@@ -26,9 +25,7 @@ import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -239,28 +236,15 @@ public class MyOwnCollector implements SubmitNodeCollector {
 
     @Nullable
     private static Identifier resolveSprite(RenderType renderType, @Nullable TextureAtlasSprite atlasSprite) {
-        if (atlasSprite == null) {
-            return renderType.state.textures.get("Sampler0").location;
+        if(atlasSprite != null){
+            return atlasSprite.contents().name();
         }
 
         RenderSetup.TextureBinding binding = renderType.state.textures.get("Sampler0");
-        if (binding == null) {
-            return null;
+        if (binding != null) {
+            return renderType.state.textures.get("Sampler0").location;
         }
 
-        AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(binding.location);
-        if (!(texture instanceof TextureAtlas atlas)) {
-            return null;
-        }
-
-        float u = atlasSprite.getU0() + (atlasSprite.getU1() - atlasSprite.getU0()) * 0.5f;
-        float v = atlasSprite.getV0() + (atlasSprite.getV1() - atlasSprite.getV0()) * 0.5f;
-
-        for (TextureAtlasSprite sprite : atlas.texturesByName.values()) {
-            if (u >= sprite.getU0() && u <= sprite.getU1() && v >= sprite.getV0() && v <= sprite.getV1()) {
-                return sprite.contents().name();
-            }
-        }
         return null;
     }
 }
