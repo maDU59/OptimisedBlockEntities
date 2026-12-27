@@ -47,6 +47,10 @@ public class MyOwnCollector {
         this.submitModel(model, poseStack, renderType, resolveSprite(renderType, sprite), tint);
     }
 
+    public void submitModel(Model model, PoseStack poseStack, RenderType renderType, @Nullable TextureAtlasSprite sprite, int tint) {
+        submitModel(model, poseStack, renderType, resolveSprite(renderType, sprite), tint);
+    }
+
     public BlockStateModel[] getModels(){
         BlockStateModel[] array = this.models.toArray(new BlockStateModel[0]);
         this.clear();
@@ -88,9 +92,11 @@ public class MyOwnCollector {
             throw new IllegalStateException("Unsupported tinted model");
         }
         if(model instanceof BannerFlagModel) return;
-        else if(model instanceof ChestModel){
+        else if(model instanceof ChestModel) {
+            model.resetPose();
         }
         else if(model instanceof ShulkerBoxRenderer.ShulkerBoxModel){
+            model.resetPose();
             if(SettingsManager.SHULKER_BOX_BLOCK_STATE_CULLING.getValue()) {
                 float scale = 1f / 0.9995f;
                 poseStack.translate(0f, 1f, 0f);

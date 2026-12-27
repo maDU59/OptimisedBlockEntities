@@ -18,7 +18,7 @@ public class ModelPartMixin {
     private void obe$wrapRender(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, int k, Operation<Void> original){
         if(vertexConsumer instanceof RecordingConsumer recordingConsumer) {
             System.out.println("Submitting model part: " + this + " with render type: " + recordingConsumer.getRenderType());
-            ModelBaker.getCollector().submitModelPart((ModelPart) (Object) this, poseStack, recordingConsumer.getRenderType(), null, -1);
+            ModelBaker.getCollector().submitModelPart((ModelPart) (Object) this, poseStack, recordingConsumer.getRenderType(), recordingConsumer.getMaterial(), -1);
         }
         else original.call(poseStack, vertexConsumer, i, j, k);
     }
