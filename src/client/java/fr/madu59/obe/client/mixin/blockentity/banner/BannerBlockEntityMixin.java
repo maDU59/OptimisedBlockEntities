@@ -20,5 +20,6 @@ public abstract class BannerBlockEntityMixin{
         BlockEntityExt ext = (BlockEntityExt)be;
 
         ext.obe$renderBoth(true);
+        ext.obe$canFailBake(true);
     }
 }

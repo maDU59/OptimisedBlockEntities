@@ -57,6 +57,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import fr.madu59.obe.client.config.SettingsManager;
 import fr.madu59.obe.client.model.BlockEntityStateModel;
+import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
+import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
 import fr.madu59.obe.client.resources.ResourceUtil;
 import fr.madu59.obe.client.util.blockentity.SkullBlockUtil;
 
@@ -205,7 +207,8 @@ public class MyOwnCollector implements SubmitNodeCollector {
 
     private <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, Identifier texture, int tint) {
         if(tint != -1 && tint != 0xFFFFFF) {
-            throw new IllegalStateException("Unsupported tinted model");
+            throwOrFail("Unsupported tinted model");
+            return;
         }
         if(model instanceof BannerFlagModel) return;
         else if(model instanceof ChestModel){
@@ -259,7 +262,8 @@ public class MyOwnCollector implements SubmitNodeCollector {
             }
         }
         if(texture == null || ResourceUtil.getSprite(texture) == ResourceUtil.getSprite(MissingTextureAtlasSprite.getLocation())) {
-            throw new IllegalStateException("Missing texture in atlas for: " + texture);
+            throwOrFail("Missing texture in atlas for: " + texture);
+            return;
         }
         model.setupAnim(state);
         Submit submit = new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack, this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity);
@@ -294,5 +298,15 @@ public class MyOwnCollector implements SubmitNodeCollector {
             }
         }
         return null;
+    }
+
+    private void throwOrFail(String message) {
+        if(this.blockEntity != null){
+            if(((BlockEntityExt) this.blockEntity).obe$canFailBake()) return;
+        }
+        if(this.entity != null){
+            if(((EntityExt) this.entity).obe$canFailBake()) return;
+        }
+        throw new IllegalStateException("Unsupported tinted model");
     }
 }
