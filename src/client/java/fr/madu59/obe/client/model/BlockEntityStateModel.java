@@ -72,9 +72,7 @@ public class BlockEntityStateModel implements BakedModel{
         return new SimpleBakedModel(bakedQuadsList, dirs, useAo, true, false, submit.particle(), null);
     }
 
-    private void getBakedQuads(List<BakedQuad> output, ModelPart part, Submit submit){
-
-        TextureAtlasSprite sprite = submit.texture();
+    private void getBakedQuads(List<BakedQuad> output, ModelPart root, Submit submit) {
 
         Vector3f normal = new Vector3f();
 
@@ -83,18 +81,44 @@ public class BlockEntityStateModel implements BakedModel{
 
         boolean shouldfixBfc = shouldFixBfc(submit);
 
-        part.visit(poseStack, (pose, partPath, cubeIndex, cube) -> {
+        bakeModelPart(root, output, poseStack, submit, shouldfixBfc, "");
+        poseStack.popPose();
+    }
 
-            String partName = partPath.substring(partPath.lastIndexOf('/') + 1);
+    public void bakeModelPart(ModelPart part, List<BakedQuad> output, PoseStack poseStack, Submit submit, boolean shouldfixBfc, String partName) {
+        if (part.visible) {
+            if (!part.cubes.isEmpty() || !part.children.isEmpty()) {
+                poseStack.pushPose();
+                part.translateAndRotate(poseStack);
+                if (!part.skipDraw) {
+                    PoseStack.Pose pose = poseStack.last();
+
+                    for (int i = 0; i < part.cubes.size(); i++) {
+                        bakeCube(part.cubes.get(i), output, pose, submit, shouldfixBfc, partName);
+                    }
+                }
+
+                for (Map.Entry<String, ModelPart> entry : part.children.entrySet()) {
+                    bakeModelPart(entry.getValue(), output, poseStack, submit, shouldfixBfc, entry.getKey());
+                }
+
+                poseStack.popPose();
+            }
+        }
+    }
+
+    public void bakeCube(ModelPart.Cube cube, List<BakedQuad> output, PoseStack.Pose pose, Submit submit, boolean shouldfixBfc, String partName) {
+
+        Vector3f normal = new Vector3f();
 
             Vector3f[] positions = new Vector3f[4];
 
-            for(ModelPart.Polygon polygon : cube.polygons){
-                if (polygon.vertices().length != 4) continue;
+        for(ModelPart.Polygon polygon : cube.polygons){
+            if (polygon.vertices().length != 4) continue;
 
-                polygon.normal().mul(pose.normal(), normal);
+            polygon.normal().mul(pose.normal(), normal);
 
-                Direction dir = getDirection(normal);
+            Direction dir = getDirection(normal);
 
                 int[] packedVerticesCopy = new int[32];
                 int[] packedVertices = new int[32];
@@ -102,12 +126,12 @@ public class BlockEntityStateModel implements BakedModel{
                 for (int i = 0; i < 4; i++) {
                     ModelPart.Vertex vertex = polygon.vertices()[i];
 
-                    Vector3f pos = new Vector3f(vertex.pos());
+                Vector3f pos = new Vector3f(vertex.pos());
 
                     Vector3f vec = pose.pose().transformPosition(pos.mul(1.0F / 16.0F));
-                    
-                    float u = sprite.getU(vertex.u());
-                    float v = sprite.getV(vertex.v());
+
+                    float u = submit.texture().getU(vertex.u());
+                float v = submit.texture().getV(vertex.v());
 
                     int offset = i * 8;
 
@@ -126,53 +150,52 @@ public class BlockEntityStateModel implements BakedModel{
                     positions[i] = vec;
                 }
 
-                if (shouldSkipQuad(polygon, positions, dir, submit.blockState(), partName)) continue;
+            if (shouldSkipQuad(polygon, positions, dir, submit.blockState(), partName)) continue;
 
-                if(isAxisAlignedRectangle(positions)){
-                    FaceBakery.recalculateWinding(packedVertices, dir);
+            if(isAxisAlignedRectangle(positions)){
+                FaceBakery.recalculateWinding(packedVertices, dir);
                 }
 
                 BakedQuad baked = new BakedQuad(
                     packedVertices,
                     0,
                     dir,
-                    sprite,
+                    submit.texture(),
                     true,
                     0
-                );
-                output.add(baked);
+            );
+            output.add(baked);
 
-                if(shouldfixBfc){
-                    // Same geometry but with inverted winding order so they are visible from the other side of the model
-                    packedVerticesCopy = packedVertices.clone();
-                    if(isAxisAlignedRectangle(positions)){
-                        FaceBakery.recalculateWinding(packedVerticesCopy, dir.getOpposite());
-                    }
-                    else{
-                        for (int i = 0; i < 4; i++) {
+            if(shouldfixBfc){
+                // Same geometry but with inverted winding order so they are visible from the other side of the model
+                packedVerticesCopy = packedVertices.clone();
+                if(isAxisAlignedRectangle(positions)){
+                    FaceBakery.recalculateWinding(packedVerticesCopy, dir.getOpposite());
+                }
+                else{
+                    for (int i = 0; i < 4; i++) {
                             int srcOffset = i * 8;
                             int destOffset = ((4 - i) % 4) * 8;
                             System.arraycopy(packedVerticesCopy, srcOffset, packedVertices, destOffset, 8);
                         }
-                    }
+                }
 
                     baked = new BakedQuad(
                         packedVerticesCopy,
                     0,
                     dir.getOpposite(),
-                    sprite,
+                    submit.texture(),
                     true,
                     0
                     );
                     output.add(baked);
                 }
             }
-        });
-        poseStack.popPose();
+
     }
 
     private static boolean shouldFixBfc(Submit submit) {
-        boolean shouldfixBfc = !submit.renderType().toString().contains("_cull");
+        boolean shouldfixBfc = !submit.renderType().toString().contains("_cull") || submit.renderType().toString().contains("_no_cull");
 
         if (SettingsManager.MODEL_OPTIMIZATION.getValue()) {
             Block block = submit.blockState().getBlock();

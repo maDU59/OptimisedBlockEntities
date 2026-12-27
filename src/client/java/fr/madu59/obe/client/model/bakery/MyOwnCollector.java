@@ -22,12 +22,15 @@ import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.WallSkullBlock;
+import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.client.config.SettingsManager;
 import fr.madu59.obe.client.model.BlockEntityStateModel;
+import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
+import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
 import fr.madu59.obe.client.resources.ResourceUtil;
 import fr.madu59.obe.client.util.blockentity.SkullBlockUtil;
 
@@ -89,9 +92,16 @@ public class MyOwnCollector {
 
     public void submitModel(Model model, PoseStack poseStack, RenderType renderType, ResourceLocation texture, int tint) {
         if(tint != -1 && tint != 0xFFFFFF) {
-            throw new IllegalStateException("Unsupported tinted model");
+            throwOrFail("Unsupported tinted model");
+            return;
         }
         if(model instanceof BannerFlagModel) return;
+        else if(blockEntity instanceof BannerBlockEntity){
+            if(model instanceof Model.Simple) {
+                throwOrFail("Unsupported banner model");
+                return;
+            }
+        }
         else if(model instanceof ChestModel) {
             model.resetPose();
         }
@@ -122,7 +132,8 @@ public class MyOwnCollector {
             }
         }
         if(texture == null || ResourceUtil.getSprite(texture) == ResourceUtil.getSprite(MissingTextureAtlasSprite.getLocation())) {
-            throw new IllegalStateException("Missing texture in atlas for: " + texture);
+            throwOrFail("Missing texture in atlas for: " + texture);
+            return;
         }
         Submit submit = new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack, this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity);
         models.add(new BlockEntityStateModel(submit));
@@ -147,5 +158,15 @@ public class MyOwnCollector {
         }
 
         return null;
+    }
+
+    private void throwOrFail(String message) {
+        if(this.blockEntity != null){
+            if(((BlockEntityExt) this.blockEntity).obe$canFailBake()) return;
+        }
+        if(this.entity != null){
+            if(((EntityExt) this.entity).obe$canFailBake()) return;
+        }
+        throw new IllegalStateException("Unsupported tinted model");
     }
 }
