@@ -93,22 +93,7 @@ public class BlockEntityStateModel implements BlockStateModel{
         poseStack.pushPose();
         poseStack.last().set(submit.pose());
 
-        boolean shouldfixBfc = !submit.renderType().name.contains("_cull");
-
-        if (SettingsManager.MODEL_OPTIMIZATION.getValue()) {
-            Block block = submit.blockState().getBlock();
-            Model<?> model = submit.model();
-            if(block instanceof ShulkerBoxBlock) shouldfixBfc = false;
-            else if(block instanceof DecoratedPotBlock) shouldfixBfc = false;
-            else if(block instanceof LecternBlock) shouldfixBfc = false;
-            else if(block instanceof BannerBlock) shouldfixBfc = false;
-            else if(block instanceof BedBlock) shouldfixBfc = false;
-            else if(block instanceof StandingSignBlock || block instanceof WallSignBlock) shouldfixBfc = false;
-            else if(block instanceof CopperGolemStatueBlock) shouldfixBfc = false;
-            else if(model instanceof CushionModel) shouldfixBfc = false;
-        }
-
-        boolean shouldfixBfcFinal = shouldfixBfc;
+        boolean shouldfixBfc = shouldFixBfc(submit);
 
         part.visit(poseStack, (pose, partPath, cubeIndex, cube) -> {
 
@@ -164,7 +149,7 @@ public class BlockEntityStateModel implements BlockStateModel{
                 );
                 output.add(baked);
 
-                if(shouldfixBfcFinal){
+                if(shouldfixBfc){
                     // Same geometry but with inverted winding order so they are visible from the other side of the model
                     positionsCopy = positions.clone();
                     uvsCopy = uvs.clone();
@@ -184,6 +169,24 @@ public class BlockEntityStateModel implements BlockStateModel{
         poseStack.popPose();
     }
 
+    private static boolean shouldFixBfc(Submit submit) {
+        boolean shouldfixBfc = !submit.renderType().name.contains("_cull");
+
+        if (SettingsManager.MODEL_OPTIMIZATION.getValue()) {
+            Block block = submit.blockState().getBlock();
+            Model<?> model = submit.model();
+            if(block instanceof ShulkerBoxBlock) shouldfixBfc = false;
+            else if(block instanceof DecoratedPotBlock) shouldfixBfc = false;
+            else if(block instanceof LecternBlock) shouldfixBfc = false;
+            else if(block instanceof BannerBlock) shouldfixBfc = false;
+            else if(block instanceof BedBlock) shouldfixBfc = false;
+            else if(block instanceof StandingSignBlock || block instanceof WallSignBlock) shouldfixBfc = false;
+            else if(block instanceof CopperGolemStatueBlock) shouldfixBfc = false;
+            else if(model instanceof CushionModel) shouldfixBfc = false;
+        }
+        return shouldfixBfc;
+    }
+
     private Direction getDirection(Vector3fc vec){
         return Direction.getApproximateNearest(vec.x(), vec.y(), vec.z());
     }
@@ -201,22 +204,13 @@ public class BlockEntityStateModel implements BlockStateModel{
             }
         }
         else if(state.getBlock() instanceof ShulkerBoxBlock){
-            if (partName.equals("lid") || partName.equals("base")) {
-                float threshold = 1f/32f;
-                boolean touchesCorner = false;
-
-                for (Vector3f pos : positions) {
-                    boolean touchX = pos.x() <= threshold || pos.x() >= (1.0f - threshold);
-                    boolean touchY = pos.y() <= threshold || pos.y() >= (1.0f - threshold);
-                    boolean touchZ = pos.z() <= threshold || pos.z() >= (1.0f - threshold);
-
-                    if (touchX && touchY && touchZ) {
-                        touchesCorner = true;
-                        break;
+            if(!isFullBlockFaceQuad(positions, dir)) {
+                for (Vector3f position : positions){
+                    if(position.x() < -0.01f || position.x() > 1.01f || position.y() < -0.01f || position.y() > 1.01f || position.z() < -0.01f || position.z() > 1.01f){
+                        return false;
                     }
                 }
-
-                return !touchesCorner;
+                return true;
             }
         }
         else if(state.getBlock() instanceof DecoratedPotBlock){
@@ -266,11 +260,14 @@ public class BlockEntityStateModel implements BlockStateModel{
     }
 
     private boolean isFullBlockFaceQuad(BakedQuad quad, Direction dir) {
+        Vector3fc[] positions = {quad.position0(), quad.position1(), quad.position2(), quad.position3()};
+        return isFullBlockFaceQuad(positions, dir);
+    }
+
+    private boolean isFullBlockFaceQuad(Vector3fc[] positions, Direction dir) {
         final float PLANE_EPSILON = 0.0008f;
         int faceAxis = dir.getAxis().ordinal();
         float plane = dir.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1f : 0f;
-
-        Vector3fc[] positions = {quad.position0(), quad.position1(), quad.position2(), quad.position3()};
 
         for (Vector3fc pos : positions) {
             if (Math.abs(pos.get(faceAxis) - plane) >= PLANE_EPSILON) {

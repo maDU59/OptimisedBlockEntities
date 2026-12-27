@@ -16,5 +16,9 @@ There's no performance improvement, however it is now much more compatible with 
 ## Beta 4:
 - Improved compatibility with modded block entities relying on `level.getBlockState(BlockPos)`
 
+## Beta 5:
+- Added back EMF compatibility
+- Improved performance of Shulker Boxes
+
 ## TODO before the stable release:
 - Fix potential bugs
