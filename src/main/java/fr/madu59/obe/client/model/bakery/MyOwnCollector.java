@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.Model;
-import net.minecraft.client.model.SkullModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
@@ -41,12 +39,14 @@ public class MyOwnCollector {
     private int order = 0;
     private BlockEntity blockEntity = null;
     private Entity entity = null;
+    private final List<RecordingConsumer.RecordedQuad> quads = new ArrayList<>();
 
     public void submitModelPart(ModelPart modelPart, PoseStack poseStack, RenderType renderType, @Nullable TextureAtlasSprite sprite, int tint) {
         this.submitModelPart(modelPart, poseStack, renderType, resolveSprite(renderType, sprite), tint);
     }
 
     public BakedModel[] getModels(){
+        if(!quads.isEmpty()) models.add(new BlockEntityStateModel(quads, particleMaterial, ambientOcclusion));
         BakedModel[] array = this.models.toArray(new BakedModel[0]);
         this.clear();
         return array;
@@ -60,6 +60,7 @@ public class MyOwnCollector {
         this.ambientOcclusion = true;
         this.blockEntity = null;
         this.entity = null;
+        this.quads.clear();
     }
 
     public void setParticleMaterial(TextureAtlasSprite particleMaterial){
@@ -80,6 +81,10 @@ public class MyOwnCollector {
 
     public void setEntity(Entity entity){
         this.entity = entity;
+    }
+
+    public void putQuad(RecordingConsumer.RecordedQuad quad){
+        this.quads.add(quad);
     }
 
     public void submitModelPart(ModelPart modelPart, PoseStack poseStack, RenderType renderType, ResourceLocation texture, int tint) {

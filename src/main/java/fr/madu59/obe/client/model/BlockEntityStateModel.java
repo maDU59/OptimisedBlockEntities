@@ -9,10 +9,9 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.model.geom.ModelPart.Polygon;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.FaceBakery;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
@@ -33,12 +32,13 @@ import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
+
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import fr.madu59.obe.client.compat.ModCompat;
 import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.model.bakery.RecordingConsumer;
 import fr.madu59.obe.client.model.bakery.Submit;
 import fr.madu59.obe.client.util.Backports;
 
@@ -64,8 +64,25 @@ public class BlockEntityStateModel implements BakedModel{
         this.particleMaterial = submit.particle();
     }
 
+    public BlockEntityStateModel(List<RecordingConsumer.RecordedQuad> quads, TextureAtlasSprite particle, boolean ambientOcclusion){
+        this.useAo = ambientOcclusion;
+        this.particleMaterial = particle;
+
+        List<BakedQuad> bakedQuadsList = new ArrayList<>();
+        for(RecordingConsumer.RecordedQuad quad : quads){
+            rotateQuad(quad.bakedQuad(), quad.pose(), bakedQuadsList);
+        }
+
+        Map<Direction, List<BakedQuad>> dirs = new EnumMap<>(Direction.class);
+        for (Direction dir : Direction.values()) {
+            dirs.put(dir, new ArrayList<>());
+        }
+        generateCullfaces(bakedQuadsList, dirs, null);
+        this.modelPart = new SimpleBakedModel(bakedQuadsList, dirs, useAo, true, false, particle, null, null);
+    }
+
     private SimpleBakedModel generateModel(Submit submit){
-        useAo = submit.ambientOcclusion();
+        this.useAo = submit.ambientOcclusion();
         ModelPart root = submit.modelPart();
 
         ModCompat.applyEMFRestPose(root, submit);
@@ -120,7 +137,7 @@ public class BlockEntityStateModel implements BakedModel{
 
         Vector3f normal = new Vector3f();
 
-            Vector3f[] positions = new Vector3f[4];
+        Vector3f[] positions = new Vector3f[4];
 
         for(ModelPart.Polygon polygon : cube.polygons){
             if (polygon.vertices.length != 4) continue;
@@ -129,50 +146,50 @@ public class BlockEntityStateModel implements BakedModel{
 
             Direction dir = getDirection(normal);
 
-                int[] packedVerticesCopy = new int[32];
-                int[] packedVertices = new int[32];
+            int[] packedVerticesCopy = new int[32];
+            int[] packedVertices = new int[32];
 
-                for (int i = 0; i < 4; i++) {
-                    ModelPart.Vertex vertex = polygon.vertices[i];
+            for (int i = 0; i < 4; i++) {
+                ModelPart.Vertex vertex = polygon.vertices[i];
 
                 Vector3f pos = new Vector3f(vertex.pos);
 
-                    Vector3f vec = pose.pose().transformPosition(pos.mul(1.0F / 16.0F));
+                Vector3f vec = pose.pose().transformPosition(pos.mul(1.0F / 16.0F));
 
-                    float u = submit.texture().getU(vertex.u);
+                float u = submit.texture().getU(vertex.u);
                 float v = submit.texture().getV(vertex.v);
 
-                    int offset = i * 8;
+                int offset = i * 8;
 
-                    packedVertices[offset + 0] = Float.floatToRawIntBits(vec.x());
-                    packedVertices[offset + 1] = Float.floatToRawIntBits(vec.y());
-                    packedVertices[offset + 2] = Float.floatToRawIntBits(vec.z());
+                packedVertices[offset + 0] = Float.floatToRawIntBits(vec.x());
+                packedVertices[offset + 1] = Float.floatToRawIntBits(vec.y());
+                packedVertices[offset + 2] = Float.floatToRawIntBits(vec.z());
 
-                    packedVertices[offset + 3] = -1;
+                packedVertices[offset + 3] = -1;
 
-                    packedVertices[offset + 4] = Float.floatToRawIntBits(u);
-                    packedVertices[offset + 5] = Float.floatToRawIntBits(v);
+                packedVertices[offset + 4] = Float.floatToRawIntBits(u);
+                packedVertices[offset + 5] = Float.floatToRawIntBits(v);
 
-                    packedVertices[offset + 6] = 0;
-                    packedVertices[offset + 7] = 0;
+                packedVertices[offset + 6] = 0;
+                packedVertices[offset + 7] = 0;
 
-                    positions[i] = vec;
-                }
+                positions[i] = vec;
+            }
 
             if (shouldSkipQuad(polygon, positions, dir, submit.blockState(), partName)) continue;
 
             if(isAxisAlignedRectangle(positions)){
                 FACE_BAKERY.recalculateWinding(packedVertices, dir);
-                }
+            }
 
-                BakedQuad baked = new BakedQuad(
-                    packedVertices,
-                    0,
-                    dir,
-                    submit.texture(),
-                    true
-                );
-                output.add(baked);
+            BakedQuad baked = new BakedQuad(
+                packedVertices,
+                0,
+                dir,
+                submit.texture(),
+                true
+            );
+            output.add(baked);
 
             if(shouldfixBfc){
                 // Same geometry but with inverted winding order so they are visible from the other side of the modelPart
@@ -188,17 +205,58 @@ public class BlockEntityStateModel implements BakedModel{
                         }
                 }
 
-                    baked = new BakedQuad(
-                        packedVerticesCopy,
-                    0,
+                baked = new BakedQuad(
+                    packedVerticesCopy,
+                0,
                     dir.getOpposite(),
                     submit.texture(),
                     true
-                    );
-                    output.add(baked);
-                }
+                );
+                output.add(baked);
             }
+        }
+    }
 
+    private void rotateQuad(BakedQuad quad, PoseStack.Pose pose, List<BakedQuad> output) {
+        int[] packedVertices = new int[32];
+
+        Vector3f normal = new Vector3f();
+
+        for (int i = 0; i < 4; i++) {
+            int offset = i * 8;
+
+            float x = Float.intBitsToFloat(quad.getVertices()[offset]);
+            float y = Float.intBitsToFloat(quad.getVertices()[offset + 1]);
+            float z = Float.intBitsToFloat(quad.getVertices()[offset + 2]);
+
+            Vector3f vec = new Vector3f(x, y, z);
+            Vector3f transformedVec = pose.pose().transformPosition(vec);
+
+            packedVertices[offset + 0] = Float.floatToRawIntBits(transformedVec.x());
+            packedVertices[offset + 1] = Float.floatToRawIntBits(transformedVec.y());
+            packedVertices[offset + 2] = Float.floatToRawIntBits(transformedVec.z());
+
+            packedVertices[offset + 3] = -1;
+
+            packedVertices[offset + 4] = quad.getVertices()[offset + 4];
+            packedVertices[offset + 5] = quad.getVertices()[offset + 5];
+
+            packedVertices[offset + 6] = quad.getVertices()[offset + 6];
+            packedVertices[offset + 7] = quad.getVertices()[offset + 7];
+        }
+
+        quad.getDirection().step().mul(pose.normal(), normal);
+
+        Direction dir = getDirection(normal);
+
+        BakedQuad bakedQuad = new BakedQuad(
+            packedVertices,
+            quad.getTintIndex(),
+            dir,
+            quad.getSprite(),
+            useAo
+        );
+        output.add(bakedQuad);
     }
 
     private static boolean shouldFixBfc(Submit submit) {

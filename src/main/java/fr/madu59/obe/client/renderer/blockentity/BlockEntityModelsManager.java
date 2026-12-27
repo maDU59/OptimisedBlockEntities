@@ -51,6 +51,7 @@ public class BlockEntityModelsManager {
             case "hanging_sign" -> SettingsManager.SIGN_AMBIENT_OCCLUSION.getValue();
             case "bed" -> SettingsManager.BED_AMBIENT_OCCLUSION.getValue();
             case "lectern" -> SettingsManager.LECTERN_AMBIENT_OCCLUSION.getValue();
+            case "pipez_pipes" -> true;
             default -> false;
         };
     }
