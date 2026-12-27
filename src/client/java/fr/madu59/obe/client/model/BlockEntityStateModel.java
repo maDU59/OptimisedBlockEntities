@@ -2,6 +2,7 @@ package fr.madu59.obe.client.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -80,91 +81,109 @@ public class BlockEntityStateModel implements BlockStateModel{
         return new SimpleModelWrapper(collection, submit.ambientOcclusion(), submit.particle());
     }
 
-    private void getBakedQuads(List<BakedQuad> output, ModelPart part, Submit submit){
+    private void getBakedQuads(List<BakedQuad> output, ModelPart root, Submit submit) {
 
-        TextureAtlasSprite sprite = submit.texture();
-
-        Material.Baked bakedMat = new Material.Baked(sprite, false);
-
-        Vector3f normal = new Vector3f();
+        Material.Baked bakedMat = new Material.Baked(submit.texture(), false);
 
         PoseStack poseStack = submit.poseStack();
         poseStack.pushPose();
 
         boolean shouldfixBfc = shouldFixBfc(submit);
 
-        part.visit(poseStack, (pose, partPath, cubeIndex, cube) -> {
+        Transparency transparency = Transparency.NONE;
+        if (submit.renderType().name.contains("_cutout")) transparency = Transparency.TRANSPARENT;
+        else if (submit.renderType().name.contains("_translucent")) transparency = Transparency.TRANSLUCENT;
 
-            String partName = partPath.substring(partPath.lastIndexOf('/') + 1);
+        MaterialInfo matInfo = MaterialInfo.of(bakedMat, transparency, -1, true, 0);
 
-            Transparency transparency = Transparency.NONE;
-            if(submit.renderType().name.contains("_cutout")) transparency = Transparency.TRANSPARENT;
-            else if(submit.renderType().name.contains("_solid")) transparency = Transparency.NONE;
-            else if(submit.renderType().name.contains("_translucent")) transparency = Transparency.TRANSLUCENT;
+        bakeModelPart(root, output, poseStack, submit, matInfo, shouldfixBfc, "");
+        poseStack.popPose();
+    }
 
-            MaterialInfo matInfo = MaterialInfo.of(bakedMat, transparency, -1, true, 0);
+    public void bakeModelPart(ModelPart part, List<BakedQuad> output, PoseStack poseStack, Submit submit, MaterialInfo matInfo, boolean shouldfixBfc, String partName) {
+        if (part.visible) {
+            if (!part.cubes.isEmpty() || !part.children.isEmpty()) {
+                poseStack.pushPose();
+                part.translateAndRotate(poseStack);
+                if (!part.skipDraw) {
+                    PoseStack.Pose pose = poseStack.last();
 
-            Vector3f[] positions = new Vector3f[4];
-            long[] uvs = new long[4];
-
-            Vector3f[] positionsCopy = new Vector3f[4];
-            long[] uvsCopy = new long[4];
-
-            for(ModelPart.Polygon polygon : cube.polygons){
-                if (polygon.vertices().length != 4) continue;
-
-                polygon.normal().mul(pose.normal(), normal);
-
-                Direction dir = getDirection(normal);
-
-                for (int i = 0; i < 4; i++) {
-                    ModelPart.Vertex vertex = polygon.vertices()[i];
-                    // From ModelPart#getExtentsForGui
-                    positions[i] = pose.pose().transformPosition(vertex.worldX(), vertex.worldY(), vertex.worldZ(), new Vector3f());
-
-                    float u = sprite.getU(vertex.u());
-                    float v = sprite.getV(vertex.v());
-                    uvs[i] = UVPair.pack(u, v);
+                    for (int i = 0; i < part.cubes.size(); i++) {
+                        bakeCube(part.cubes.get(i), output, pose, submit, matInfo, shouldfixBfc, partName);
+                    }
                 }
 
-                if (shouldSkipQuad(polygon, positions, dir, submit.blockState(), partName)) continue;
+                for (Map.Entry<String, ModelPart> entry : part.children.entrySet()) {
+                    bakeModelPart(entry.getValue(), output, poseStack, submit, matInfo, shouldfixBfc, entry.getKey());
+                }
 
+                poseStack.popPose();
+            }
+        }
+    }
+
+    public void bakeCube(ModelPart.Cube cube, List<BakedQuad> output, PoseStack.Pose pose, Submit submit, MaterialInfo matInfo, boolean shouldfixBfc, String partName) {
+
+        Vector3f normal = new Vector3f();
+
+        Vector3f[] positions = new Vector3f[4];
+        long[] uvs = new long[4];
+
+        Vector3f[] positionsCopy;
+        long[] uvsCopy;
+
+        for(ModelPart.Polygon polygon : cube.polygons){
+            if (polygon.vertices().length != 4) continue;
+
+            polygon.normal().mul(pose.normal(), normal);
+
+            Direction dir = getDirection(normal);
+
+            for (int i = 0; i < 4; i++) {
+                ModelPart.Vertex vertex = polygon.vertices()[i];
+                positions[i] = pose.pose().transformPosition(vertex.worldX(), vertex.worldY(), vertex.worldZ(), new Vector3f());
+
+                float u = submit.texture().getU(vertex.u());
+                float v = submit.texture().getV(vertex.v());
+                uvs[i] = UVPair.pack(u, v);
+            }
+
+            if (shouldSkipQuad(polygon, positions, dir, submit.blockState(), partName)) continue;
+
+            positionsCopy = positions.clone();
+            uvsCopy = uvs.clone();
+            try{
+                FaceBakery.recalculateWinding(positions, uvs, dir);
+            }
+            catch(Exception e){
+                positions = positionsCopy;
+                uvs = uvsCopy;
+            }
+
+            BakedQuad baked = new BakedQuad(
+                    positions[0], positions[1], positions[2], positions[3],
+                    uvs[0], uvs[1], uvs[2], uvs[3],
+                    dir,
+                    matInfo
+            );
+            output.add(baked);
+
+            if(shouldfixBfc){
+                // Same geometry but with inverted winding order so they are visible from the other side of the model
                 positionsCopy = positions.clone();
                 uvsCopy = uvs.clone();
                 try{
-                    FaceBakery.recalculateWinding(positions, uvs, dir);
+                    FaceBakery.recalculateWinding(positions, uvs, dir.getOpposite());
                 }
                 catch(Exception e){
-                    positions = positionsCopy;
-                    uvs = uvsCopy;
+                    positions = new Vector3f[] { positionsCopy[0], positionsCopy[3], positionsCopy[2], positionsCopy[1] };
+                    uvs = new long[] { uvsCopy[0], uvsCopy[3], uvsCopy[2], uvsCopy[1] };
                 }
 
-                BakedQuad baked = new BakedQuad(
-                        positions[0], positions[1], positions[2], positions[3],
-                        uvs[0], uvs[1], uvs[2], uvs[3],
-                        dir,
-                        matInfo
-                );
+                baked = new BakedQuad(positions[0], positions[1], positions[2], positions[3], uvs[0], uvs[1], uvs[2], uvs[3], dir.getOpposite(), matInfo);
                 output.add(baked);
-
-                if(shouldfixBfc){
-                    // Same geometry but with inverted winding order so they are visible from the other side of the model
-                    positionsCopy = positions.clone();
-                    uvsCopy = uvs.clone();
-                    try{
-                        FaceBakery.recalculateWinding(positions, uvs, dir.getOpposite());
-                    }
-                    catch(Exception e){
-                        positions = new Vector3f[] { positionsCopy[0], positionsCopy[3], positionsCopy[2], positionsCopy[1] };
-                        uvs = new long[] { uvsCopy[0], uvsCopy[3], uvsCopy[2], uvsCopy[1] };
-                    }
-
-                    baked = new BakedQuad(positions[0], positions[1], positions[2], positions[3], uvs[0], uvs[1], uvs[2], uvs[3], dir.getOpposite(), matInfo);
-                    output.add(baked);
-                }
             }
-        });
-        poseStack.popPose();
+        }
     }
 
     private static boolean shouldFixBfc(Submit submit) {

@@ -17,7 +17,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
-import fr.madu59.obe.client.renderer.misc.RenderModeManager;
 import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
 
 @Mixin(BlockEntity.class)
@@ -33,6 +32,7 @@ public abstract class BlockEntityMixin implements BlockEntityExt {
     @Unique private boolean isDummy = false;
     @Unique private boolean forceEntity = false;
     @Unique private byte specialKind = 0;
+    @Unique private boolean canFailBake = false;
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void obe$onInit(CallbackInfo ci) {
@@ -106,4 +106,7 @@ public abstract class BlockEntityMixin implements BlockEntityExt {
     @Override public void obe$isDummy(boolean bl) {
         isDummy = bl;
     }
+
+    @Override public boolean obe$canFailBake() { return canFailBake; }
+    @Override public void obe$canFailBake(boolean bl) { canFailBake = bl; }
 }

@@ -23,5 +23,8 @@ There's no performance improvement, however it is now much more compatible with 
 ## Beta 6:
 - Minor changes to make it easier to backport to older versions of Minecraft
 
+## Beta 7:
+- Minor bug fixes
+
 ## TODO before the stable release:
 - Fix potential bugs
