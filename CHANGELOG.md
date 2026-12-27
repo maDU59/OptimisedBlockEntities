@@ -1,4 +1,27 @@
 # What's new:
-- Added ja_jp translation (@kazuto06302)
-- Improved cushion optimization to add block face culling back in certain cases
-- Fixed standing signs sides sometimes being culled when they shouldn't
+2.0.0 is a major update introducing a new way of baking the block entities.
+There's no performance improvement, however it is now much more compatible with other mods including:
+- Content mods (it's far easier to add support for modded block entities)
+- Mods that modify the rendering of vanilla block entities (e.g. [Ender Christmas Plus](https://modrinth.com/mod/ender-christmas-plus))
+
+## Beta 2:
+- Improved performance of Decorated Pots
+- Fixed skeleton and wither skeleton skulls z-fighting
+
+## Beta 3:
+- Bug fixes
+- Improvements to the baking speed
+- Added existing optimizations for modded block entities back
+
+## Beta 4:
+- Improved compatibility with modded block entities relying on `level.getBlockState(BlockPos)`
+
+## Beta 5:
+- Added back EMF compatibility
+- Improved performance of Shulker Boxes
+
+## Beta 6:
+- Minor changes to make it easier to backport to older versions of Minecraft
+
+## TODO before the stable release:
+- Fix potential bugs
