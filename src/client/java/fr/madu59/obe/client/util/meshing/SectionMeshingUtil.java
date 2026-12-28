@@ -1,15 +1,16 @@
 package fr.madu59.obe.client.util.meshing;
 
-import fr.madu59.obe.client.renderer.blockentity.BlockEntityModelsManager;
-import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
-import fr.madu59.obe.client.renderer.misc.RenderModeManager;
-import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
-import fr.madu59.obe.client.resources.ResourceUtil;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+
+import fr.madu59.obe.client.renderer.blockentity.BlockEntityModelsManager;
+import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
+import fr.madu59.obe.client.renderer.misc.RenderModeManager;
+import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
+import fr.madu59.obe.client.resources.ResourceUtil;
 
 public class SectionMeshingUtil {
 
@@ -19,7 +20,7 @@ public class SectionMeshingUtil {
         if(state.hasBlockEntity() && be != null){
             BlockEntityExt ext = (BlockEntityExt) be;
             if(ext.obe$isSupported()) {
-                RenderModeManager.updateBlockEntityOnChunkRemesh(ext, sectionPos);
+                RenderModeManager.updateBlockEntityOnChunkRemesh(ext, sectionPos, state);
                 if(ext.obe$isEnabled() && ext.obe$renderModeDelayed() == RenderMode.TERRAIN && !ext.obe$forceEntity()){
                     return RenderShape.MODEL;
                 }
@@ -35,9 +36,11 @@ public class SectionMeshingUtil {
             BlockEntityExt ext = (BlockEntityExt) be;
 
             if(ext.obe$renderModeDelayed() != RenderMode.TERRAIN || !ext.obe$isSupported() || !ext.obe$isEnabled() || ext.obe$forceEntity()){
-                model = ResourceUtil.getDefaultModel(state);
+                return ResourceUtil.getDefaultModel(state);
             }
-            else if(ext.obe$hasSpecialRenderer()) model = blockEntityModelsManager.getModel(state, originalModel, be);
+            else if(ext.obe$hasSpecialRenderer()) {
+                model = blockEntityModelsManager.getModel(state, originalModel, be);
+            }
 
             if(model == null) model = ResourceUtil.getDefaultModel(state);
 

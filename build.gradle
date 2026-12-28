@@ -65,15 +65,13 @@ dependencies {
 	modImplementation "maven.modrinth:cloth-config:2xQdCMyG"
 
 	modRuntimeOnly "maven.modrinth:quad:1.2.9+1.20.4-Fabric"
-	modImplementation "maven.modrinth:more-chest-variants-lieonlion:1.5.6+1.20.2-Fabric"
+	modRuntimeOnly "maven.modrinth:more-chest-variants-lieonlion:1.5.6+1.20.2-Fabric"
 
 	modImplementation ("net.mehvahdjukaar:everycomp-fabric:1.20-2.9.20") {transitive = false}
 	modImplementation ("maven.modrinth:moonlight:1.20-2.16.34-fabric")
 	modImplementation ("maven.modrinth:amendments:Rk9Vg3PM") {transitive = false}
 
-	modImplementation "maven.modrinth:carved-wood:1.9.7-E-Fabric-1.20.1"
-
-	modCompileOnly "maven.modrinth:bclib:3.0.14"
+	modRuntimeOnly "maven.modrinth:carved-wood:1.9.7-E-Fabric-1.20.1"
 
 	modCompileOnly "maven.modrinth:vulkanmod:ZhvilXaM"
 
@@ -86,14 +84,9 @@ dependencies {
 
 	modCompileOnly "maven.modrinth:flw-vanillin:8D4rKWc2"
 
-	modCompileOnly "maven.modrinth:vanillabackport:SgvHEKg5"
-
-	modCompileOnly "maven.modrinth:oh-the-biomes-weve-gone:1.8.2-Fabric"
-
 	modCompileOnly "maven.modrinth:fwa:lAPNVbxI"
 
 	modCompileOnly "maven.modrinth:nether-chested:v8.0.4-1.20.1-Fabric"
-	modCompileOnly "maven.modrinth:echo-chest:v8.0.0-1.20.1-Fabric"
 	modCompileOnly "maven.modrinth:puzzles-lib:v8.1.36-1.20.1-Fabric"
 }
 
@@ -153,7 +146,7 @@ publishing {
 publishMods {
     file = remapJar.archiveFile
     changelog = providers.fileContents(layout.projectDirectory.file("CHANGELOG.md")).asText.get()
-    type = STABLE
+    type = BETA
 	version = project.mod_version
     modLoaders.add("fabric")
 	modLoaders.add("quilt")

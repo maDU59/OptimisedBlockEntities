@@ -2,31 +2,25 @@ package fr.madu59.obe.client.resources;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import fr.madu59.obe.client.compat.ModCompat;
-import fr.madu59.obe.client.compat.emf.EMFCompat;
-import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.model.bakery.ModelBaker;
+import fr.madu59.obe.client.registry.ModelKeyRegistry;
 import fr.madu59.obe.client.registry.Registry;
-import fr.madu59.obe.client.util.blockentity.LecternUtil;
-
-import org.jetbrains.annotations.Nullable;
 
 public class ResourceUtil{
 
     private static Map<BlockState, BakedModel> transformedModelCache = new ConcurrentHashMap<>();
     private static Map<SpecialModelCacheKey, BakedModel> transformedSpecialModelCache = new ConcurrentHashMap<>();
-    private static Map<BakedLayerKey, ModelPart> bakedLayersCache = new ConcurrentHashMap<>();
+    private static Map<Object, BakedModel> entityModelCache = new ConcurrentHashMap<>();
 
     private static ResourceLocation blockAtlas = ResourceLocation.tryParse("minecraft:textures/atlas/blocks.png");
 
@@ -41,8 +35,24 @@ public class ResourceUtil{
         return transformedModelCache.get(state);
     }
 
+    public static BakedModel getModel(BlockState state, BlockEntity be){
+        if(be == null) return ResourceUtil.getModel(state);
+        Function<BlockEntity, Object> keyFunction = ModelKeyRegistry.getKey(be.getType());
+        if(keyFunction == null) return ResourceUtil.getModel(state);
+
+        Object key = keyFunction.apply(be);
+
+        if(key == null) return ResourceUtil.getModel(state);
+
+        return ResourceUtil.getModel(state, key);
+    }
+
     public static BakedModel getModel(BlockState state, Object cacheKey){
         return transformedSpecialModelCache.get(new SpecialModelCacheKey(state, cacheKey));
+    }
+
+    public static BakedModel getEntityModel(Object key){
+        return entityModelCache.get(key);
     }
 
     public static void cache(BlockState blockState, BakedModel model){
@@ -53,25 +63,15 @@ public class ResourceUtil{
         transformedSpecialModelCache.put(new SpecialModelCacheKey(blockState, cacheKey), model);
     }
 
-    public static ModelPart bakeLayer(ModelLayerLocation modelLayerLocation, @Nullable BlockState state){
-        BlockEntityType<?> type = null;
-        if(ModCompat.isEMFLoaded() && SettingsManager.EMF_COMPAT.getValue()) type = Registry.getBlockEntityType(state);
-        BakedLayerKey key = new BakedLayerKey(modelLayerLocation, type);
-        return bakedLayersCache.computeIfAbsent(key, k -> {
-            if(k.type != null) EMFCompat.setCurrentSpecifiedModelLoading(k.type);
-            ModelPart modelPart = Minecraft.getInstance().getEntityModels().bakeLayer(k.layer);
-            if(k.layer == ModelLayers.BOOK){
-                LecternUtil.setupAnim(modelPart);
-            }
-            if(k.type != null) EMFCompat.resetCurrentSpecifiedModelLoading();
-            return modelPart;
-        });
+    public static void cache(Object cacheKey, BakedModel model){
+        entityModelCache.put(cacheKey, model);
     }
 
     public static void clearCache(){
         transformedSpecialModelCache.clear();
         transformedModelCache.clear();
-        bakedLayersCache.clear();
+        entityModelCache.clear();
+        ModelBaker.bakeModels();
     }
 
     public static BakedModel getDefaultModel(BlockState blockState){
@@ -85,5 +85,4 @@ public class ResourceUtil{
     }
 
     public record SpecialModelCacheKey(BlockState blockState, Object cacheKey) {}
-    public record BakedLayerKey( ModelLayerLocation layer, @Nullable BlockEntityType<?> type) {}
 }

@@ -1,111 +1,40 @@
 package fr.madu59.obe.client.renderer.blockentity;
 
-import fr.madu59.obe.client.registry.*;
-import net.minecraft.world.level.block.RenderShape;
-import org.jetbrains.annotations.Nullable;
+import java.util.function.Function;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.client.config.SettingsManager;
-import fr.madu59.obe.client.model.BlockEntityStateModel;
-import fr.madu59.obe.client.model.CompositeBlockStateModel;
-import fr.madu59.obe.client.registry.SpecialModelGetter.SpecialModelProvider;
+import fr.madu59.obe.client.registry.ModelKeyRegistry;
 import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
 import fr.madu59.obe.client.renderer.misc.RenderModeManager.RenderMode;
 import fr.madu59.obe.client.resources.ResourceUtil;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.DecoratedPotPatterns;
-import net.minecraft.world.level.block.state.BlockState;
 
 public class BlockEntityModelsManager {
 
-    public BlockEntityModelsManager(){}
+    public BakedModel getModel(BlockState state, BakedModel originalModel, BlockEntity be){
 
-    public @Nullable BakedModel getModel(BlockState state, BlockPos pos, BakedModel originalModel, BlockAndTintGetter level){
-        if (!state.hasBlockEntity()) return null;
-        return getModel(state, originalModel, level.getBlockEntity(pos));
-    }
-
-
-    public @Nullable BakedModel getModel(BlockState state, BakedModel originalModel, BlockEntity be){
-
-        if (be == null) return null;
+        if (be == null) return originalModel;
 
         BlockEntityExt ext = (BlockEntityExt)be;
-        if (!ext.obe$isSupported() || !ext.obe$hasSpecialRenderer() || !ext.obe$isEnabled()) return null;
+        if (!ext.obe$hasSpecialRenderer()) return originalModel;
 
         if(ext.obe$renderModeDelayed() == RenderMode.TERRAIN){
-            String group = Registry.getGroup(state);
-
-            SpecialModelBuilderGetter.SpecialModelBuilder specialModelBuilder = SpecialModelBuilderGetter.getSpecialModelProvider(state, group);
-
-            if(specialModelBuilder != null){
-                Object cacheKey = specialModelBuilder.getCacheKey(be);
-                BakedModel cached = ResourceUtil.getModel(state, cacheKey);
-                if(cached != null) return cached;
-                BakedModel model = specialModelBuilder.build(state, be, ResourceUtil.getDefaultModel(state));
-                ResourceUtil.cache(state, cacheKey, model);
-                return model;
+            Function<BlockEntity, Object> key = ModelKeyRegistry.getKey(be.getType());
+            if(key != null){
+                Object keyValue = key.apply(be);
+                if(keyValue != null){
+                    BakedModel model = ResourceUtil.getModel(state, keyValue);
+                    if(model != null) return model;
+                }
             }
 
-            SpecialModelProvider specialModelProvider = SpecialModelGetter.getSpecialModelProvider(state, group);
-
-            if(specialModelProvider != null){
-                Object cacheKey = specialModelProvider.getCacheKeyProvider().apply(be);
-                BakedModel cached = ResourceUtil.getModel(state, cacheKey);
-                if(cached != null) return cached;
-
-                PoseStack poseStack = new PoseStack();
-
-                ModelLayerLocation layerLocation = specialModelProvider.getModelLayerLocationProvider().apply(state, be);
-                if(layerLocation == null) return fail(be);
-
-                TransformationGetter.applyTransformation(state, poseStack, group);
-
-                ResourceLocation material = specialModelProvider.getMaterialProvider().apply(state, be);
-                if(material == null) return fail(be);
-
-                BakedModel model = new BlockEntityStateModel(layerLocation, material, poseStack, getAmbientOcclusion(group), state, originalModel.getParticleIcon());
-                if(specialModelProvider.shouldKeepOriginalModel()) model = new CompositeBlockStateModel(model, ResourceUtil.getDefaultModel(state));
-                ResourceUtil.cache(state, cacheKey, model);
-                return model;
-            }
+            return originalModel;
         }
 
         return originalModel;
-    }
-
-    public BakedModel getBlockModel(BlockState state, BakedModel originalModel, String group) {
-        BakedModel model = ResourceUtil.getModel(state);
-        if(model != null) return model;
-
-        BakedModel builtModel = ModelGetter.getModel(state, originalModel, group);
-        if(builtModel != null) {
-            ResourceUtil.cache(state, builtModel);
-            return builtModel;
-        }
-
-        PoseStack poseStack = new PoseStack();
-        
-        ModelLayerLocation layerLocation = ModelLayerLocationGetter.getModelLayerLocation(state, group);
-        if(layerLocation == null) return null;
-
-        ResourceLocation material = MaterialGetter.getMaterial(state, group);
-        if(material == null) return null;
-
-        TransformationGetter.applyTransformation(state, poseStack, group);
-
-        model = new BlockEntityStateModel(layerLocation, material, poseStack, getAmbientOcclusion(group), state, originalModel.getParticleIcon());
-
-        if(state.getRenderShape() == RenderShape.MODEL) model = new CompositeBlockStateModel(model, originalModel);
-        ResourceUtil.cache(state, model);
-        return model;
     }
 
     public static boolean getAmbientOcclusion(String group){
@@ -122,13 +51,8 @@ public class BlockEntityModelsManager {
             case "hanging_sign" -> SettingsManager.SIGN_AMBIENT_OCCLUSION.getValue();
             case "bed" -> SettingsManager.BED_AMBIENT_OCCLUSION.getValue();
             case "lectern" -> SettingsManager.LECTERN_AMBIENT_OCCLUSION.getValue();
+            case "pipez_pipes" -> true;
             default -> false;
         };
-    }
-
-    public @Nullable BakedModel fail(BlockEntity be){
-        ((BlockEntityExt) be).obe$hasSpecialRenderer(false);
-        ((BlockEntityExt) be).obe$renderModeDelayed(RenderMode.ENTITY);
-        return null;
     }
 }
