@@ -150,6 +150,8 @@ public class BlockEntityStateModel implements BakedModel{
             int[] packedVerticesCopy = new int[32];
             int[] packedVertices = new int[32];
 
+            int color = convertColor(submit.tint());
+
             for (int i = 0; i < 4; i++) {
                 ModelPart.Vertex vertex = polygon.vertices[i];
 
@@ -166,7 +168,7 @@ public class BlockEntityStateModel implements BakedModel{
                 packedVertices[offset + 1] = Float.floatToRawIntBits(vec.y());
                 packedVertices[offset + 2] = Float.floatToRawIntBits(vec.z());
 
-                packedVertices[offset + 3] = -1;
+                packedVertices[offset + 3] = color;
 
                 packedVertices[offset + 4] = Float.floatToRawIntBits(u);
                 packedVertices[offset + 5] = Float.floatToRawIntBits(v);
@@ -460,5 +462,12 @@ public class BlockEntityStateModel implements BakedModel{
         }
 
         return true;
+    }
+
+    private static int convertColor(int color) {
+        int r = color >> 16 & 0xFF;
+        int g = color >> 8 & 0xFF;
+        int b = color & 0xFF;
+        return 0xFF000000 | b << 16 | g << 8 | r;
     }
 }

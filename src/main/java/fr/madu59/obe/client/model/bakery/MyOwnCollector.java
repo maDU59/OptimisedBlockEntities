@@ -88,8 +88,8 @@ public class MyOwnCollector {
     }
 
     public void submitModelPart(ModelPart modelPart, PoseStack poseStack, RenderType renderType, ResourceLocation texture, int tint) {
-        if(tint != -1 && tint != 0xFFFFFF) {
-            throwOrFail("Unsupported tinted modelPart");
+        if ((tint & 0xFF000000) != 0xFF000000){
+            throwOrFail("Unsupported translucent tint");
             return;
         }
         if(renderType.name.contains("glint")) {
@@ -125,7 +125,7 @@ public class MyOwnCollector {
             throwOrFail("Missing texture in atlas for: " + texture);
             return;
         }
-        Submit submit = new Submit(modelPart, renderType, ResourceUtil.getSprite(texture), poseStack, this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity);
+        Submit submit = new Submit(modelPart, renderType, ResourceUtil.getSprite(texture), poseStack, this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity, tint);
         models.add(new BlockEntityStateModel(submit));
     }
 
