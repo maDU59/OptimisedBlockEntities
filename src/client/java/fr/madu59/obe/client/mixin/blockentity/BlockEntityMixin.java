@@ -58,18 +58,8 @@ public abstract class BlockEntityMixin {
         }
     }
 
-    @Inject(method = "loadAdditional", at = @At("TAIL"))
+    @Inject(method = "load", at = @At("TAIL"))
     private void obe$onLoadAdditional(CallbackInfo ci) {
-        BlockEntityAPI.updateModel((BlockEntity) (Object) this);
-    }
-
-    @Inject(method = "applyImplicitComponents", at = @At("TAIL"))
-    private void obe$onApplyImplicitComponents(CallbackInfo ci) {
-        BlockEntityAPI.updateModel((BlockEntity) (Object) this);
-    }
-
-    @Inject(method = "loadWithComponents", at = @At("TAIL"))
-    private void obe$onLoadWithComponents(CallbackInfo ci) {
         BlockEntityAPI.updateModel((BlockEntity) (Object) this);
     }
 

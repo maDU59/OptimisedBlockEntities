@@ -14,11 +14,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 @Mixin(ModelPart.class)
 public class ModelPartMixin {
-    @WrapMethod(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V")
-    private void obe$wrapRender(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, int k, Operation<Void> original){
+    @WrapMethod(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V")
+    private void obe$wrapRender(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h, float k, Operation<Void> original){
         if(vertexConsumer instanceof RecordingConsumer recordingConsumer) {
             ModelBaker.getCollector().submitModelPart((ModelPart) (Object) this, poseStack, recordingConsumer.getRenderType(), recordingConsumer.getMaterial(), -1);
         }
-        else original.call(poseStack, vertexConsumer, i, j, k);
+        else original.call(poseStack, vertexConsumer, i, j, f, g, h, k);
     }
 }

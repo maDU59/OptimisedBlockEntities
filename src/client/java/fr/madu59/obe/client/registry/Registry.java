@@ -176,7 +176,7 @@ public class Registry {
                 OBE.LOGGER.warn("Inconsistent BlockEntityType match detected for block {}: {}", block, matches.stream().map(BuiltInRegistries.BLOCK_ENTITY_TYPE::getKey).toList());
                 return null;
             }
-            match = sameNamespace.getFirst();
+            match = sameNamespace.get(0);
         }
         else if(matches.isEmpty()){
             match = null;
