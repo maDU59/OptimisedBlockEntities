@@ -92,6 +92,10 @@ public class MyOwnCollector {
             throwOrFail("Unsupported tinted modelPart");
             return;
         }
+        if(renderType.name.contains("glint")) {
+            throwOrFail("Unsupported glint model");
+            return;
+        }
         else if(blockEntity instanceof ShulkerBoxBlockEntity){
             if(SettingsManager.SHULKER_BOX_BLOCK_STATE_CULLING.getValue()) {
                 float scale = 1f / 0.9995f;
