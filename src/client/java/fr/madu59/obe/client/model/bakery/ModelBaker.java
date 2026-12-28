@@ -58,9 +58,9 @@ public class ModelBaker {
 
         Object key = keyFunction.apply(be);
 
-        BlockStateModel model;
-        if(key == null) model = ResourceUtil.getModel(state);
-        else model = ResourceUtil.getModel(state, key);
+        if(key == null) return null;
+
+        BlockStateModel model = ResourceUtil.getModel(state, key);
 
         if(model != null) return model;
 
