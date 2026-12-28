@@ -27,6 +27,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CopperGolemStatueBlock;
@@ -245,6 +246,7 @@ public class BlockEntityStateModel implements BlockStateModel{
             Model<?> model = submit.model();
             if(block instanceof ShulkerBoxBlock) shouldfixBfc = false;
             else if(block instanceof DecoratedPotBlock) shouldfixBfc = false;
+            else if(block instanceof BellBlock) shouldfixBfc = false;
             else if(block instanceof LecternBlock) shouldfixBfc = false;
             else if(block instanceof BannerBlock) shouldfixBfc = false;
             else if(block instanceof BedBlock) shouldfixBfc = false;
