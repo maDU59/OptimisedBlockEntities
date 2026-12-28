@@ -26,5 +26,10 @@ There's no performance improvement, however it is now much more compatible with 
 ## Beta 7:
 - Minor bug fixes
 
+## Beta 8:
+- Performance improvements
+- Bug fixes
+- Compatibility improvements
+
 ## TODO before the stable release:
 - Fix potential bugs
