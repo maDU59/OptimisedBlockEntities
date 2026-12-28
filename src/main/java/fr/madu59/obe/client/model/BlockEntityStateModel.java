@@ -140,6 +140,8 @@ public class BlockEntityStateModel implements BakedModel{
 
         Vector3f[] positions = new Vector3f[4];
 
+        int color = convertColor(submit.tint());
+
         for(ModelPart.Polygon polygon : cube.polygons){
             if (polygon.vertices.length != 4) continue;
 
@@ -149,8 +151,6 @@ public class BlockEntityStateModel implements BakedModel{
 
             int[] packedVerticesCopy = new int[32];
             int[] packedVertices = new int[32];
-
-            int color = convertColor(submit.tint());
 
             for (int i = 0; i < 4; i++) {
                 ModelPart.Vertex vertex = polygon.vertices[i];

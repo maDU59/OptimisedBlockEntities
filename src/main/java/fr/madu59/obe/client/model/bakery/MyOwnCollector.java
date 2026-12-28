@@ -92,7 +92,7 @@ public class MyOwnCollector {
             throwOrFail("Unsupported translucent tint");
             return;
         }
-        if(renderType.name.contains("glint")) {
+        if(renderType.toString().contains("glint")) {
             throwOrFail("Unsupported glint model");
             return;
         }
