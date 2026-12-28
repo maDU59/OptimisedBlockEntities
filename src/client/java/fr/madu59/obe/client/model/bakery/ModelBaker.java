@@ -24,6 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.OBEClient;
+import fr.madu59.obe.client.config.SettingsManager;
 import fr.madu59.obe.client.model.CompositeBlockStateModel;
 import fr.madu59.obe.client.registry.ModelKeyRegistry;
 import fr.madu59.obe.client.registry.Registry;
