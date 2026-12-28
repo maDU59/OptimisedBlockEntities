@@ -40,6 +40,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.client.compat.ModCompat;
 import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.model.bakery.RecordedQuad;
 import fr.madu59.obe.client.model.bakery.Submit;
 
 public class BlockEntityStateModel implements BlockStateModel{
@@ -53,6 +54,18 @@ public class BlockEntityStateModel implements BlockStateModel{
     public BlockEntityStateModel(TextureAtlasSprite particleMaterial){
         this.particleMaterial = new Material.Baked(particleMaterial, false);
         this.modelPart = null;
+    }
+
+    public BlockEntityStateModel(List<RecordedQuad> quads, Material.Baked particle, boolean ambientOcclusion){
+        this.particleMaterial = particle;
+
+        List<BakedQuad> bakedQuadsList = new ArrayList<>();
+        for(RecordedQuad quad : quads){
+            rotateQuad(quad.bakedQuad(), quad.pose(), bakedQuadsList);
+        }
+
+        QuadCollection collection = createQuadCollection(bakedQuadsList, null);
+        this.modelPart = new SimpleModelWrapper(collection, ambientOcclusion, particle);
     }
 
     public BlockEntityStateModel(Submit submit){
