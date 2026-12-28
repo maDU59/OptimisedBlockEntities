@@ -3,11 +3,9 @@ package fr.madu59.obe.client.renderer.misc;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.api.blockentity.BlockEntityAPI;
 import fr.madu59.obe.client.api.rendering.MeshingPredicatesAPI;
 import fr.madu59.obe.client.chunk.ChunkTaskHolder;
@@ -49,7 +47,7 @@ public class RenderModeManager {
     }
 
     public static void setRenderModeDelayed(BlockEntityExt ext, RenderMode mode, BlockPos pos){
-        if(ext.obe$renderModeDelayed() != mode && (mode != RenderMode.TERRAIN || canBeTerrain(ext))){
+        if(ext.obe$renderModeDelayed() != mode){
             ext.obe$renderModeDelayed(mode);
             if(!ext.obe$isDummy()){
                 if(mode == RenderMode.TERRAIN){
@@ -70,10 +68,11 @@ public class RenderModeManager {
         client.levelExtractor.blockChanged(pos, 8);
     }
 
-    public static void updateBlockEntityOnChunkRemesh(BlockEntityExt ext, SectionPos pos){
+    public static void updateBlockEntityOnChunkRemesh(BlockEntityExt ext, SectionPos pos, BlockState state){
         if(!ext.obe$isSupported()) return;
         else if(!SettingsManager.MOD_TOGGLE.getValue()) ext.obe$isEnabled(false);
         else{
+            ext.obe$forceEntity(ResourceUtil.getModel(state, (BlockEntity)ext) == null);
             String group = Registry.getGroup(((BlockEntity)ext).getType());
             if(group == null) return;
             Option<Boolean> option = SettingsManager.GROUP_TOGGLE_SETTINGS.get(group);
@@ -90,22 +89,6 @@ public class RenderModeManager {
                     ChunkTaskHolder.addTask(pos, () -> ext.obe$renderMode(ext.obe$renderModeDelayed()));
                 }
             }
-        }
-    }
-
-    public static boolean canBeTerrain(BlockEntityExt ext){
-        Level level = Minecraft.getInstance().level;
-        if(level == null) return false;
-
-        BlockEntity be = (BlockEntity)ext;
-        BlockState state = level.getBlockState(be.getBlockPos());
-
-        try {
-            return ResourceUtil.getModel(state) != null;
-        }
-        catch(Exception e){
-            OBE.LOGGER.warn("Exception while checking if block entity can be rendered as terrain: ", e);
-            return false;
         }
     }
 
