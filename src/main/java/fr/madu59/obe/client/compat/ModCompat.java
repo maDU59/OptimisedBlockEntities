@@ -16,6 +16,7 @@ import fr.madu59.obe.client.compat.immediatelyfast.ImmediatelyFastCompat;
 import fr.madu59.obe.client.compat.iris.IrisCompat;
 import fr.madu59.obe.client.compat.lootr.LootrCompat;
 import fr.madu59.obe.client.compat.pipez.PipezCompat;
+import fr.madu59.obe.client.compat.sophisticatedstorage.SophisticatedStorageCompat;
 import fr.madu59.obe.client.compat.vanillin.VanillinCompat;
 import fr.madu59.obe.client.config.SettingsManager;
 import fr.madu59.obe.client.model.bakery.Submit;
@@ -38,6 +39,7 @@ public class ModCompat {
         runSafe("amendments", () -> AmendmentsCompat.init());
         runSafe("clayworks", () -> ClayworksCompat.init());
         runSafe("framedblocks", () -> FramedBlocksCompat.init());
+        runSafe("sophisticatedstorage", () -> SophisticatedStorageCompat.init());
     }
 
     private static void runSafe(String modId, Runnable runnable){

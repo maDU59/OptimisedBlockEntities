@@ -185,7 +185,7 @@ public class BlockEntityStateModel implements BakedModel{
 
             BakedQuad baked = new BakedQuad(
                 packedVertices,
-                0,
+                -1,
                 dir,
                 submit.texture(),
                 true
@@ -208,7 +208,7 @@ public class BlockEntityStateModel implements BakedModel{
 
                 baked = new BakedQuad(
                     packedVerticesCopy,
-                0,
+                -1,
                     dir.getOpposite(),
                     submit.texture(),
                     true

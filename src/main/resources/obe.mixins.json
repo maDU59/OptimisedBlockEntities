@@ -23,6 +23,8 @@
 		"blockentity.compat.netherchested.NetherChestBlockEntityMixin",
 		"blockentity.compat.framedblocks.FramedChestBlockEntityMixin",
 		"blockentity.compat.ironchest.AbstractIronChestBlockEntityMixin",
+		"blockentity.compat.sophisticatedstorage.ChestBlockEntityMixin",
+		"blockentity.compat.sophisticatedstorage.ShulkerBoxBlockEntityMixin",
 		"blockentity.BlockEntityRendererMixin",
 		"blockentity.ext.BlockEntityMixin",
 		"blockentity.renderers.banner.BannerRendererMixin",
