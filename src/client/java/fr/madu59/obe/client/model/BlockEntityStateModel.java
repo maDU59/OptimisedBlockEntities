@@ -26,6 +26,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CopperGolemStatueBlock;
@@ -39,6 +40,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.client.compat.ModCompat;
 import fr.madu59.obe.client.config.SettingsManager;
+import fr.madu59.obe.client.model.bakery.RecordedQuad;
 import fr.madu59.obe.client.model.bakery.Submit;
 
 public class BlockEntityStateModel implements BlockStateModel{
@@ -52,6 +54,18 @@ public class BlockEntityStateModel implements BlockStateModel{
     public BlockEntityStateModel(TextureAtlasSprite particleMaterial){
         this.particleMaterial = new Material.Baked(particleMaterial, false);
         this.modelPart = null;
+    }
+
+    public BlockEntityStateModel(List<RecordedQuad> quads, Material.Baked particle, boolean ambientOcclusion){
+        this.particleMaterial = particle;
+
+        List<BakedQuad> bakedQuadsList = new ArrayList<>();
+        for(RecordedQuad quad : quads){
+            rotateQuad(quad.bakedQuad(), quad.pose(), bakedQuadsList);
+        }
+
+        QuadCollection collection = createQuadCollection(bakedQuadsList, null);
+        this.modelPart = new SimpleModelWrapper(collection, ambientOcclusion, particle);
     }
 
     public BlockEntityStateModel(Submit submit){
@@ -186,14 +200,52 @@ public class BlockEntityStateModel implements BlockStateModel{
         }
     }
 
+    private void rotateQuad(BakedQuad quad, PoseStack.Pose pose, List<BakedQuad> output) {
+        Vector3f normal = new Vector3f();
+
+        Vector3f[] positions = new Vector3f[4];
+        long[] uvs = {quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3()};
+
+        Vector3f[] positionsCopy;
+        long[] uvsCopy;
+
+        quad.direction().step().mul(pose.normal(), normal);
+
+        Direction dir = getDirection(normal);
+
+        for (int i = 0; i < 4; i++) {
+            Vector3fc vertex = quad.position(i);
+            positions[i] = pose.pose().transformPosition(vertex.x(), vertex.y(), vertex.z(), new Vector3f());
+        }
+
+        positionsCopy = positions.clone();
+        uvsCopy = uvs.clone();
+        try{
+            FaceBakery.recalculateWinding(positions, uvs, dir);
+        }
+        catch(Exception e){
+            positions = positionsCopy;
+            uvs = uvsCopy;
+        }
+
+        BakedQuad baked = new BakedQuad(
+                positions[0], positions[1], positions[2], positions[3],
+                uvs[0], uvs[1], uvs[2], uvs[3],
+                dir,
+                quad.materialInfo()
+        );
+        output.add(baked);
+    }
+
     private static boolean shouldFixBfc(Submit submit) {
-        boolean shouldfixBfc = !submit.renderType().name.contains("_cull");
+        boolean shouldfixBfc = !submit.renderType().name.contains("_cull") || submit.renderType().name.contains("_no_cull");
 
         if (SettingsManager.MODEL_OPTIMIZATION.getValue()) {
             Block block = submit.blockState().getBlock();
             Model<?> model = submit.model();
             if(block instanceof ShulkerBoxBlock) shouldfixBfc = false;
             else if(block instanceof DecoratedPotBlock) shouldfixBfc = false;
+            else if(block instanceof BellBlock) shouldfixBfc = false;
             else if(block instanceof LecternBlock) shouldfixBfc = false;
             else if(block instanceof BannerBlock) shouldfixBfc = false;
             else if(block instanceof BedBlock) shouldfixBfc = false;
