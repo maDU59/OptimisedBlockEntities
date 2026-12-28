@@ -31,5 +31,10 @@ There's no performance improvement, however it is now much more compatible with 
 - Bug fixes
 - Compatibility improvements
 
+## Beta 9:
+- Allow for tinted quads on 1.21.10 and older
+- Fixed invisible block entities when the baking failed
+- Bug fixes and performance improvements when not using Sodium or VulkanMod
+
 ## TODO before the stable release:
 - Fix potential bugs
