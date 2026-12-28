@@ -61,6 +61,7 @@ public class MyOwnCollector implements SubmitNodeCollector {
     private int order = 0;
     private BlockEntity blockEntity = null;
     private Entity entity = null;
+    private final List<RecordedQuad> quads = new ArrayList<>();
 
     @Override
     public OrderedSubmitNodeCollector order(int order) {
@@ -143,6 +144,7 @@ public class MyOwnCollector implements SubmitNodeCollector {
     }
 
     public BlockStateModel[] getModels(){
+        if(!quads.isEmpty()) models.add(new BlockEntityStateModel(quads, particleMaterial, ambientOcclusion));
         BlockStateModel[] array = this.models.toArray(new BlockStateModel[0]);
         this.clear();
         return array;
@@ -156,6 +158,7 @@ public class MyOwnCollector implements SubmitNodeCollector {
         this.ambientOcclusion = true;
         this.blockEntity = null;
         this.entity = null;
+        this.quads.clear();
     }
 
     public void setParticleMaterial(TextureAtlasSprite particleMaterial){
@@ -176,6 +179,10 @@ public class MyOwnCollector implements SubmitNodeCollector {
 
     public void setEntity(Entity entity){
         this.entity = entity;
+    }
+
+    public void putQuad(RecordedQuad quad){
+        this.quads.add(quad);
     }
 
     private <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, ResourceLocation texture, int tint) {

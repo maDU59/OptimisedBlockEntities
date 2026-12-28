@@ -33,6 +33,7 @@ public abstract class BlockEntityMixin implements BlockEntityExt {
     @Unique private boolean forceEntity = false;
     @Unique private byte specialKind = 0;
     @Unique private boolean canFailBake = false;
+    @Unique private boolean noRecording = false;
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void obe$onInit(CallbackInfo ci) {
@@ -109,4 +110,7 @@ public abstract class BlockEntityMixin implements BlockEntityExt {
 
     @Override public boolean obe$canFailBake() { return canFailBake; }
     @Override public void obe$canFailBake(boolean bl) { canFailBake = bl; }
+
+    @Override public boolean obe$noRecording() { return noRecording; }
+    @Override public void obe$noRecording(boolean bl) { noRecording = bl; }
 }

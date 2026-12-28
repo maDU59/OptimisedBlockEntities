@@ -29,4 +29,7 @@ public interface EntityExt {
 
     boolean obe$canFailBake();
     void obe$canFailBake(boolean bl);
+
+    boolean obe$noRecording();
+    void obe$noRecording(boolean bl);
 }
