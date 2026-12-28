@@ -186,8 +186,8 @@ public class MyOwnCollector implements SubmitNodeCollector {
     }
 
     private <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, ResourceLocation texture, int tint) {
-        if(tint != -1 && tint != 0xFFFFFF) {
-            throwOrFail("Unsupported tinted model");
+        if ((tint & 0xFF000000) != 0xFF000000){
+            throwOrFail("Unsupported translucent tint");
             return;
         }
         if(model instanceof BannerFlagModel) return;
@@ -234,7 +234,7 @@ public class MyOwnCollector implements SubmitNodeCollector {
             return;
         }
         model.setupAnim(state);
-        Submit submit = new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack, this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity);
+        Submit submit = new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack, this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity, tint);
         models.add(new BlockEntityStateModel(submit));
     }
 

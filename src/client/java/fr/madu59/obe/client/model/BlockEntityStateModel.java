@@ -133,6 +133,8 @@ public class BlockEntityStateModel implements BlockStateModel{
 
         Vector3f[] positions = new Vector3f[4];
 
+        int color = convertColor(submit.tint());
+
         for(ModelPart.Polygon polygon : cube.polygons){
             if (polygon.vertices().length != 4) continue;
 
@@ -156,7 +158,7 @@ public class BlockEntityStateModel implements BlockStateModel{
                 packedVertices[offset + 1] = Float.floatToRawIntBits(vec.y());
                 packedVertices[offset + 2] = Float.floatToRawIntBits(vec.z());
 
-                packedVertices[offset + 3] = -1;
+                packedVertices[offset + 3] = color;
 
                 packedVertices[offset + 4] = Float.floatToRawIntBits(u);
                 packedVertices[offset + 5] = Float.floatToRawIntBits(v);
@@ -408,5 +410,12 @@ public class BlockEntityStateModel implements BlockStateModel{
         }
 
         return true;
+    }
+
+    private static int convertColor(int color) {
+        int r = color >> 16 & 0xFF;
+        int g = color >> 8 & 0xFF;
+        int b = color & 0xFF;
+        return 0xFF000000 | b << 16 | g << 8 | r;
     }
 }
