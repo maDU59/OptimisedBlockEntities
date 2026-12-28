@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.OBEClient;
+import fr.madu59.obe.client.config.SettingsManager;
 import fr.madu59.obe.client.model.CompositeBlockStateModel;
 import fr.madu59.obe.client.registry.ModelKeyRegistry;
 import fr.madu59.obe.client.registry.Registry;
@@ -57,9 +58,9 @@ public class ModelBaker {
 
         Object key = keyFunction.apply(be);
 
-        BakedModel model;
-        if(key == null) model = ResourceUtil.getModel(state);
-        else model = ResourceUtil.getModel(state, key);
+        if(key == null) return null;
+
+        BakedModel model = ResourceUtil.getModel(state, key);
 
         if(model != null) return model;
 
@@ -74,6 +75,8 @@ public class ModelBaker {
 
     public static <E extends BlockEntity> BakedModel bakeModel(E be, BlockState state) {
         try {
+            if (((BlockEntityExt)be).obe$noRecording()) return ResourceUtil.getDefaultModel(state);
+
             BlockEntityRenderer<E> renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(be);
 
             if (renderer == null) return null;
@@ -109,7 +112,8 @@ public class ModelBaker {
             ((BlockEntityExt)be).obe$forceEntity(false);
 
             return res;
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            if(SettingsManager.DEBUG.getValue()) OBE.LOGGER.error("Error while baking model for block entity " + be.getType(), e);
             ((BlockEntityExt)be).obe$forceEntity(true);
             return null;
         } finally {
@@ -180,9 +184,9 @@ public class ModelBaker {
             if (Registry.getBlockEntityType(block.defaultBlockState()) == null) continue;
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                 BlockEntity be = eb.newBlockEntity(BlockPos.ZERO, state);
+                if (be == null || Registry.getGroup(be.getType()) == null) continue;
                 ((BlockEntityExt)be).obe$isDummy(true);
                 be.setLevel(Minecraft.getInstance().level);
-                if (be == null || Registry.getGroup(be.getType()) == null) continue;
                 BakedModel model = ModelBaker.bakeModel(be, state);
                 if(model != null) ResourceUtil.cache(state, model);
             }
