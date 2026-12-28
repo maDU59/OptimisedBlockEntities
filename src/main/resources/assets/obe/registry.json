@@ -6,6 +6,8 @@
       "minecraft:ender_chest",
       "minecraft:chest_entity",
       "minecraft:trapped_chest_entity",
+      "lolmcv:trapped_chest_tile",
+      "lolmcv:chest_tile",
       "netherchested:nether_chest",
       "echochest:echo_chest",
       "bclib:chest",
@@ -18,8 +20,29 @@
       "twilightforest:trapped_chest",
       "twilightforest:tf_chest",
       "twilightforest:tf_trapped_chest",
-      "twilightforest:skull_chest",
-      "vanillabackport:copper_chest"
+      "vanillabackport:copper_chest",
+      "platform:copper_chest",
+      "minecraft:copper_chest",
+      "ironchest:iron_chest",
+      "ironchest:gold_chest",
+      "ironchest:diamond_chest",
+      "ironchest:copper_chest",
+      "ironchest:obsidian_chest",
+      "ironchest:dirt_chest",
+      "ironchest:trapped_iron_chest",
+      "ironchest:trapped_gold_chest",
+      "ironchest:trapped_diamond_chest",
+      "ironchest:trapped_copper_chest",
+      "ironchest:trapped_obsidian_chest",
+      "ironchest:trapped_dirt_chest",
+      "zeta:variant_chest",
+      "zeta:variant_trapped_chest",
+      "zeta:lootr_variant_chest",
+      "zeta:lootr_variant_trapped_chest",
+      "quark:variant_chest",
+      "quark:variant_trapped_chest",
+      "quark:lootr_variant_chest",
+      "quark:lootr_variant_trapped_chest"
     ],
     "bell": [
       "minecraft:bell"
@@ -28,7 +51,8 @@
       "minecraft:banner"
     ],
     "lectern": [
-      "minecraft:lectern"
+      "minecraft:lectern",
+      "carved_wood:lectern"
     ],
     "skull": [
       "minecraft:skull"
@@ -42,7 +66,12 @@
     ],
     "copper_golem_statue": [
       "minecraft:copper_golem_statue",
-      "vanillabackport:copper_golem_statue"
+      "vanillabackport:copper_golem_statue",
+      "platform:copper_golem_statue"
+    ],
+    "bed": [
+      "minecraft:bed",
+      "minecraft:bed_entity"
     ]
   }
 }
