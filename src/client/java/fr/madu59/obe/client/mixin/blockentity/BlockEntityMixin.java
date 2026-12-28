@@ -1,6 +1,5 @@
 package fr.madu59.obe.client.mixin.blockentity;
 
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -39,7 +38,7 @@ public abstract class BlockEntityMixin {
 
     @Inject(method = "setLevel", at = @At("TAIL"))
     private void obe$onSetLevel(CallbackInfo ci) {
-        if (!(level instanceof ClientLevel)) return;
+        if (level == null || !level.isClientSide()) return;
 
         BlockEntityExt ext = (BlockEntityExt) (Object) this;
         if(ext.obe$isDummy()) return;
@@ -49,6 +48,8 @@ public abstract class BlockEntityMixin {
         if(group == null) return;
 
         ext.obe$isSupported(Registry.isSupported(group, be));
+
+        if(!ext.obe$isSupported()) return;
 
         if(ModelKeyRegistry.getKey(be.getType()) != null) {
             ext.obe$hasSpecialRenderer(true);
