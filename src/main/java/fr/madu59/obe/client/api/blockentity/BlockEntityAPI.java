@@ -26,10 +26,10 @@ public class BlockEntityAPI {
      * @since 2.0.0
      */
     public static void updateModel(BlockEntity be){
-        if (!(be.getLevel() instanceof ClientLevel)) return;
+        if (be.getLevel() == null || !be.getLevel().isClientSide()) return;
 
         BlockEntityExt ext = (BlockEntityExt) (Object) be;
-        if(ext.obe$isDummy()) return;
+        if(ext.obe$isDummy() || !ext.obe$isSupported()) return;
 
         if(ModelKeyRegistry.getKey(be.getType()) != null) {
             ModelBaker.updateModel(ext, null);

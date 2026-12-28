@@ -61,6 +61,4 @@ public final class RecordingConsumer implements VertexConsumer {
     public void setMaterial(TextureAtlasSprite material) {
         this.material = material;
     }
-
-    public record RecordedQuad(BakedQuad bakedQuad, PoseStack.Pose pose){};
 }

@@ -39,7 +39,7 @@ public class MyOwnCollector {
     private int order = 0;
     private BlockEntity blockEntity = null;
     private Entity entity = null;
-    private final List<RecordingConsumer.RecordedQuad> quads = new ArrayList<>();
+    private final List<RecordedQuad> quads = new ArrayList<>();
 
     public void submitModelPart(ModelPart modelPart, PoseStack poseStack, RenderType renderType, @Nullable TextureAtlasSprite sprite, int tint) {
         this.submitModelPart(modelPart, poseStack, renderType, resolveSprite(renderType, sprite), tint);
@@ -83,7 +83,7 @@ public class MyOwnCollector {
         this.entity = entity;
     }
 
-    public void putQuad(RecordingConsumer.RecordedQuad quad){
+    public void putQuad(RecordedQuad quad){
         this.quads.add(quad);
     }
 

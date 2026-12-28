@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.OBEClient;
+import fr.madu59.obe.client.config.SettingsManager;
 import fr.madu59.obe.client.model.CompositeBlockStateModel;
 import fr.madu59.obe.client.registry.ModelKeyRegistry;
 import fr.madu59.obe.client.registry.Registry;
@@ -57,9 +58,9 @@ public class ModelBaker {
 
         Object key = keyFunction.apply(be);
 
-        BakedModel model;
-        if(key == null) model = ResourceUtil.getModel(state);
-        else model = ResourceUtil.getModel(state, key);
+        if(key == null) return null;
+
+        BakedModel model = ResourceUtil.getModel(state, key);
 
         if(model != null) return model;
 
@@ -112,6 +113,7 @@ public class ModelBaker {
 
             return res;
         } catch (Throwable e) {
+            if(SettingsManager.DEBUG.getValue()) OBE.LOGGER.error("Error while baking model for block entity " + be.getType(), e);
             ((BlockEntityExt)be).obe$forceEntity(true);
             return null;
         } finally {
