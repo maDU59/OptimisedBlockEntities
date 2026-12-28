@@ -69,12 +69,6 @@
       "vanillabackport:copper_golem_statue",
       "platform:copper_golem_statue"
     ],
-    "sign": [
-      "minecraft:sign"
-    ],
-    "hanging_sign": [
-      "minecraft:hanging_sign"
-    ],
     "bed": [
       "minecraft:bed",
       "minecraft:bed_entity"
