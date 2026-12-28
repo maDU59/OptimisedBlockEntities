@@ -217,6 +217,10 @@ public class MyOwnCollector implements SubmitNodeCollector {
             throwOrFail("Unsupported tinted model");
             return;
         }
+        if(renderType.name.contains("glint")) {
+            throwOrFail("Unsupported glint model");
+            return;
+        }
         if(model instanceof BannerFlagModel) return;
         else if(model instanceof ChestModel){
             if(state instanceof Float) {
