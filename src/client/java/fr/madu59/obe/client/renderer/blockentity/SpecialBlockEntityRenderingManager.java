@@ -36,7 +36,7 @@ public class SpecialBlockEntityRenderingManager {
             }
             case 5 -> { // Spawner
                 SpawnerBlockEntity spawnerBe = (SpawnerBlockEntity)be;
-                return SettingsManager.OPTIMISED_SPAWNERS.getValue() && spawnerBe.getSpawner().getOrCreateNextSpawnData(spawnerBe.getLevel(), spawnerBe.getLevel().getRandom(), spawnerBe.getBlockPos()).getEntityToSpawn().getString("id").isEmpty();
+                return SettingsManager.OPTIMISED_SPAWNERS.getValue() && (spawnerBe.getSpawner().nextSpawnData == null || spawnerBe.getSpawner().nextSpawnData.getEntityToSpawn().getString("id").isEmpty());
             }
             case 6 -> { // Vault
                 return SettingsManager.OPTIMISED_VAULTS.getValue() && ((VaultBlockEntity)be).getSharedData().getDisplayItem().isEmpty();
