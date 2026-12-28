@@ -59,11 +59,13 @@ public class ModelBaker {
 
         Object key = keyFunction.apply(be);
 
-        if(key == null) return null;
+        BlockEntityExt ext = (BlockEntityExt) be;
+
+        if (key == null)  return null;
 
         BlockStateModel model = ResourceUtil.getModel(state, key);
 
-        if(model != null) return model;
+        if (model != null) return model;
 
         model = bakeModel(be, state);
 
@@ -104,12 +106,9 @@ public class ModelBaker {
 
             if (state.getRenderShape() == RenderShape.MODEL) res = new CompositeBlockStateModel(res, ResourceUtil.getDefaultModel(state));
 
-            ((BlockEntityExt)be).obe$forceEntity(false);
-
             return res;
         } catch (Throwable e) {
             if(SettingsManager.DEBUG.getValue()) OBE.LOGGER.error("Error while baking model for block entity " + be.getType(), e);
-            ((BlockEntityExt)be).obe$forceEntity(true);
             return null;
         } finally {
             endBake();
@@ -162,7 +161,8 @@ public class ModelBaker {
             ((EntityExt)entity).obe$forceEntity(false);
 
             return res;
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            if(SettingsManager.DEBUG.getValue()) OBE.LOGGER.error("Error while baking model for entity " + entity.getType(), e);
             ((EntityExt)entity).obe$forceEntity(true);
             return null;
         } finally {
