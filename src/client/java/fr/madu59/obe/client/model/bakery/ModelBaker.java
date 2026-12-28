@@ -75,6 +75,8 @@ public class ModelBaker {
 
     public static <E extends BlockEntity, S extends BlockEntityRenderState> BlockStateModel bakeModel(E be, BlockState state) {
         try {
+            if (((BlockEntityExt)be).obe$noRecording()) return ResourceUtil.getDefaultModel(state);
+
             BlockEntityRenderer<E, S> renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(be);
 
             if (renderer == null) return null;
