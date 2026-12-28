@@ -88,8 +88,12 @@ public class MyOwnCollector {
     }
 
     public void submitModelPart(ModelPart modelPart, PoseStack poseStack, RenderType renderType, ResourceLocation texture, int tint) {
-        if(tint != -1 && tint != 0xFFFFFF) {
-            throwOrFail("Unsupported tinted modelPart");
+        if ((tint & 0xFF000000) != 0xFF000000){
+            throwOrFail("Unsupported translucent tint");
+            return;
+        }
+        if(renderType.toString().contains("glint")) {
+            throwOrFail("Unsupported glint model");
             return;
         }
         else if(blockEntity instanceof ShulkerBoxBlockEntity){
@@ -121,7 +125,7 @@ public class MyOwnCollector {
             throwOrFail("Missing texture in atlas for: " + texture);
             return;
         }
-        Submit submit = new Submit(modelPart, renderType, ResourceUtil.getSprite(texture), poseStack, this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity);
+        Submit submit = new Submit(modelPart, renderType, ResourceUtil.getSprite(texture), poseStack, this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity, tint);
         models.add(new BlockEntityStateModel(submit));
     }
 
@@ -146,13 +150,13 @@ public class MyOwnCollector {
         return null;
     }
 
-    private void throwOrFail(String message) {
+    public void throwOrFail(String message) {
         if(this.blockEntity != null){
             if(((BlockEntityExt) this.blockEntity).obe$canFailBake()) return;
         }
         if(this.entity != null){
             if(((EntityExt) this.entity).obe$canFailBake()) return;
         }
-        throw new IllegalStateException("Unsupported tinted modelPart");
+        throw new IllegalStateException(message);
     }
 }
