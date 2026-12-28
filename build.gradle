@@ -171,8 +171,6 @@ dependencies {
 	runtimeOnly "maven.modrinth:vanillabackport:mGS7BxD4"
     runtimeOnly "maven.modrinth:platform:rh4p4ixM"
 
-    compileOnly "maven.modrinth:oh-the-biomes-weve-gone:2.6.3-NeoForge"
-
     compileOnly "maven.modrinth:fwa:rPdp8rQH"
 
     compileOnly "maven.modrinth:clayworks:4.0.3"

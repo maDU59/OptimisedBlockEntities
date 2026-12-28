@@ -153,6 +153,6 @@ public class MyOwnCollector {
         if(this.entity != null){
             if(((EntityExt) this.entity).obe$canFailBake()) return;
         }
-        throw new IllegalStateException("Unsupported tinted modelPart");
+        throw new IllegalStateException(message);
     }
 }

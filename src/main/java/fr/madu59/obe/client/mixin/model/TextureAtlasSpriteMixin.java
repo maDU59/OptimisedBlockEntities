@@ -13,7 +13,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 @Mixin(TextureAtlasSprite.class)
 public class TextureAtlasSpriteMixin {
     @WrapMethod(method = "wrap")
-    public VertexConsumer pbe$wrap(VertexConsumer vertexConsumer, Operation<VertexConsumer> original) {
+    public VertexConsumer obe$wrap(VertexConsumer vertexConsumer, Operation<VertexConsumer> original) {
         if(vertexConsumer instanceof RecordingConsumer recordingConsumer) {
             recordingConsumer.setMaterial((TextureAtlasSprite) (Object) this);
             return recordingConsumer;
