@@ -15,7 +15,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.p3pp3rf1y.sophisticatedstorage.block.ShulkerBoxBlockEntity;
 
 @Pseudo
-@Mixin(value = ShulkerBoxBlockEntity.class)
+@Mixin(value = ShulkerBoxBlockEntity.class, remap = false)
 public abstract class ShulkerBoxBlockEntityMixin {
 
     @WrapMethod(method = "updateAnimation", order = 2000)

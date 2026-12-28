@@ -11,7 +11,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.p3pp3rf1y.sophisticatedstorage.block.ChestBlockEntity;
 
 @Pseudo
-@Mixin(value = ChestBlockEntity.class)
+@Mixin(value = ChestBlockEntity.class, remap = false)
 public abstract class ChestBlockEntityMixin {
     @WrapMethod(method = "lidAnimateTick", order = 2000)
     private static void obe$lidAnimateTick(ChestBlockEntity be, Operation<Void> original) {

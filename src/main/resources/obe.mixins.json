@@ -25,6 +25,7 @@
 		"blockentity.compat.ironchest.AbstractIronChestBlockEntityMixin",
 		"blockentity.compat.sophisticatedstorage.ChestBlockEntityMixin",
 		"blockentity.compat.sophisticatedstorage.ShulkerBoxBlockEntityMixin",
+		"blockentity.compat.sophisticatedstorage.StorageBlockEntityMixin",
 		"blockentity.BlockEntityRendererMixin",
 		"blockentity.ext.BlockEntityMixin",
 		"blockentity.renderers.banner.BannerRendererMixin",

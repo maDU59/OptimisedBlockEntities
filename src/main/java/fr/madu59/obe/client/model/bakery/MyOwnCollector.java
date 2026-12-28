@@ -146,7 +146,7 @@ public class MyOwnCollector {
         return null;
     }
 
-    private void throwOrFail(String message) {
+    public void throwOrFail(String message) {
         if(this.blockEntity != null){
             if(((BlockEntityExt) this.blockEntity).obe$canFailBake()) return;
         }
