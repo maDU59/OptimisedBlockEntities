@@ -17,7 +17,7 @@ public class ModelMixin {
     @WrapMethod(method = "renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V")
     private void obe$wrapRender(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, int k, Operation<Void> original){
         if(vertexConsumer instanceof RecordingConsumer recordingConsumer) {
-            ModelBaker.getCollector().submitModel((Model) (Object) this, poseStack, recordingConsumer.getRenderType(), recordingConsumer.getMaterial(), -1);
+            ModelBaker.getCollector().submitModel((Model) (Object) this, poseStack, recordingConsumer.getRenderType(), recordingConsumer.getMaterial(), k);
         }
         else original.call(poseStack, vertexConsumer, i, j, k);
     }
