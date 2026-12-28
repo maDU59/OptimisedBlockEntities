@@ -8,7 +8,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.api.blockentity.BlockEntityAPI;
 import fr.madu59.obe.client.api.rendering.MeshingPredicatesAPI;
 import fr.madu59.obe.client.chunk.ChunkTaskHolder;
@@ -102,13 +101,7 @@ public class RenderModeManager {
         BlockEntity be = (BlockEntity)ext;
         BlockState state = level.getBlockState(be.getBlockPos());
 
-        try {
-            return ResourceUtil.getModel(state) != null;
-        }
-        catch(Exception e){
-            OBE.LOGGER.warn("Exception while checking if block entity can be rendered as terrain: ", e);
-            return false;
-        }
+        return ResourceUtil.getModel(state) != null;
     }
 
     public static enum RenderMode {
