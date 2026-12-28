@@ -58,15 +58,14 @@ public abstract class BuildTaskMixin {
         return SectionMeshingUtil.getCorrectedRenderShape(state, beRef.get(), SectionPos.of(startPos), original.call(state));
     }
 
-    @Inject(method = "handleBlockEntity", at = @At("HEAD"), cancellable = true)
-    private void obe$suppressEntityRender(CompileResult compileResult, BlockEntity be, CallbackInfo ci) {
+    @WrapOperation(method = "compile", at = @At(value = "INVOKE", target = "Lnet/vulkanmod/render/chunk/build/task/BuildTask;handleBlockEntity(Lnet/vulkanmod/render/chunk/build/task/CompileResult;Lnet/minecraft/world/level/block/entity/BlockEntity;)V"))
+    private <E extends BlockEntity> void obe$suppressEntityRender(BuildTask instance, CompileResult compileResult, E be, Operation<Void> original, @Local BlockState state) {
         BlockEntityExt ext = (BlockEntityExt) be;
         if(ext != null && ext.obe$isSupported()){
-            RenderModeManager.updateBlockEntityOnChunkRemesh(ext, SectionPos.of(be.getBlockPos()));
+            RenderModeManager.updateBlockEntityOnChunkRemesh(ext, SectionPos.of(be.getBlockPos()), state);
         }
-        if(ext != null && ext.obe$isEnabled() && (!(ext.obe$forceEntity() || !ext.obe$isSupported() || ext.obe$renderModeDelayed() == RenderMode.ENTITY || ext.obe$renderBoth()))) {
-            ci.cancel();
-        }
+        if(ext != null && ext.obe$isEnabled() && (!(ext.obe$forceEntity() || !ext.obe$isSupported() || ext.obe$renderModeDelayed() == RenderMode.ENTITY || ext.obe$renderBoth() || ResourceUtil.getModel(state, be) == null))) {}
+        else original.call(instance, compileResult, be);
     }
 
     @Inject(method = "compile", at = @At(value = "INVOKE", target = "Lnet/vulkanmod/render/chunk/build/RenderRegion;loadBlockStates()V"))

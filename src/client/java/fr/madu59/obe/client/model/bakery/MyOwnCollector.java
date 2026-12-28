@@ -213,6 +213,7 @@ public class MyOwnCollector implements SubmitNodeCollector {
     }
 
     private <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, Identifier texture, int tint) {
+        if(model instanceof BannerFlagModel) return;
         if(tint != -1 && tint != 0xFFFFFF) {
             throwOrFail("Unsupported tinted model");
             return;
@@ -221,8 +222,7 @@ public class MyOwnCollector implements SubmitNodeCollector {
             throwOrFail("Unsupported glint model");
             return;
         }
-        if(model instanceof BannerFlagModel) return;
-        else if(model instanceof ChestModel){
+        if(model instanceof ChestModel){
             if(state instanceof Float) {
                 state = (S) Float.valueOf(0f);
             }

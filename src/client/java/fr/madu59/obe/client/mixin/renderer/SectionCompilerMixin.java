@@ -28,7 +28,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import fr.madu59.obe.client.chunk.ChunkTaskHolder;
@@ -79,15 +78,14 @@ public abstract class SectionCompilerMixin {
         original.call(instance, output, x, y, z, level, pos, state, model, seed);
     }
 
-    @Inject(method = "handleBlockEntity", at = @At("HEAD"), cancellable = true)
-    private <E extends BlockEntity> void obe$suppressEntityRender(Results results, E be, CallbackInfo ci) {
+    @WrapOperation(method = "compile", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/chunk/SectionCompiler;handleBlockEntity(Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;Lnet/minecraft/world/level/block/entity/BlockEntity;)V"))
+    private <E extends BlockEntity> void obe$suppressEntityRender(SectionCompiler instance, Results results, E be, Operation<Void> original, @Local BlockState state) {
         BlockEntityExt ext = (BlockEntityExt) be;
         if(ext != null && ext.obe$isSupported()){
-            RenderModeManager.updateBlockEntityOnChunkRemesh(ext, SectionPos.of(be.getBlockPos()));
+            RenderModeManager.updateBlockEntityOnChunkRemesh(ext, SectionPos.of(be.getBlockPos()), state);
         }
-        if(ext != null && ext.obe$isEnabled() && (!(ext.obe$forceEntity() || !ext.obe$isSupported() || ext.obe$renderModeDelayed() == RenderMode.ENTITY || ext.obe$renderBoth()))) {
-            ci.cancel();
-        }
+        if(ext != null && ext.obe$isEnabled() && (!(ext.obe$forceEntity() || !ext.obe$isSupported() || ext.obe$renderModeDelayed() == RenderMode.ENTITY || ext.obe$renderBoth() || ResourceUtil.getModel(state, be) == null))) {}
+        else original.call(instance, results, be);
     }
 
     @Inject(
