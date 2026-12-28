@@ -20,7 +20,7 @@ public class SectionMeshingUtil {
         if(state.hasBlockEntity() && be != null){
             BlockEntityExt ext = (BlockEntityExt) be;
             if(ext.obe$isSupported()) {
-                RenderModeManager.updateBlockEntityOnChunkRemesh(ext, sectionPos);
+                RenderModeManager.updateBlockEntityOnChunkRemesh(ext, sectionPos, state);
                 if(ext.obe$isEnabled() && ext.obe$renderModeDelayed() == RenderMode.TERRAIN && !ext.obe$forceEntity()){
                     return RenderShape.MODEL;
                 }
@@ -35,7 +35,7 @@ public class SectionMeshingUtil {
             BlockStateModel model = originalModel;
             BlockEntityExt ext = (BlockEntityExt) be;
 
-            if(ext.obe$renderModeDelayed() != RenderMode.TERRAIN || ResourceUtil.getModel(state) == null || !ext.obe$isSupported() || !ext.obe$isEnabled() || ext.obe$forceEntity()){
+            if(ext.obe$renderModeDelayed() != RenderMode.TERRAIN || !ext.obe$isSupported() || !ext.obe$isEnabled() || ext.obe$forceEntity()){
                 return ResourceUtil.getDefaultModel(state);
             }
             else if(ext.obe$hasSpecialRenderer()) {
