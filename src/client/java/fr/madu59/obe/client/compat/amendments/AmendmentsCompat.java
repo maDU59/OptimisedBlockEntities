@@ -1,16 +1,14 @@
 package fr.madu59.obe.client.compat.amendments;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
+
 import fr.madu59.obe.client.api.rendering.MeshingPredicatesAPI;
+
 import net.mehvahdjukaar.amendments.common.ExtendedHangingSign;
 import net.mehvahdjukaar.amendments.common.IBellConnection;
 import net.mehvahdjukaar.amendments.configs.ClientConfigs;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
 public class AmendmentsCompat {
-    public static boolean isPixelConsistentSign(net.minecraft.world.level.block.state.BlockState state) {
-        return ClientConfigs.isPixelConsistentSign(state);
-    }
-
     public static boolean isSwingingHangingSign(BlockEntity be){
         return ClientConfigs.hasCustomHangingSignRenderer() && isExtendedHangingSign(be);
     }
