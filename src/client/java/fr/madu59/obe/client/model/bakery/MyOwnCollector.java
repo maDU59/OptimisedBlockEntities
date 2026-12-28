@@ -314,6 +314,6 @@ public class MyOwnCollector implements SubmitNodeCollector {
         if(this.entity != null){
             if(((EntityExt) this.entity).obe$canFailBake()) return;
         }
-        throw new IllegalStateException("Unsupported tinted model");
+        throw new IllegalStateException(message);
     }
 }
