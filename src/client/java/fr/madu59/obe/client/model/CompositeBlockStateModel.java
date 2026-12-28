@@ -31,6 +31,15 @@ public class CompositeBlockStateModel implements BakedModel {
     }
 
     @Override
+    public boolean isVanillaAdapter() {
+        boolean res = true;
+        for(BakedModel model : models){
+            res = res && model.isVanillaAdapter();
+        }
+        return res;
+    }
+
+    @Override
     public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource random) {
         List<BakedQuad> output = new ArrayList<>();
 
