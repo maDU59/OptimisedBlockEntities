@@ -1,19 +1,29 @@
 package fr.madu59.obe.client.config;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.reflect.TypeToken;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.lang.reflect.Type;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+import net.minecraft.client.Minecraft;
 
 import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.compat.ModCompat;
 import fr.madu59.obe.client.platform.PlatformHelper;
 import fr.madu59.obe.client.resources.ResourceUtil;
-import net.minecraft.client.Minecraft;
 
-import java.io.*;
-import java.lang.reflect.Type;
-import java.nio.file.*;
-import java.util.*;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
 
 public class SettingsManager {
 
@@ -39,6 +49,12 @@ public class SettingsManager {
         "obe.config.option.mod_toggle",
         true,
         RELOAD_RESOURCES_ACTION
+    );
+
+    public static Option<Boolean> DEBUG = loadOptionWithDefaults("debug",
+            "obe.config.option.debug",
+            false,
+            EMPTY_ACTION
     );
     
     public static Option<Boolean> EMF_COMPAT = loadOptionWithDefaults("emf_compat",

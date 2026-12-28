@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.OBEClient;
 import fr.madu59.obe.client.config.SettingsManager;
 import fr.madu59.obe.client.model.CompositeBlockStateModel;
@@ -107,6 +108,7 @@ public class ModelBaker {
 
             return res;
         } catch (Throwable e) {
+            if(SettingsManager.DEBUG.getValue()) OBE.LOGGER.error("Error while baking model for block entity " + be.getType(), e);
             ((BlockEntityExt)be).obe$forceEntity(true);
             return null;
         } finally {
