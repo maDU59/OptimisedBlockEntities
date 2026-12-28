@@ -10,7 +10,6 @@ import net.minecraft.client.model.SkullModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BannerRenderer;
 import net.minecraft.client.renderer.blockentity.ShulkerBoxRenderer;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -22,7 +21,6 @@ import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.WallSkullBlock;
-import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -98,8 +96,12 @@ public class MyOwnCollector {
     }
 
     public void submitModel(Model model, PoseStack poseStack, RenderType renderType, ResourceLocation texture, int tint) {
-        if(tint != -1 && tint != 0xFFFFFF) {
-            throwOrFail("Unsupported tinted model");
+        if ((tint & 0xFF000000) != 0xFF000000){
+            throwOrFail("Unsupported translucent tint");
+            return;
+        }
+        if(renderType.toString().contains("glint")) {
+            throwOrFail("Unsupported glint model");
             return;
         }
         if(model instanceof ChestModel) {
@@ -135,7 +137,7 @@ public class MyOwnCollector {
             throwOrFail("Missing texture in atlas for: " + texture);
             return;
         }
-        Submit submit = new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack, this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity);
+        Submit submit = new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack, this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity, tint);
         models.add(new BlockEntityStateModel(submit));
     }
 
@@ -160,13 +162,13 @@ public class MyOwnCollector {
         return null;
     }
 
-    private void throwOrFail(String message) {
+    public void throwOrFail(String message) {
         if(this.blockEntity != null){
             if(((BlockEntityExt) this.blockEntity).obe$canFailBake()) return;
         }
         if(this.entity != null){
             if(((EntityExt) this.entity).obe$canFailBake()) return;
         }
-        throw new IllegalStateException("Unsupported tinted model");
+        throw new IllegalStateException(message);
     }
 }

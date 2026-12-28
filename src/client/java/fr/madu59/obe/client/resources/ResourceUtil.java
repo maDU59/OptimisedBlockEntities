@@ -2,15 +2,18 @@ package fr.madu59.obe.client.resources;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.client.model.bakery.ModelBaker;
+import fr.madu59.obe.client.registry.ModelKeyRegistry;
 import fr.madu59.obe.client.registry.Registry;
 
 public class ResourceUtil{
@@ -30,6 +33,18 @@ public class ResourceUtil{
 
     public static BakedModel getModel(BlockState state){
         return transformedModelCache.get(state);
+    }
+
+    public static BakedModel getModel(BlockState state, BlockEntity be){
+        if(be == null) return ResourceUtil.getModel(state);
+        Function<BlockEntity, Object> keyFunction = ModelKeyRegistry.getKey(be.getType());
+        if(keyFunction == null) return ResourceUtil.getModel(state);
+
+        Object key = keyFunction.apply(be);
+
+        if(key == null) return ResourceUtil.getModel(state);
+
+        return ResourceUtil.getModel(state, key);
     }
 
     public static BakedModel getModel(BlockState state, Object cacheKey){
