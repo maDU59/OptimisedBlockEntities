@@ -1,7 +1,9 @@
 package fr.madu59.obe.client.model.bakery;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 public final class RecordingConsumer implements VertexConsumer {
@@ -40,6 +42,12 @@ public final class RecordingConsumer implements VertexConsumer {
     @Override
     public VertexConsumer setNormal(float f, float g, float h) {
         return this;
+    }
+
+    @Override
+    public void putBulkData(PoseStack.Pose pose, BakedQuad quad, float[] brightness, float r, float g, float b, float a, int[] lightmapCoord, int overlay, boolean reuse) {
+        if(r != 1.0f || g != 1.0f || b != 1.0f || a != 1.0f) throw new IllegalStateException("RecordingConsumer does not support colored quads");
+        ModelBaker.getCollector().putQuad(new RecordedQuad(quad, pose));
     }
 
     public RenderType getRenderType() {

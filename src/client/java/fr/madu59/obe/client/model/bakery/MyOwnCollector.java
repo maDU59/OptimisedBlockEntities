@@ -44,6 +44,7 @@ public class MyOwnCollector {
     private int order = 0;
     private BlockEntity blockEntity = null;
     private Entity entity = null;
+    private final List<RecordedQuad> quads = new ArrayList<>();
 
     public void submitModelPart(ModelPart modelPart, PoseStack poseStack, RenderType renderType, @Nullable TextureAtlasSprite sprite, int tint) {
         Model.Simple model = new Model.Simple(modelPart, var1 -> renderType);
@@ -55,6 +56,7 @@ public class MyOwnCollector {
     }
 
     public BakedModel[] getModels(){
+        if(!quads.isEmpty()) models.add(new BlockEntityStateModel(quads, particleMaterial, ambientOcclusion));
         BakedModel[] array = this.models.toArray(new BakedModel[0]);
         this.clear();
         return array;
@@ -68,6 +70,7 @@ public class MyOwnCollector {
         this.ambientOcclusion = true;
         this.blockEntity = null;
         this.entity = null;
+        this.quads.clear();
     }
 
     public void setParticleMaterial(TextureAtlasSprite particleMaterial){
@@ -88,6 +91,10 @@ public class MyOwnCollector {
 
     public void setEntity(Entity entity){
         this.entity = entity;
+    }
+
+    public void putQuad(RecordedQuad quad){
+        this.quads.add(quad);
     }
 
     public void submitModel(Model model, PoseStack poseStack, RenderType renderType, ResourceLocation texture, int tint) {
