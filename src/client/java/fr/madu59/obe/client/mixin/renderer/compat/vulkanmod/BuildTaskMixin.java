@@ -64,7 +64,7 @@ public abstract class BuildTaskMixin {
         if(ext != null && ext.obe$isSupported()){
             RenderModeManager.updateBlockEntityOnChunkRemesh(ext, SectionPos.of(be.getBlockPos()), state);
         }
-        if(ext != null && ext.obe$isEnabled() && (!(ext.obe$forceEntity() || !ext.obe$isSupported() || ext.obe$renderModeDelayed() == RenderMode.ENTITY || ext.obe$renderBoth() || ResourceUtil.getModel(state, be) == null))) {}
+        if(ext != null && ext.obe$isEnabled() && (!(ext.obe$forceEntity() || !ext.obe$isSupported() || ext.obe$renderModeDelayed() == RenderMode.ENTITY || ext.obe$renderBoth()))) {}
         else original.call(instance, compileResult, be);
     }
 
