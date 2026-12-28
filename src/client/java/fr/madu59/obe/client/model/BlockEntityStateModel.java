@@ -54,7 +54,7 @@ public class BlockEntityStateModel implements BlockStateModel {
         this.modelPart = null;
     }
 
-    public BlockEntityStateModel(List<RecordedQuad> quads, Material.Baked particle, boolean ambientOcclusion){
+    public BlockEntityStateModel(List<RecordedQuad> quads, TextureAtlasSprite particle, boolean ambientOcclusion){
         this.particleMaterial = particle;
 
         List<BakedQuad> bakedQuadsList = new ArrayList<>();
@@ -226,8 +226,11 @@ public class BlockEntityStateModel implements BlockStateModel {
         BakedQuad baked = new BakedQuad(
                 positions[0], positions[1], positions[2], positions[3],
                 uvs[0], uvs[1], uvs[2], uvs[3],
+                quad.tintIndex(),
                 dir,
-                quad.materialInfo()
+                quad.sprite(),
+                quad.shade(),
+                quad.lightEmission()
         );
         output.add(baked);
     }
