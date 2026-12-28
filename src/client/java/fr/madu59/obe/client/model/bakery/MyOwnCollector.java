@@ -186,12 +186,16 @@ public class MyOwnCollector implements SubmitNodeCollector {
     }
 
     private <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, ResourceLocation texture, int tint) {
+        if(model instanceof BannerFlagModel) return;
         if ((tint & 0xFF000000) != 0xFF000000){
             throwOrFail("Unsupported translucent tint");
             return;
         }
-        if(model instanceof BannerFlagModel) return;
-        else if(model instanceof ChestModel){
+        if(renderType.getName().contains("glint")) {
+            throwOrFail("Unsupported glint model");
+            return;
+        }
+        if(model instanceof ChestModel){
             if(state instanceof Float) {
                 state = (S) Float.valueOf(0f);
             }
@@ -259,13 +263,13 @@ public class MyOwnCollector implements SubmitNodeCollector {
         return null;
     }
 
-    private void throwOrFail(String message) {
+    public void throwOrFail(String message) {
         if(this.blockEntity != null){
             if(((BlockEntityExt) this.blockEntity).obe$canFailBake()) return;
         }
         if(this.entity != null){
             if(((EntityExt) this.entity).obe$canFailBake()) return;
         }
-        throw new IllegalStateException("Unsupported tinted model");
+        throw new IllegalStateException(message);
     }
 }
