@@ -107,7 +107,7 @@ public class BlockEntityStateModel implements BlockStateModel{
         boolean isEmissive = isEmissive(submit);
 
         Transparency transparency = Transparency.NONE;
-        if (submit.renderType().name.contains("_cutout")) transparency = Transparency.TRANSPARENT;
+        if (submit.renderType().name.contains("_cutout") || submit.renderType().name.equals("eyes")) transparency = Transparency.TRANSPARENT;
         else if (submit.renderType().name.contains("_translucent")) transparency = Transparency.TRANSLUCENT;
 
         MaterialInfo matInfo = MaterialInfo.of(bakedMat, transparency, -1, isEmissive? Direction.UP : null, isEmissive? 15 : 0);
