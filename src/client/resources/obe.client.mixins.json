@@ -15,6 +15,7 @@
 		"blockentity.bed.BedBlockEntityMixin",
 		"blockentity.chest.ChestBlockEntityMixin",
 		"blockentity.chest.EnderChestBlockEntityMixin",
+		"blockentity.decoratedpot.DecoratedPotMixin",
 		"blockentity.shulkerbox.ShulkerBoxBlockEntityMixin",
 		"blockentity.sign.SignTextMixin",
 		"blockentity.compat.lootr.LootrChestBlockEntityMixin",

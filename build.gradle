@@ -67,8 +67,8 @@ dependencies {
 	modRuntimeOnly "maven.modrinth:quad:1.2.9+1.20.4-Fabric"
 	modRuntimeOnly "maven.modrinth:more-chest-variants-lieonlion:1.5.6+1.20.2-Fabric"
 
-	modImplementation ("net.mehvahdjukaar:everycomp-fabric:1.20-2.9.20") {transitive = false}
-	modImplementation ("maven.modrinth:moonlight:1.20-2.16.34-fabric")
+	modImplementation ("net.mehvahdjukaar:everycomp-fabric:1.20-2.9.32") {transitive = false}
+	modImplementation ("maven.modrinth:moonlight:1.20-2.16.41-fabric")
 	modImplementation ("maven.modrinth:amendments:Rk9Vg3PM") {transitive = false}
 
 	modRuntimeOnly "maven.modrinth:carved-wood:1.9.7-E-Fabric-1.20.1"
