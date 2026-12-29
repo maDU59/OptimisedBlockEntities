@@ -12,6 +12,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelPart.Polygon;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.FaceBakery;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
@@ -99,12 +100,13 @@ public class BlockEntityStateModel implements BakedModel{
         poseStack.pushPose();
 
         boolean shouldfixBfc = shouldFixBfc(submit);
+        boolean isEmissive = isEmissive(submit);
 
-        bakeModelPart(root, output, poseStack, submit, shouldfixBfc, "");
+        bakeModelPart(root, output, poseStack, submit, shouldfixBfc, isEmissive, "");
         poseStack.popPose();
     }
 
-    public void bakeModelPart(ModelPart part, List<BakedQuad> output, PoseStack poseStack, Submit submit, boolean shouldfixBfc, String partName) {
+    public void bakeModelPart(ModelPart part, List<BakedQuad> output, PoseStack poseStack, Submit submit, boolean shouldfixBfc, boolean isEmissive, String partName) {
         if (part.visible) {
             if (!part.cubes.isEmpty() || !part.children.isEmpty()) {
                 poseStack.pushPose();
@@ -113,12 +115,12 @@ public class BlockEntityStateModel implements BakedModel{
                     PoseStack.Pose pose = poseStack.last();
 
                     for (int i = 0; i < part.cubes.size(); i++) {
-                        bakeCube(part.cubes.get(i), output, pose, submit, shouldfixBfc, partName);
+                        bakeCube(part.cubes.get(i), output, pose, submit, shouldfixBfc, isEmissive, partName);
                     }
                 }
 
                 for (Map.Entry<String, ModelPart> entry : part.children.entrySet()) {
-                    bakeModelPart(entry.getValue(), output, poseStack, submit, shouldfixBfc, entry.getKey());
+                    bakeModelPart(entry.getValue(), output, poseStack, submit, shouldfixBfc, isEmissive, entry.getKey());
                 }
 
                 poseStack.popPose();
@@ -126,7 +128,7 @@ public class BlockEntityStateModel implements BakedModel{
         }
     }
 
-    public void bakeCube(ModelPart.Cube cube, List<BakedQuad> output, PoseStack.Pose pose, Submit submit, boolean shouldfixBfc, String partName) {
+    public void bakeCube(ModelPart.Cube cube, List<BakedQuad> output, PoseStack.Pose pose, Submit submit, boolean shouldfixBfc, boolean isEmissive, String partName) {
 
         Vector3f normal = new Vector3f();
 
@@ -165,7 +167,7 @@ public class BlockEntityStateModel implements BakedModel{
                 packedVertices[offset + 4] = Float.floatToRawIntBits(u);
                 packedVertices[offset + 5] = Float.floatToRawIntBits(v);
 
-                packedVertices[offset + 6] = 0;
+                packedVertices[offset + 6] = isEmissive? LightTexture.pack(15, 15) : 0;
                 packedVertices[offset + 7] = 0;
 
                 positions[i] = vec;
@@ -182,8 +184,8 @@ public class BlockEntityStateModel implements BakedModel{
                     0,
                     dir,
                     submit.texture(),
-                    true,
-                    0
+                    !isEmissive,
+                    isEmissive? 15 : 0
             );
             output.add(baked);
 
@@ -206,7 +208,7 @@ public class BlockEntityStateModel implements BakedModel{
                     0,
                     dir.getOpposite(),
                     submit.texture(),
-                    true,
+                    !isEmissive, isEmissive? 15 :
                     0
                 );
                 output.add(baked);
@@ -276,6 +278,10 @@ public class BlockEntityStateModel implements BakedModel{
             else if(block instanceof StandingSignBlock || block instanceof WallSignBlock) shouldfixBfc = false;
         }
         return shouldfixBfc;
+    }
+
+    private static boolean isEmissive(Submit submit) {
+        return submit.renderType().getName().contains("eyes") || submit.renderType().getName().contains("emissive");
     }
 
     private Direction getDirection(Vector3fc vec){
