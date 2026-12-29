@@ -11,6 +11,7 @@ import org.joml.Vector3fc;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelPart.Polygon;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.FaceBakery;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
@@ -170,7 +171,7 @@ public class BlockEntityStateModel implements BakedModel{
                 packedVertices[offset + 4] = Float.floatToRawIntBits(u);
                 packedVertices[offset + 5] = Float.floatToRawIntBits(v);
 
-                packedVertices[offset + 6] = 0;
+                packedVertices[offset + 6] = isEmissive? LightTexture.pack(15, 15) : 0;
                 packedVertices[offset + 7] = 0;
 
                 positions[i] = vec;
