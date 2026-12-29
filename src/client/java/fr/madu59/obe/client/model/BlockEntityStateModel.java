@@ -103,12 +103,13 @@ public class BlockEntityStateModel implements BlockStateModel{
         poseStack.pushPose();
 
         boolean shouldfixBfc = shouldFixBfc(submit);
+        boolean isEmissive = isEmissive(submit);
 
         Transparency transparency = Transparency.NONE;
         if (submit.renderType().name.contains("_cutout")) transparency = Transparency.TRANSPARENT;
         else if (submit.renderType().name.contains("_translucent")) transparency = Transparency.TRANSLUCENT;
 
-        MaterialInfo matInfo = MaterialInfo.of(bakedMat, transparency, -1, true, 0);
+        MaterialInfo matInfo = MaterialInfo.of(bakedMat, transparency, -1, isEmissive? false : true, isEmissive? 15 : 0);
 
         bakeModelPart(root, output, poseStack, submit, matInfo, shouldfixBfc, "");
         poseStack.popPose();
@@ -253,6 +254,10 @@ public class BlockEntityStateModel implements BlockStateModel{
             else if(block instanceof CopperGolemStatueBlock) shouldfixBfc = false;
         }
         return shouldfixBfc;
+    }
+
+    private static boolean isEmissive(Submit submit) {
+        return submit.renderType().name.contains("eyes") || submit.renderType().name.contains("emissive");
     }
 
     private Direction getDirection(Vector3fc vec){
