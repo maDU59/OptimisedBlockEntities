@@ -280,7 +280,7 @@ public class BlockEntityStateModel implements BlockStateModel{
     }
 
     private static boolean isEmissive(Submit submit) {
-        return submit.renderType().name.contains("eyes") || submit.renderType().name.contains("emissive");
+        return submit.renderType().getName().contains("eyes") || submit.renderType().getName().contains("emissive");
     }
 
     private Direction getDirection(Vector3fc vec){
