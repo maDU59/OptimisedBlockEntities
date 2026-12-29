@@ -58,11 +58,6 @@ public abstract class BlockEntityMixin {
         }
     }
 
-    @Inject(method = "load", at = @At("TAIL"))
-    private void obe$onLoadAdditional(CallbackInfo ci) {
-        BlockEntityAPI.updateModel((BlockEntity) (Object) this);
-    }
-
     @Inject(method = "setChanged()V", at = @At("TAIL"))
     private void obe$onSetChanged(CallbackInfo ci) {
         BlockEntityAPI.updateModel((BlockEntity) (Object) this);
