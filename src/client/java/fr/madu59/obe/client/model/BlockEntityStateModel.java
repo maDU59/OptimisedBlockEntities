@@ -1,7 +1,6 @@
 package fr.madu59.obe.client.model;
 
 import java.util.ArrayList;
-
 import java.util.List;
 import java.util.Map;
 
@@ -101,12 +100,13 @@ public class BlockEntityStateModel implements BlockStateModel {
         poseStack.pushPose();
 
         boolean shouldfixBfc = shouldFixBfc(submit);
+        boolean isEmissive = isEmissive(submit);
 
-        bakeModelPart(root, output, poseStack, submit, shouldfixBfc, "");
+        bakeModelPart(root, output, poseStack, submit, shouldfixBfc, isEmissive, "");
         poseStack.popPose();
     }
 
-    public void bakeModelPart(ModelPart part, List<BakedQuad> output, PoseStack poseStack, Submit submit, boolean shouldfixBfc, String partName) {
+    public void bakeModelPart(ModelPart part, List<BakedQuad> output, PoseStack poseStack, Submit submit, boolean shouldfixBfc, boolean isEmissive, String partName) {
         if (part.visible) {
             if (!part.cubes.isEmpty() || !part.children.isEmpty()) {
                 poseStack.pushPose();
@@ -115,12 +115,12 @@ public class BlockEntityStateModel implements BlockStateModel {
                     PoseStack.Pose pose = poseStack.last();
 
                     for (int i = 0; i < part.cubes.size(); i++) {
-                        bakeCube(part.cubes.get(i), output, pose, submit, shouldfixBfc, partName);
+                        bakeCube(part.cubes.get(i), output, pose, submit, shouldfixBfc, isEmissive, partName);
                     }
                 }
 
                 for (Map.Entry<String, ModelPart> entry : part.children.entrySet()) {
-                    bakeModelPart(entry.getValue(), output, poseStack, submit, shouldfixBfc, entry.getKey());
+                    bakeModelPart(entry.getValue(), output, poseStack, submit, shouldfixBfc, isEmissive, entry.getKey());
                 }
 
                 poseStack.popPose();
@@ -128,7 +128,7 @@ public class BlockEntityStateModel implements BlockStateModel {
         }
     }
 
-    public void bakeCube(ModelPart.Cube cube, List<BakedQuad> output, PoseStack.Pose pose, Submit submit, boolean shouldfixBfc, String partName) {
+    public void bakeCube(ModelPart.Cube cube, List<BakedQuad> output, PoseStack.Pose pose, Submit submit, boolean shouldfixBfc, boolean isEmissive, String partName) {
 
         Vector3f normal = new Vector3f();
 
@@ -172,8 +172,8 @@ public class BlockEntityStateModel implements BlockStateModel {
                     0,
                     dir,
                     submit.texture(),
-                    true,
-                    0
+                    !isEmissive,
+                    isEmissive? 15 : 0
             );
             output.add(baked);
 
@@ -189,7 +189,7 @@ public class BlockEntityStateModel implements BlockStateModel {
                     uvs = new long[] { uvsCopy[0], uvsCopy[3], uvsCopy[2], uvsCopy[1] };
                 }
 
-                baked = new BakedQuad(positions[0], positions[1], positions[2], positions[3], uvs[0], uvs[1], uvs[2], uvs[3], 0, dir.getOpposite(), submit.texture(), true, 0);
+                baked = new BakedQuad(positions[0], positions[1], positions[2], positions[3], uvs[0], uvs[1], uvs[2], uvs[3], 0, dir.getOpposite(), submit.texture(), !isEmissive, isEmissive? 15 : 0);
                 output.add(baked);
             }
         }
@@ -251,6 +251,10 @@ public class BlockEntityStateModel implements BlockStateModel {
             else if(block instanceof CopperGolemStatueBlock) shouldfixBfc = false;
         }
         return shouldfixBfc;
+    }
+
+    private static boolean isEmissive(Submit submit) {
+        return submit.renderType().name.contains("eyes") || submit.renderType().name.contains("emissive");
     }
 
     private Direction getDirection(Vector3fc vec){
