@@ -12,7 +12,6 @@
 		"blockentity.bell.BellBlockEntityMixin",
 		"blockentity.sign.SignBlockEntityMixin",
 		"blockentity.skull.SkullBlockEntityMixin",
-		"blockentity.bed.BedBlockEntityMixin",
 		"blockentity.chest.ChestBlockEntityMixin",
 		"blockentity.chest.EnderChestBlockEntityMixin",
 		"blockentity.decoratedpot.DecoratedPotBlockEntityMixin",
