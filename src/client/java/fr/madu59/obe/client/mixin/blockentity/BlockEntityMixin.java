@@ -64,7 +64,7 @@ public abstract class BlockEntityMixin {
     }
 
     @Inject(method = "applyComponents", at = @At("TAIL"))
-    private void obe$onApplyImplicitComponents(CallbackInfo ci) {
+    private void obe$onApplyComponents(CallbackInfo ci) {
         BlockEntityAPI.updateModel((BlockEntity) (Object) this);
     }
 
