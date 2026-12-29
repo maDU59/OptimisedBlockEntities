@@ -109,7 +109,7 @@ public class BlockEntityStateModel implements BlockStateModel{
         if (submit.renderType().name.contains("_cutout")) transparency = Transparency.TRANSPARENT;
         else if (submit.renderType().name.contains("_translucent")) transparency = Transparency.TRANSLUCENT;
 
-        MaterialInfo matInfo = MaterialInfo.of(bakedMat, transparency, -1, isEmissive? false : true, isEmissive? 15 : 0);
+        MaterialInfo matInfo = MaterialInfo.of(bakedMat, transparency, -1, !isEmissive, isEmissive? 15 : 0);
 
         bakeModelPart(root, output, poseStack, submit, matInfo, shouldfixBfc, "");
         poseStack.popPose();
