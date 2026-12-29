@@ -2,12 +2,12 @@ package fr.madu59.obe.client.mixin.blockentity.sign;
 
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import fr.madu59.obe.client.registry.Registry;
 import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
 
 @Mixin(SignBlockEntity.class)
@@ -20,7 +20,5 @@ public class SignBlockEntityMixin {
         BlockEntityExt ext = (BlockEntityExt)be;
         
         ext.obe$renderBoth(true);
-        ext.obe$isSupported(Registry.isSupported("sign", be));
-        if(!ext.obe$isSupported()) ext.obe$isSupported(Registry.isSupported("hanging_sign", be));
     }
 }
