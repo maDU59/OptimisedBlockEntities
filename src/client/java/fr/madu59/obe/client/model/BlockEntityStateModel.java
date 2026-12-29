@@ -281,7 +281,7 @@ public class BlockEntityStateModel implements BakedModel{
     }
 
     private static boolean isEmissive(Submit submit) {
-        return submit.renderType().getName().contains("eyes") || submit.renderType().getName().contains("emissive");
+        return submit.renderType().toString().contains("eyes") || submit.renderType().toString().contains("emissive");
     }
 
     private Direction getDirection(Vector3fc vec){
