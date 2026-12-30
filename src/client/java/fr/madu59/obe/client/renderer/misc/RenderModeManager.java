@@ -20,18 +20,6 @@ import fr.madu59.obe.client.resources.ResourceUtil;
 
 public class RenderModeManager {
 
-    public static void setRenderMode(BlockEntity be, RenderMode mode, BlockPos pos){
-        setRenderMode((BlockEntityExt)be, mode, pos);
-    }
-
-    public static void setRenderMode(BlockEntityExt ext, RenderMode mode, BlockPos pos){
-        if(ext.obe$renderMode() != mode) {
-            setDirty(pos);
-            ext.obe$renderMode(mode);
-            ext.obe$renderModeDelayed(mode);
-        }
-    }
-
     public static <T extends BlockEntity> boolean shouldRenderEntity(BlockEntityExt ext){
         return !isBaked(ext) || ext.obe$renderBoth();
     }
@@ -53,11 +41,23 @@ public class RenderModeManager {
             ext.obe$renderModeDelayed(mode);
             if(!ext.obe$isDummy()){
                 if(mode == RenderMode.TERRAIN){
-                    BlockEntityAPI.updateModel((BlockEntity) (Object) ext);
+                    BlockEntityAPI.updateModel((BlockEntity)ext);
                 }
-                setDirty(pos);
+                setDirty((BlockEntity)ext, pos);
             }
         }
+    }
+
+    public static void setDirty(BlockEntity be, BlockPos pos){
+        Minecraft client = Minecraft.getInstance();
+        if(client.level == null) return;
+        if (!client.isSameThread()) {
+            client.execute(() -> setDirty(be, pos));
+            return;
+        }
+        BlockEntityExt ext = (BlockEntityExt)be;
+        if(ext.obe$renderMode() == ext.obe$renderModeDelayed() && ext.obe$renderMode() == RenderMode.ENTITY) return;
+        client.levelExtractor.blockChanged(pos, 8);
     }
 
     public static void setDirty(BlockPos pos){
