@@ -1,6 +1,7 @@
 package fr.madu59.obe.client.model;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -208,7 +209,7 @@ public class BlockEntityStateModel implements BlockStateModel{
 
         Vector3f[] positions = new Vector3f[4];
 
-        int[] packedVertices = new int[32];
+        int[] packedVertices = Arrays.copyOf(quad.vertices(), quad.vertices().length);
 
         quad.direction().step().mul(pose.normal(), normal);
 
@@ -222,14 +223,6 @@ public class BlockEntityStateModel implements BlockStateModel{
             packedVertices[offset + 0] = Float.floatToRawIntBits(vec.x());
             packedVertices[offset + 1] = Float.floatToRawIntBits(vec.y());
             packedVertices[offset + 2] = Float.floatToRawIntBits(vec.z());
-
-            packedVertices[offset + 3] = -1;
-
-            packedVertices[offset + 4] = quad.vertices()[offset + 4];
-            packedVertices[offset + 5] = quad.vertices()[offset + 5];
-
-            packedVertices[offset + 6] = 0;
-            packedVertices[offset + 7] = 0;
 
             positions[i] = vec;
         }
