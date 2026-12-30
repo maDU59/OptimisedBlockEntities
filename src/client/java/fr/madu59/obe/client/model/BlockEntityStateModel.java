@@ -220,13 +220,13 @@ public class BlockEntityStateModel implements BlockStateModel{
             packedVertices[offset + 1] = Float.floatToRawIntBits(vec.y());
             packedVertices[offset + 2] = Float.floatToRawIntBits(vec.z());
 
-            packedVertices[offset + 3] = -1;
+            packedVertices[offset + 3] = quad.vertices()[offset + 3];
 
             packedVertices[offset + 4] = quad.vertices()[offset + 4];
             packedVertices[offset + 5] = quad.vertices()[offset + 5];
 
-            packedVertices[offset + 6] = 0;
-            packedVertices[offset + 7] = 0;
+            packedVertices[offset + 6] = quad.vertices()[offset + 6];
+            packedVertices[offset + 7] = quad.vertices()[offset + 7];
 
             positions[i] = vec;
         }
