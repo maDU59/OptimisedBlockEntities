@@ -50,6 +50,7 @@ import fr.madu59.obe.client.renderer.blockentity.ext.BlockEntityExt;
 import fr.madu59.obe.client.renderer.entity.ext.EntityExt;
 import fr.madu59.obe.client.resources.ResourceUtil;
 import fr.madu59.obe.client.util.blockentity.SkullBlockUtil;
+import fr.madu59.obe.client.util.model.ModelUtil;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -238,7 +239,7 @@ public class MyOwnCollector implements SubmitNodeCollector {
             return;
         }
         model.setupAnim(state);
-        Submit submit = new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack, this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity, tint);
+        Submit submit = new Submit(model, renderType, ResourceUtil.getSprite(texture), poseStack, this.particleMaterial, this.blockState, this.ambientOcclusion, this.blockEntity, tint, ModelUtil.isCull(renderType, this.blockState, model), ModelUtil.isEmissive(renderType));
         models.add(new BlockEntityStateModel(submit));
     }
 
