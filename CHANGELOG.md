@@ -36,5 +36,9 @@ There's no performance improvement, however it is now much more compatible with 
 - Fixed invisible block entities when the baking failed
 - Bug fixes and performance improvements when not using Sodium or VulkanMod
 
+## Beta 10:
+- Allow for emissive quads
+- Optimization
+
 ## TODO before the stable release:
 - Fix potential bugs
