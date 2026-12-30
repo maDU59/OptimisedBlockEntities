@@ -18,18 +18,6 @@ import fr.madu59.obe.client.resources.ResourceUtil;
 
 public class RenderModeManager {
 
-    public static void setRenderMode(BlockEntity be, RenderMode mode, BlockPos pos){
-        setRenderMode((BlockEntityExt)be, mode, pos);
-    }
-
-    public static void setRenderMode(BlockEntityExt ext, RenderMode mode, BlockPos pos){
-        if(ext.obe$renderMode() != mode) {
-            setDirty(pos);
-            ext.obe$renderMode(mode);
-            ext.obe$renderModeDelayed(mode);
-        }
-    }
-
     public static <T extends BlockEntity> boolean shouldRenderEntity(BlockEntityExt ext){
         return !isBaked(ext) || ext.obe$renderBoth();
     }
@@ -51,22 +39,24 @@ public class RenderModeManager {
             ext.obe$renderModeDelayed(mode);
             if(!ext.obe$isDummy()){
                 if(mode == RenderMode.TERRAIN){
-                    BlockEntityAPI.updateModel((BlockEntity) (Object) ext);
+                    BlockEntityAPI.updateModel((BlockEntity)ext);
                 }
-                if(pos != null) setDirty(pos);
+                if(pos != null) setDirty((BlockEntity)ext, pos);
             }
         }
     }
 
-    public static void setDirty(BlockPos pos){
+    public static void setDirty(BlockEntity be, BlockPos pos){
         Minecraft client = Minecraft.getInstance();
         if(client.level == null) return;
         if (!client.isSameThread()) {
-            client.execute(() -> setDirty(pos));
+            client.execute(() -> setDirty(be, pos));
             return;
         }
+        BlockEntityExt ext = (BlockEntityExt)be;
+        if(ext.obe$renderMode() == ext.obe$renderModeDelayed() && ext.obe$renderMode() == RenderMode.ENTITY) return;
         BlockState state = client.level.getBlockState(pos);
-        client.levelRenderer.blockChanged(Minecraft.getInstance().level, pos, state, state, 8);
+        client.levelRenderer.blockChanged(client.level, pos, state, state, 8);
     }
 
     public static void updateBlockEntityOnChunkRemesh(BlockEntityExt ext, SectionPos pos, BlockState state){
