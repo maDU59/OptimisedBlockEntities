@@ -58,16 +58,6 @@ public class RenderModeManager {
         client.levelExtractor.blockChanged(pos, 8);
     }
 
-    public static void setDirty(BlockPos pos){
-        Minecraft client = Minecraft.getInstance();
-        if(client.level == null) return;
-        if (!client.isSameThread()) {
-            client.execute(() -> setDirty(pos));
-            return;
-        }
-        client.levelExtractor.blockChanged(pos, 8);
-    }
-
     public static void updateBlockEntityOnChunkRemesh(BlockEntityExt ext, SectionPos pos, BlockState state){
         if(!ext.obe$isSupported()) return;
         else if(!SettingsManager.MOD_TOGGLE.getValue()) ext.obe$isEnabled(false);
