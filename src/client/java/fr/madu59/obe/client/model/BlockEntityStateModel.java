@@ -2,6 +2,7 @@ package fr.madu59.obe.client.model;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -208,7 +209,7 @@ public class BlockEntityStateModel implements BakedModel{
 
         Vector3f[] positions = new Vector3f[4];
 
-        int[] packedVertices = new int[32];
+        int[] packedVertices = Arrays.copyOf(quad.getVertices(), quad.getVertices().length);
 
         quad.getDirection().step().mul(pose.normal(), normal);
 
@@ -222,14 +223,6 @@ public class BlockEntityStateModel implements BakedModel{
             packedVertices[offset + 0] = Float.floatToRawIntBits(vec.x());
             packedVertices[offset + 1] = Float.floatToRawIntBits(vec.y());
             packedVertices[offset + 2] = Float.floatToRawIntBits(vec.z());
-
-            packedVertices[offset + 3] = -1;
-
-            packedVertices[offset + 4] = quad.getVertices()[offset + 4];
-            packedVertices[offset + 5] = quad.getVertices()[offset + 5];
-
-            packedVertices[offset + 6] = 0;
-            packedVertices[offset + 7] = 0;
 
             positions[i] = vec;
         }
