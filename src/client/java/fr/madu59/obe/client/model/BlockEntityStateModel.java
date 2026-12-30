@@ -8,7 +8,6 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelPart.Polygon;
 import net.minecraft.client.model.geom.builders.UVPair;
@@ -21,18 +20,10 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.QuadCollection;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.BannerBlock;
-import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.block.BellBlock;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.DecoratedPotBlock;
 import net.minecraft.world.level.block.EnderChestBlock;
-import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
-import net.minecraft.world.level.block.StandingSignBlock;
-import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import fr.madu59.obe.client.compat.ModCompat;
@@ -89,24 +80,18 @@ public class BlockEntityStateModel implements BlockStateModel {
         getBakedQuads(bakedQuadsList, root, submit);
 
         QuadCollection collection = createQuadCollection(bakedQuadsList, submit.blockState());
-        return new SimpleModelWrapper(collection, submit.ambientOcclusion(), submit.particle());
+        return new SimpleModelWrapper(collection, submit.ambientOcclusion() && !submit.isEmissive(), submit.particle());
     }
 
     private void getBakedQuads(List<BakedQuad> output, ModelPart root, Submit submit) {
-
-        Vector3f normal = new Vector3f();
-
         PoseStack poseStack = submit.poseStack();
         poseStack.pushPose();
 
-        boolean shouldfixBfc = shouldFixBfc(submit);
-        boolean isEmissive = isEmissive(submit);
-
-        bakeModelPart(root, output, poseStack, submit, shouldfixBfc, isEmissive, "");
+        bakeModelPart(root, output, poseStack, submit, "");
         poseStack.popPose();
     }
 
-    public void bakeModelPart(ModelPart part, List<BakedQuad> output, PoseStack poseStack, Submit submit, boolean shouldfixBfc, boolean isEmissive, String partName) {
+    public void bakeModelPart(ModelPart part, List<BakedQuad> output, PoseStack poseStack, Submit submit, String partName) {
         if (part.visible) {
             if (!part.cubes.isEmpty() || !part.children.isEmpty()) {
                 poseStack.pushPose();
@@ -115,12 +100,12 @@ public class BlockEntityStateModel implements BlockStateModel {
                     PoseStack.Pose pose = poseStack.last();
 
                     for (int i = 0; i < part.cubes.size(); i++) {
-                        bakeCube(part.cubes.get(i), output, pose, submit, shouldfixBfc, isEmissive, partName);
+                        bakeCube(part.cubes.get(i), output, pose, submit, partName);
                     }
                 }
 
                 for (Map.Entry<String, ModelPart> entry : part.children.entrySet()) {
-                    bakeModelPart(entry.getValue(), output, poseStack, submit, shouldfixBfc, isEmissive, entry.getKey());
+                    bakeModelPart(entry.getValue(), output, poseStack, submit, entry.getKey());
                 }
 
                 poseStack.popPose();
@@ -128,7 +113,7 @@ public class BlockEntityStateModel implements BlockStateModel {
         }
     }
 
-    public void bakeCube(ModelPart.Cube cube, List<BakedQuad> output, PoseStack.Pose pose, Submit submit, boolean shouldfixBfc, boolean isEmissive, String partName) {
+    public void bakeCube(ModelPart.Cube cube, List<BakedQuad> output, PoseStack.Pose pose, Submit submit, String partName) {
 
         Vector3f normal = new Vector3f();
 
@@ -172,12 +157,12 @@ public class BlockEntityStateModel implements BlockStateModel {
                     0,
                     dir,
                     submit.texture(),
-                    !isEmissive,
-                    isEmissive? 15 : 0
+                    !submit.isEmissive(),
+                    submit.isEmissive()? 15 : 0
             );
             output.add(baked);
 
-            if(shouldfixBfc){
+            if(!submit.isCull()){
                 // Same geometry but with inverted winding order so they are visible from the other side of the model
                 positionsCopy = positions.clone();
                 uvsCopy = uvs.clone();
@@ -189,7 +174,7 @@ public class BlockEntityStateModel implements BlockStateModel {
                     uvs = new long[] { uvsCopy[0], uvsCopy[3], uvsCopy[2], uvsCopy[1] };
                 }
 
-                baked = new BakedQuad(positions[0], positions[1], positions[2], positions[3], uvs[0], uvs[1], uvs[2], uvs[3], 0, dir.getOpposite(), submit.texture(), !isEmissive, isEmissive? 15 : 0);
+                baked = new BakedQuad(positions[0], positions[1], positions[2], positions[3], uvs[0], uvs[1], uvs[2], uvs[3], 0, dir.getOpposite(), submit.texture(), !submit.isEmissive(), submit.isEmissive()? 15 : 0);
                 output.add(baked);
             }
         }
@@ -233,28 +218,6 @@ public class BlockEntityStateModel implements BlockStateModel {
                 quad.lightEmission()
         );
         output.add(baked);
-    }
-
-    private static boolean shouldFixBfc(Submit submit) {
-        boolean shouldfixBfc = !submit.renderType().name.contains("_cull") || submit.renderType().name.contains("_no_cull");
-
-        if (SettingsManager.MODEL_OPTIMIZATION.getValue()) {
-            Block block = submit.blockState().getBlock();
-            Model<?> model = submit.model();
-            if(block instanceof ShulkerBoxBlock) shouldfixBfc = false;
-            else if(block instanceof DecoratedPotBlock) shouldfixBfc = false;
-            else if(block instanceof BellBlock) shouldfixBfc = false;
-            else if(block instanceof LecternBlock) shouldfixBfc = false;
-            else if(block instanceof BannerBlock) shouldfixBfc = false;
-            else if(block instanceof BedBlock) shouldfixBfc = false;
-            else if(block instanceof StandingSignBlock || block instanceof WallSignBlock) shouldfixBfc = false;
-            else if(block instanceof CopperGolemStatueBlock) shouldfixBfc = false;
-        }
-        return shouldfixBfc;
-    }
-
-    private static boolean isEmissive(Submit submit) {
-        return submit.renderType().name.contains("eyes") || submit.renderType().name.contains("emissive");
     }
 
     private Direction getDirection(Vector3fc vec){
