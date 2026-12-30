@@ -93,24 +93,18 @@ public class BlockEntityStateModel implements BakedModel{
             dirs.put(dir, new ArrayList<>());
         }
         generateCullfaces(bakedQuadsList, dirs, submit.blockState());
-        return new SimpleBakedModel(bakedQuadsList, dirs, useAo, true, false, submit.particle(), null, null);
+        return new SimpleBakedModel(bakedQuadsList, dirs, submit.ambientOcclusion() && !submit.isEmissive(), true, false, submit.particle(), null, null);
     }
 
     private void getBakedQuads(List<BakedQuad> output, ModelPart root, Submit submit) {
-
-        Vector3f normal = new Vector3f();
-
         PoseStack poseStack = submit.poseStack();
         poseStack.pushPose();
 
-        boolean shouldfixBfc = shouldFixBfc(submit);
-        boolean isEmissive = isEmissive(submit);
-
-        bakeModelPart(root, output, poseStack, submit, shouldfixBfc, isEmissive, "");
+        bakeModelPart(root, output, poseStack, submit, "");
         poseStack.popPose();
     }
 
-    public void bakeModelPart(ModelPart part, List<BakedQuad> output, PoseStack poseStack, Submit submit, boolean shouldfixBfc, boolean isEmissive, String partName) {
+    public void bakeModelPart(ModelPart part, List<BakedQuad> output, PoseStack poseStack, Submit submit, String partName) {
         if (part.visible){
         if(!part.cubes.isEmpty() || !part.children.isEmpty()) {
                 poseStack.pushPose();
@@ -119,12 +113,12 @@ public class BlockEntityStateModel implements BakedModel{
                     PoseStack.Pose pose = poseStack.last();
 
                     for (int i = 0; i < part.cubes.size(); i++) {
-                        bakeCube(part.cubes.get(i), output, pose, submit, shouldfixBfc, isEmissive, partName);
+                        bakeCube(part.cubes.get(i), output, pose, submit, partName);
                     }
                 }
 
                 for (Map.Entry<String, ModelPart> entry : part.children.entrySet()) {
-                    bakeModelPart(entry.getValue(), output, poseStack, submit, shouldfixBfc, isEmissive, entry.getKey());
+                    bakeModelPart(entry.getValue(), output, poseStack, submit, entry.getKey());
                 }
 
                 poseStack.popPose();
@@ -132,7 +126,7 @@ public class BlockEntityStateModel implements BakedModel{
         }
     }
 
-    public void bakeCube(ModelPart.Cube cube, List<BakedQuad> output, PoseStack.Pose pose, Submit submit, boolean shouldfixBfc, boolean isEmissive, String partName) {
+    public void bakeCube(ModelPart.Cube cube, List<BakedQuad> output, PoseStack.Pose pose, Submit submit, String partName) {
 
         Vector3f normal = new Vector3f();
 
@@ -171,7 +165,7 @@ public class BlockEntityStateModel implements BakedModel{
                 packedVertices[offset + 4] = Float.floatToRawIntBits(u);
                 packedVertices[offset + 5] = Float.floatToRawIntBits(v);
 
-                packedVertices[offset + 6] = isEmissive? LightTexture.pack(15, 15) : 0;
+                packedVertices[offset + 6] = submit.isEmissive()? LightTexture.pack(15, 15) : 0;
                 packedVertices[offset + 7] = 0;
 
                 positions[i] = vec;
@@ -188,11 +182,11 @@ public class BlockEntityStateModel implements BakedModel{
                 0,
                 dir,
                 submit.texture(),
-                !isEmissive
+                !submit.isEmissive()
             );
             output.add(baked);
 
-            if(shouldfixBfc){
+            if(!submit.isCull()){
                 // Same geometry but with inverted winding order so they are visible from the other side of the modelPart
                 packedVerticesCopy = packedVertices.clone();
                 if(isAxisAlignedRectangle(positions)){
@@ -211,7 +205,7 @@ public class BlockEntityStateModel implements BakedModel{
                     0,
                     dir.getOpposite(),
                     submit.texture(),
-                    !isEmissive
+                    !submit.isEmissive()
                 );
                 output.add(baked);
             }
@@ -239,13 +233,13 @@ public class BlockEntityStateModel implements BakedModel{
             packedVertices[offset + 1] = Float.floatToRawIntBits(vec.y());
             packedVertices[offset + 2] = Float.floatToRawIntBits(vec.z());
 
-            packedVertices[offset + 3] = -1;
+            packedVertices[offset + 3] = quad.getVertices()[offset + 3];
 
             packedVertices[offset + 4] = quad.getVertices()[offset + 4];
             packedVertices[offset + 5] = quad.getVertices()[offset + 5];
 
-            packedVertices[offset + 6] = 0;
-            packedVertices[offset + 7] = 0;
+            packedVertices[offset + 6] = quad.getVertices()[offset + 6];
+            packedVertices[offset + 7] = quad.getVertices()[offset + 7];
 
             positions[i] = vec;
         }
