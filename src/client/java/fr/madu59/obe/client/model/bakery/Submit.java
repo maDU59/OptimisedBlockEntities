@@ -8,4 +8,4 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public record Submit(Model model, RenderType renderType, TextureAtlasSprite texture, PoseStack poseStack, Material.Baked particle, BlockState blockState, boolean ambientOcclusion, BlockEntity blockEntity){}
+public record Submit(Model model, RenderType renderType, TextureAtlasSprite texture, PoseStack poseStack, Material.Baked particle, BlockState blockState, boolean ambientOcclusion, BlockEntity blockEntity, boolean isCull, boolean isEmissive){}
