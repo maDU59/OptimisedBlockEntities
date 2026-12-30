@@ -55,7 +55,8 @@ public class RenderModeManager {
         }
         BlockEntityExt ext = (BlockEntityExt)be;
         if(ext.obe$renderMode() == ext.obe$renderModeDelayed() && ext.obe$renderMode() == RenderMode.ENTITY) return;
-        client.levelExtractor.blockChanged(pos, 8);
+        BlockState state = client.level.getBlockState(pos);
+        client.levelRenderer.blockChanged(Minecraft.getInstance().level, pos, state, state, 8);
     }
 
     public static void setDirty(BlockPos pos){
