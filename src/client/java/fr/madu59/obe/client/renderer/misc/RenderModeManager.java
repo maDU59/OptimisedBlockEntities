@@ -56,7 +56,7 @@ public class RenderModeManager {
         BlockEntityExt ext = (BlockEntityExt)be;
         if(ext.obe$renderMode() == ext.obe$renderModeDelayed() && ext.obe$renderMode() == RenderMode.ENTITY) return;
         BlockState state = client.level.getBlockState(pos);
-        client.levelRenderer.blockChanged(Minecraft.getInstance().level, pos, state, state, 8);
+        client.levelRenderer.blockChanged(client.level, pos, state, state, 8);
     }
 
     public static void updateBlockEntityOnChunkRemesh(BlockEntityExt ext, SectionPos pos, BlockState state){
