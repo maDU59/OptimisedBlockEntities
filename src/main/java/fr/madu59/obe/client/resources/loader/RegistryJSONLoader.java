@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import fr.madu59.obe.OBE;
 import fr.madu59.obe.client.api.registry.RegistryApi;
+import fr.madu59.obe.client.compat.ModCompat;
 import fr.madu59.obe.client.platform.PlatformHelper;
 import fr.madu59.obe.client.registry.Registry;
 import fr.madu59.obe.client.util.blockentity.type.BlockEntityTypeUtil;
@@ -71,8 +72,17 @@ public class RegistryJSONLoader {
         }
         for(Map.Entry<String, List<String>> entry : registryConfig.groups.entrySet()){
             String group = entry.getKey();
+            String subGroup = null;
+
             List<String> types = entry.getValue();
             if (group == null || types == null) continue;
+
+            if (group.contains("-")) {
+                String[] parts = group.split("-", 2);
+                group = parts[0];
+                subGroup = parts[1];
+            }
+
             if(!Registry.hasGroup(group)) Registry.registerGroup(group);
             for(String type : types){
                 if(type == null || !type.contains(":")) continue;
@@ -82,6 +92,8 @@ public class RegistryJSONLoader {
                 if(beType == null) continue;
                 if(Registry.getGroup(beType) != null) continue;
                 RegistryApi.registerBlockEntityType(group, beType);
+
+                if(subGroup != null) ModCompat.registerSubGroupModelKey(group, subGroup, beType);
             }
         }
     }

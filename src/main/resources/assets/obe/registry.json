@@ -37,10 +37,12 @@
       "ironchest:trapped_dirt_chest",
       "zeta:variant_chest",
       "zeta:variant_trapped_chest",
+      "quark:variant_chest",
+      "quark:variant_trapped_chest"
+    ],
+    "chest-lootr": [
       "zeta:lootr_variant_chest",
       "zeta:lootr_variant_trapped_chest",
-      "quark:variant_chest",
-      "quark:variant_trapped_chest",
       "quark:lootr_variant_chest",
       "quark:lootr_variant_trapped_chest"
     ],
