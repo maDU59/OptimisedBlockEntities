@@ -36,7 +36,7 @@
     "obe.config.option.cushion_ao": "クッションのアンビエントオクルージョン",
     "obe.config.option.block_entity_render_distance": "ブロックエンティティの描画距離",
 
-    "obe.config.option.custom_skulls_desc": "サーバーで使用される一部のカスタムヘッドやプレイヤーの頭に対する最適化を有効にします。動作には、頭のテクスチャを含むリソースパックが必要です。",
+    "obe.config.option.custom_skulls_desc": "サーバーで使用される一部のカスタムヘッドやプレイヤーの頭に対する最適化を有効にします。動作には頭のテクスチャを含むリソースパックが必要です。",
     "obe.config.option.mod_toggle_desc": "このModを完全に無効化する場合に使用します。",
     "obe.config.option.block_entity_render_distance_desc": "チャンクにメッシュ化されていないブロックエンティティを描画する最大距離(ブロック単位)です。メッシュ化されたブロックエンティティはチャンクの一部となるため、この設定の影響を受けません。",
     "obe.config.option.generate_cullfaces": "カリング面を生成",
