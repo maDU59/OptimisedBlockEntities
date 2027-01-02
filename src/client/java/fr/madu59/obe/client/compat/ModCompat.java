@@ -4,8 +4,10 @@ import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import fr.madu59.obe.OBE;
+import fr.madu59.obe.client.api.registry.RegistryApi;
 import fr.madu59.obe.client.compat.emf.EMFCompat;
 import fr.madu59.obe.client.compat.entityculling.EntityCullingCompat;
 import fr.madu59.obe.client.compat.fancyworldanimations.FancyWorldAnimationsCompat;
@@ -36,7 +38,7 @@ public class ModCompat {
 
     }
 
-    private static void runSafe(String modId, Runnable runnable){
+    public static void runSafe(String modId, Runnable runnable){
         if(PlatformHelper.isModLoaded(modId)) {
             try{
                 runnable.run();
@@ -112,5 +114,14 @@ public class ModCompat {
             if(PlatformHelper.isModLoaded(mod)) return PlatformHelper.getModName(mod);
         }
         return null;
+    }
+
+    public static void registerSubGroupModelKey(String group, String subGroup, BlockEntityType<?> beType){
+        if(subGroup == null) return;
+
+        if(subGroup.equals("lootr")){
+            if(group.equals("chest")) ModCompat.runSafe("lootr", () -> RegistryApi.registerModelKey(LootrCompat::getChestCacheKey, beType));
+            if(group.equals("shulker_box")) ModCompat.runSafe("lootr", () -> RegistryApi.registerModelKey(LootrCompat::getShulkerBoxCacheKey, beType));
+        }
     }
 }
